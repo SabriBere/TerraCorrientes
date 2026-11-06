@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using TerraCorrientes.DataAccessLayer.Data;
+using TerraCorrientes.PresentationLayer.Middleware;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,6 +40,8 @@ app.UseCors("AllowFrontendApp");
 
 app.UseAuthorization();
 // app.UseAuthorization();
+
+app.UseMiddleware<ExceptionHandler>();
 
 app.MapControllers();
 
