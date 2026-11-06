@@ -1,9 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+
+using TerraCorrientes.DataAccessLayer.Data;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddDbContext<TerraCorrientesDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddCors(options =>
@@ -11,7 +17,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontendApp", policy =>
     {
         policy.AllowAnyOrigin() 
-        //policy.WithOrigins("http://localhost:3000") // Cambia esto a la URL de tu frontend
+        //policy.WithOrigins("http://localhost:3000")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -32,6 +38,7 @@ app.UseHttpsRedirection();
 app.UseCors("AllowFrontendApp");
 
 app.UseAuthorization();
+// app.UseAuthorization();
 
 app.MapControllers();
 
