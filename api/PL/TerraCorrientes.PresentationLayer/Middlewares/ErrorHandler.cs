@@ -2,8 +2,10 @@ using System.Net;
 
 namespace TerraCorrientes.PresentationLayer.Middleware
 {
-    public class ExceptionHandler{
+    public class ExceptionHandler
+    {
         private readonly RequestDelegate _next;
+
         //private readonly ILogger<ExceptionMiddleware> _logger;
 
         //Metodos async con manejo de excepciones
@@ -21,11 +23,15 @@ namespace TerraCorrientes.PresentationLayer.Middleware
             var response = new { statusCode = context.Response.StatusCode, message = ex.Message };
             return context.Response.WriteAsJsonAsync(response);
         }
-        public async Task InvokeAsync(HttpContext context){
-            try{
+
+        public async Task InvokeAsync(HttpContext context)
+        {
+            try
+            {
                 await _next(context);
             }
-            catch(Exception ex){
+            catch (Exception ex)
+            {
                 await HandleExceptionAsync(context, ex);
             }
         }
