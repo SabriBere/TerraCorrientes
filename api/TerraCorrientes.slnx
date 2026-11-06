@@ -1,0 +1,9 @@
+<Solution>
+    <Folder Name="/BL/">
+        <Project Path="BL/TerraCorrientes.BusinessLayer/TerraCorrientes.BusinessLayer.csproj" />
+    </Folder>
+    <Folder Name="/PL/">
+        <Project Path="PL/TerraCorrientes.PresentationLayer/TerraCorrientes.PresentationLayer.csproj" />
+    </Folder>
+    <Project Path="DAL/TerraCorrientes.DataAccessLayer/TerraCorrientes.DataAccessLayer.csproj" />
+</Solution>
