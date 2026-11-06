@@ -1,0 +1,33 @@
+name: Branch policy
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+      - ready_for_review
+
+permissions:
+  pull-requests: read
+
+jobs:
+  release-only-to-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a release branch for main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            release/*)
+              echo "Release branch accepted: $HEAD_REF"
+              ;;
+            *)
+              echo "::error::Only release/* branches may target main (source: $HEAD_REF)."
+              exit 1
+              ;;
+          esac
