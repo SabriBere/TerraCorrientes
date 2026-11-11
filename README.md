@@ -10,6 +10,17 @@ dotnet run --project api/PL/TerraCorrientes.PresentationLayer/TerraCorrientes.Pr
 
 Swagger UI: https://localhost:7256/swagger/index.html
 
+## Versionado semántico
+
+La versión de la API se define en `TerraCorrientes.PresentationLayer.csproj` siguiendo
+[SemVer](https://semver.org/lang/es/): `MAJOR.MINOR.PATCH`.
+
+- `MAJOR`: cambios incompatibles.
+- `MINOR`: funcionalidad nueva compatible.
+- `PATCH`: correcciones compatibles.
+
+La versión actual se muestra en Swagger y en la respuesta de `GET /api/health`.
+
 ## Restaurar y compilar
 
 Desde la raíz del repositorio:
@@ -58,5 +69,5 @@ TerraCorrientes/
 |   |       |-- appsettings.json
 |   |       `-- TerraCorrientes.PresentationLayer.csproj
 |   `-- TerraCorrientes.slnx
-`-- src/                                      # Frontend React o Next.js
+`-- front/                                      # Frontend Next.js
 ```
