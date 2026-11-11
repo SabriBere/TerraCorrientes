@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TerraCorrientes.DataAccessLayer.Data;
+using TerraCorrientes.PresentationLayer;
 using TerraCorrientes.PresentationLayer.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +11,15 @@ builder.Services.AddDbContext<TerraCorrientesDbContext>(options =>
 
 builder.Services.AddControllers();
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+    options.AddDocumentTransformer(
+        (document, _, _) =>
+        {
+            document.Info.Version = ApiVersion.Current;
+            return Task.CompletedTask;
+        }
+    )
+);
 
 builder.Services.AddCors(options =>
 {
@@ -34,7 +43,10 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
-        options.SwaggerEndpoint("/openapi/v1.json", "Terra Corrientes API v1")
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            $"Terra Corrientes API {ApiVersion.Current}"
+        )
     );
 }
 

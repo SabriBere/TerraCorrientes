@@ -9,7 +9,7 @@ namespace TerraCorrientes.PresentationLayer.Controllers
         [HttpGet]
         public IActionResult GetHealth()
         {
-            return Ok(new { status = "Healthy" });
+            return Ok(new { status = "Healthy", version = ApiVersion.Current });
         }
     }
 }
