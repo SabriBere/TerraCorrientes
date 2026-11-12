@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 const Dashboard = () => {
-  return (
-    <div>This will be a page for the dashboard</div>
-  )
-}
+    return <div>This will be a page for the dashboard</div>;
+};
 
-export default Dashboard
+export default Dashboard;
