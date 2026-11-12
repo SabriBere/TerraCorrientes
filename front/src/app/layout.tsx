@@ -30,12 +30,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
-            lang="en"
+            lang="es"
             className={`${interTight.variable} ${plexMono.variable} ${instrumentSerif.variable}`}
         >
-            <Providers>
-                <body className="min-h-full flex flex-col">{children}</body>
-            </Providers>
+            <body className="min-h-full flex flex-col">
+                <Providers>{children}</Providers>
+            </body>
         </html>
     );
 }

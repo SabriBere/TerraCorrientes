@@ -17,10 +17,15 @@
 Desde la raíz del repositorio, ejecuta:
 
 ```bash
-dotnet run --project api/PL/TerraCorrientes.PresentationLayer/TerraCorrientes.PresentationLayer.csproj --launch-profile https
+dotnet run --project api/PL/TerraCorrientes.PresentationLayer/TerraCorrientes.PresentationLayer.csproj --launch-profile http
 ```
 
-Swagger UI: https://localhost:7256/swagger/index.html
+En desarrollo se utiliza HTTP y el puerto predeterminado de la API es `5088`.
+Esto evita errores de certificados autofirmados al consultar la API desde el frontend.
+
+- API: http://localhost:5088
+- Swagger UI: http://localhost:5088/swagger/index.html
+- Endpoint de estado: http://localhost:5088/api/health
 
 ## Versionado semántico
 
@@ -66,6 +71,23 @@ npm install
 ```
 
 ### Ejecutar en desarrollo
+
+Configura la URL de la API en `front/.env`:
+
+```env
+API_URL=http://localhost:5088
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+El archivo `front/.env` es local y está ignorado por Git: no se sube al repositorio
+ni se elimina al publicar un branch. Para configurar un entorno nuevo, copia el
+archivo de ejemplo y ajusta sus valores si es necesario:
+
+```bash
+cp front/.env.example front/.env
+```
+
+Luego inicia el frontend:
 
 ```bash
 cd front
