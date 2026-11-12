@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* TerraCorrientes · tokens de marca */
+:root {
+    --background: #0c100f;
+    --foreground: #f2f0e9;
+
+    /* fondos y superficies */
+    --tc-night: #050706;
+    --tc-base: #0c100f;
+    --tc-surface: #111613;
+    --tc-raised: #1a221c;
+    --tc-line: #2c352d;
+    --tc-paper: #f1f2ec;
+
+    /* verdes de marca */
+    --tc-lime: #c8f06a; /* solo acción principal */
+    --tc-sage: #a8ca80; /* logo, éxito */
+    --tc-sprout: #c3d9a7; /* enlaces */
+    --tc-grass: #cfe6a8;
+    --tc-forest: #5b9d76;
+    --tc-deep: #2c4231;
+    --tc-ink: #142016; /* texto sobre lima */
+
+    /* tierras y agua (capas del mapa) */
+    --tc-straw: #d5b76c;
+    --tc-gold: #e2c27a;
+    --tc-clay: #c9a57a;
+    --tc-earth: #a97855;
+    --tc-meadow: #a4bd8d;
+    --tc-water: #9fd0c8;
+
+    /* texto y estados */
+    --tc-text: #c5ccc0;
+    --tc-soft: #9aa49b;
+    --tc-na: #a8946a; /* "No informado" */
+    --tc-error: #eb9a82;
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-night: var(--tc-night);
+    --color-base: var(--tc-base);
+    --color-surface: var(--tc-surface);
+    --color-raised: var(--tc-raised);
+    --color-line: var(--tc-line);
+    --color-paper: var(--tc-paper);
+    --color-lime: var(--tc-lime);
+    --color-sage: var(--tc-sage);
+    --color-sprout: var(--tc-sprout);
+    --color-grass: var(--tc-grass);
+    --color-forest: var(--tc-forest);
+    --color-deep: var(--tc-deep);
+    --color-ink: var(--tc-ink);
+    --color-straw: var(--tc-straw);
+    --color-gold: var(--tc-gold);
+    --color-clay: var(--tc-clay);
+    --color-earth: var(--tc-earth);
+    --color-meadow: var(--tc-meadow);
+    --color-water: var(--tc-water);
+    --color-text: var(--tc-text);
+    --color-soft: var(--tc-soft);
+    --color-na: var(--tc-na);
+    --color-error: var(--tc-error);
+
+    --font-sans: var(--font-inter-tight);
+    --font-mono: var(--font-plex-mono);
+    --font-serif: var(--font-instrument-serif);
+}
+
+html {
+    background: var(--background);
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter-tight), system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: #a8ca8044;
+}
+
+:focus-visible {
+    outline: 2px solid var(--tc-sage);
+    outline-offset: 2px;
+}
