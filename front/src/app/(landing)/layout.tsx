@@ -1,5 +1,5 @@
-import Navbar from "@/commons/Navbar";
-import Footer from "@/commons/Footer";
+import Navbar from "@/commons/navbar/Navbar";
+import Footer from "@/commons/footer/Footer";
 import styles from "./landing.module.css";
 
 export default function LandingLayout({
