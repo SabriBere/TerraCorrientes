@@ -1,0 +1,70 @@
+"use client";
+import { useState } from "react";
+import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
+import Link from "next/link";
+import styles from "./navbar.module.css";
+
+export default function Navbar() {
+
+    const [language, setLanguage] = useState<string>("ES");
+
+    const navLinks = [
+        { name: "Cómo funciona", href: "#como-funciona" },
+        { name: "Explorar mapa", href: "#explorar-mapa" },
+        { name: "FAQ", href: "#faq" },
+    ];
+
+    const handleLanguageChange = (language: string) => {
+        // Implement your language change logic here
+        setLanguage(language);
+        console.log(`Language changed to: ${language}`);
+    }
+
+    return (
+        <header className={styles.header}>
+            <nav className={styles.navbar} aria-label="Navegación principal">
+                <Link className={styles.logo} href="/" aria-label="TerraCorrientes, inicio">
+                    <TerraCorrientesLogo />
+                    <span>TerraCorrientes</span>
+                </Link>
+
+                <div className={styles.navLinks}>
+                    {navLinks.map((link) => (
+                        <Link key={link.href} href={link.href}>
+                            {link.name}
+                        </Link>
+                    ))}
+                </div>
+
+                <div className={styles.actionsButtons}>
+                    <div className={styles.languageSelector}>
+                        <button
+                            className={`${styles.languageButton} ${language === "ES" ? styles.languageActive : ""}`}
+                            aria-pressed={language === "ES"}
+                            onClick={() => handleLanguageChange("ES")}
+                        >
+                            ES
+                        </button>
+
+                        <button
+                            className={`${styles.languageButton} ${language === "EN" ? styles.languageActive : ""}`}
+                            aria-pressed={language === "EN"}
+                            onClick={() => handleLanguageChange("EN")}
+                       >
+                            EN
+                        </button>
+                    </div>
+
+                    <Link className={styles.loginButton} href="/login">
+                        Ingresar
+                    </Link>
+                    <Link className={styles.registerButton} href="/register">
+                        Crear cuenta
+                    </Link>
+                </div>
+
+
+            </nav>
+        </header>
+    );
+}

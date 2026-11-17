@@ -1,0 +1,142 @@
+.header {
+    padding: 8px 14px;
+}
+
+.navbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 40px;
+    min-height: 70px;
+    padding: 10px 14px 10px 24px;
+    border: 2px solid var(--tc-line);
+    border-radius: 50px;
+    background: var(--tc-ink);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 30px;
+    border-right: 1px solid var(--tc-line);
+    color: var(--tc-text-strong);
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.logo svg {
+    width: 34px;
+    height: 34px;
+}
+
+.navLinks {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.navLinks a {
+    padding: 12px 20px;
+    border-radius: 30px;
+    color: var(--tc-soft);
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.navLinks a:hover {
+    background: var(--tc-raised);
+    color: var(--tc-text-strong);
+}
+
+.actionsButtons {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+}
+
+.languageSelector {
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    border: 1px solid var(--tc-line);
+    border-radius: 50px;
+    background: var(--tc-night);
+}
+
+.languageButton {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 50px;
+    background: transparent;
+    color: var(--tc-soft);
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.languageActive {
+    background: var(--tc-grass);
+    color: var(--tc-ink);
+}
+
+.loginButton {
+    color: var(--tc-text-strong);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.registerButton {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 50px;
+    background: var(--tc-lime);
+    color: var(--tc-ink);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--tc-lime-hover);
+    box-shadow: 6px 0 0 var(--tc-raised);
+    transition:
+        background 150ms ease,
+        box-shadow 150ms ease;
+}
+
+@media (max-width: 760px) {
+    .navbar {
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        min-height: 66px;
+        padding: 8px 12px 8px 18px;
+    }
+
+    .navLinks {
+        display: none;
+    }
+
+    .logo {
+        padding-right: 0;
+        border-right: 0;
+        font-size: 17px;
+    }
+
+    .loginButton {
+        display: none;
+    }
+
+    .registerButton {
+        min-height: 42px;
+        padding: 0 18px;
+        font-size: 14px;
+    }
+}
