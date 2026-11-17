@@ -1,7 +1,30 @@
-.footer{
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 190px;
+    padding: 40px 24px 72px;
+    background: var(--tc-night);
+}
+
+.copy {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    color: var(--tc-soft);
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .footer {
+        min-height: 160px;
+        padding: 28px 18px 50px;
+    }
+
+    .copy {
+        gap: 6px;
+        font-size: 12px;
+    }
 }

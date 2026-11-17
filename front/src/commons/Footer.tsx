@@ -1,12 +1,16 @@
 import styles from "./footer.module.css";
 
 const Footer = () => {
-  return (
-    <div className={styles.footer}>
-      <span>Corrientes, leída en capas</span>
-      <span>© {new Date().getFullYear()} TerraCorrientes</span>
-    </div>
-  )
-}
+    return (
+        <footer className={styles.footer}>
+            <div className={styles.copy}>
+                <span>© {new Date().getFullYear()} TerraCorrientes</span>
+                <span>
+                    Análisis territorial preliminar · Datos públicos del IGN
+                </span>
+            </div>
+        </footer>
+    );
+};
 
-export default Footer
+export default Footer;
