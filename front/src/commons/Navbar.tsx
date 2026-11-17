@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
+import { Menu } from "@/styles/icons";
 import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
 import Link from "next/link";
 import styles from "./navbar.module.css";
 
 export default function Navbar() {
-
     const [language, setLanguage] = useState<string>("ES");
 
     const navLinks = [
@@ -15,17 +15,28 @@ export default function Navbar() {
     ];
 
     const handleLanguageChange = (language: string) => {
-        // Implement your language change logic here
         setLanguage(language);
         console.log(`Language changed to: ${language}`);
-    }
+    };
 
     return (
         <header className={styles.header}>
             <nav className={styles.navbar} aria-label="Navegación principal">
-                <Link className={styles.logo} href="/" aria-label="TerraCorrientes, inicio">
+                <Link
+                    className={styles.logo}
+                    href="/"
+                    aria-label="TerraCorrientes, inicio"
+                >
                     <TerraCorrientesLogo />
-                    <span>TerraCorrientes</span>
+
+                    <span className={styles.brandText}>
+                        <span className={styles.brandName}>
+                            TerraCorrientes
+                        </span>
+                        <span className={styles.brandSubtitle}>
+                            Inteligencia territorial
+                        </span>
+                    </span>
                 </Link>
 
                 <div className={styles.navLinks}>
@@ -50,7 +61,7 @@ export default function Navbar() {
                             className={`${styles.languageButton} ${language === "EN" ? styles.languageActive : ""}`}
                             aria-pressed={language === "EN"}
                             onClick={() => handleLanguageChange("EN")}
-                       >
+                        >
                             EN
                         </button>
                     </div>
@@ -63,7 +74,13 @@ export default function Navbar() {
                     </Link>
                 </div>
 
-
+                <button
+                    className={styles.menuButton}
+                    type="button"
+                    aria-label="Abrir menú"
+                >
+                    <Menu />
+                </button>
             </nav>
         </header>
     );

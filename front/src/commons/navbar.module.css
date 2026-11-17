@@ -21,14 +21,34 @@
     padding-right: 30px;
     border-right: 1px solid var(--tc-line);
     color: var(--tc-text-strong);
-    font-size: 20px;
-    font-weight: 700;
     text-decoration: none;
 }
 
 .logo svg {
     width: 34px;
     height: 34px;
+}
+
+.brandText {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.brandName {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.brandSubtitle {
+    margin-top: 5px;
+    color: var(--tc-grass);
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
 }
 
 .navLinks {
@@ -112,31 +132,82 @@
         box-shadow 150ms ease;
 }
 
-@media (max-width: 760px) {
+.menuButton {
+    display: none;
+}
+
+@media (max-width: 1100px) {
     .navbar {
         grid-template-columns: 1fr auto;
         gap: 16px;
-        min-height: 66px;
-        padding: 8px 12px 8px 18px;
     }
 
-    .navLinks {
+    .navLinks,
+    .actionsButtons {
         display: none;
     }
 
     .logo {
         padding-right: 0;
         border-right: 0;
+    }
+
+    .menuButton {
+        display: flex;
+        width: 58px;
+        height: 58px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--tc-line-strong);
+        border-radius: 50%;
+        background: var(--tc-raised);
+        color: var(--tc-text-strong);
+        cursor: pointer;
+    }
+
+    .menuButton svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+@media (max-width: 480px) {
+    .header {
+        padding: 6px;
+    }
+
+    .navbar {
+        gap: 8px;
+        min-height: 64px;
+        padding: 7px 8px 7px 12px;
+    }
+
+    .logo {
+        gap: 9px;
+    }
+
+    .logo svg {
+        width: 38px;
+        height: 38px;
+    }
+
+    .brandName {
         font-size: 17px;
     }
 
-    .loginButton {
-        display: none;
+    .brandSubtitle {
+        margin-top: 4px;
+        font-size: 7px;
+        letter-spacing: 0.14em;
     }
 
-    .registerButton {
-        min-height: 42px;
-        padding: 0 18px;
-        font-size: 14px;
+    .menuButton {
+        width: 48px;
+        height: 48px;
+    }
+
+    .menuButton svg {
+        width: 22px;
+        height: 22px;
     }
 }
