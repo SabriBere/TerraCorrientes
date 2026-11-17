@@ -110,10 +110,17 @@
 }
 
 .loginButton {
+    padding: 12px 18px;
+    border-radius: 30px;
     color: var(--tc-text-strong);
     font-size: 16px;
     font-weight: 600;
     text-decoration: none;
+    transition: background 150ms ease;
+}
+
+.loginButton:hover {
+    background: var(--tc-raised);
 }
 
 .registerButton {
