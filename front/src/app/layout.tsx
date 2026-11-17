@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter_Tight, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import styles from "./layout.module.css";
 import Providers from "./providers";
+
 
 //tipografias
 const interTight = Inter_Tight({
@@ -33,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             lang="es"
             className={`${interTight.variable} ${plexMono.variable} ${instrumentSerif.variable}`}
         >
-            <body className="min-h-full flex flex-col">
+            <body className={styles.mainLayout}>
                 <Providers>{children}</Providers>
             </body>
         </html>

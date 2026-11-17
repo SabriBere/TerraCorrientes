@@ -2,92 +2,148 @@
 
 /* TerraCorrientes · tokens de marca */
 :root {
-    --background: #0c100f;
-    --foreground: #f2f0e9;
+  --background: #0c100f;
+  --foreground: #f2f0e9;
 
-    /* fondos y superficies */
-    --tc-night: #050706;
-    --tc-base: #0c100f;
-    --tc-surface: #111613;
-    --tc-raised: #1a221c;
-    --tc-line: #2c352d;
-    --tc-paper: #f1f2ec;
+  /* fondos y superficies */
+  --tc-night: #050706;          /* sidebar, hero */
+  --tc-base: #0c100f;           /* landing */
+  --tc-app: #172019;            /* área de trabajo de la app */
+  --tc-surface: #111613;        /* tarjetas, modales */
+  --tc-surface-sunken: #0e1311; /* grupos dentro de una tarjeta */
+  --tc-raised: #1a221c;         /* menús, círculos de íconos */
+  --tc-line: #2c352d;           /* bordes de tarjetas */
+  --tc-line-strong: #3a463a;    /* bordes de inputs */
+  --tc-paper: #f1f2ec;
 
-    /* verdes de marca */
-    --tc-lime: #c8f06a; /* solo acción principal */
-    --tc-sage: #a8ca80; /* logo, éxito */
-    --tc-sprout: #c3d9a7; /* enlaces */
-    --tc-grass: #cfe6a8;
-    --tc-forest: #5b9d76;
-    --tc-deep: #2c4231;
-    --tc-ink: #142016; /* texto sobre lima */
+  /* verdes de marca */
+  --tc-lime: #c8f06a;           /* solo acción principal */
+  --tc-lime-hover: #d9f78f;
+  --tc-sage: #a8ca80;           /* logo, éxito, foco */
+  --tc-sprout: #c3d9a7;         /* enlaces */
+  --tc-grass: #cfe6a8;
+  --tc-forest: #5b9d76;
+  --tc-deep: #2c4231;
+  --tc-ink: #142016;            /* texto sobre lima */
 
-    /* tierras y agua (capas del mapa) */
-    --tc-straw: #d5b76c;
-    --tc-gold: #e2c27a;
-    --tc-clay: #c9a57a;
-    --tc-earth: #a97855;
-    --tc-meadow: #a4bd8d;
-    --tc-water: #9fd0c8;
+  /* tierras y agua (capas del mapa) */
+  --tc-straw: #d5b76c;
+  --tc-gold: #e2c27a;
+  --tc-clay: #c9a57a;
+  --tc-earth: #a97855;
+  --tc-meadow: #a4bd8d;
+  --tc-water: #9fd0c8;
 
-    /* texto y estados */
-    --tc-text: #c5ccc0;
-    --tc-soft: #9aa49b;
-    --tc-na: #a8946a; /* "No informado" */
-    --tc-error: #eb9a82;
+  /* texto y estados */
+  --tc-text-strong: #f2f0e9;
+  --tc-text: #c5ccc0;
+  --tc-soft: #9aa49b;
+  --tc-na: #a8946a;             /* "No informado" */
+  --tc-error: #eb9a82;
+
+  /* etiquetas de origen */
+  --tc-ign-bg: #1d2a20;
+  --tc-ign-line: #586950;
+  --tc-user-bg: #2a2319;
+  --tc-user-fg: #e6d3b0;
+  --tc-user-line: #5a4732;
+  --tc-est-bg: #1a211c;
+  --tc-est-fg: #b6bdb2;
+  --tc-est-line: #3c453b;
 }
 
 @theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-    --color-night: var(--tc-night);
-    --color-base: var(--tc-base);
-    --color-surface: var(--tc-surface);
-    --color-raised: var(--tc-raised);
-    --color-line: var(--tc-line);
-    --color-paper: var(--tc-paper);
-    --color-lime: var(--tc-lime);
-    --color-sage: var(--tc-sage);
-    --color-sprout: var(--tc-sprout);
-    --color-grass: var(--tc-grass);
-    --color-forest: var(--tc-forest);
-    --color-deep: var(--tc-deep);
-    --color-ink: var(--tc-ink);
-    --color-straw: var(--tc-straw);
-    --color-gold: var(--tc-gold);
-    --color-clay: var(--tc-clay);
-    --color-earth: var(--tc-earth);
-    --color-meadow: var(--tc-meadow);
-    --color-water: var(--tc-water);
-    --color-text: var(--tc-text);
-    --color-soft: var(--tc-soft);
-    --color-na: var(--tc-na);
-    --color-error: var(--tc-error);
+  --color-night: var(--tc-night);
+  --color-base: var(--tc-base);
+  --color-app: var(--tc-app);
+  --color-surface: var(--tc-surface);
+  --color-surface-sunken: var(--tc-surface-sunken);
+  --color-raised: var(--tc-raised);
+  --color-line: var(--tc-line);
+  --color-line-strong: var(--tc-line-strong);
+  --color-paper: var(--tc-paper);
 
-    --font-sans: var(--font-inter-tight);
-    --font-mono: var(--font-plex-mono);
-    --font-serif: var(--font-instrument-serif);
+  --color-lime: var(--tc-lime);
+  --color-lime-hover: var(--tc-lime-hover);
+  --color-sage: var(--tc-sage);
+  --color-sprout: var(--tc-sprout);
+  --color-grass: var(--tc-grass);
+  --color-forest: var(--tc-forest);
+  --color-deep: var(--tc-deep);
+  --color-ink: var(--tc-ink);
+
+  --color-straw: var(--tc-straw);
+  --color-gold: var(--tc-gold);
+  --color-clay: var(--tc-clay);
+  --color-earth: var(--tc-earth);
+  --color-meadow: var(--tc-meadow);
+  --color-water: var(--tc-water);
+
+  --color-text-strong: var(--tc-text-strong);
+  --color-text: var(--tc-text);
+  --color-soft: var(--tc-soft);
+  --color-na: var(--tc-na);
+  --color-error: var(--tc-error);
+
+  --color-ign-bg: var(--tc-ign-bg);
+  --color-ign-line: var(--tc-ign-line);
+  --color-user-bg: var(--tc-user-bg);
+  --color-user-fg: var(--tc-user-fg);
+  --color-user-line: var(--tc-user-line);
+  --color-est-bg: var(--tc-est-bg);
+  --color-est-fg: var(--tc-est-fg);
+  --color-est-line: var(--tc-est-line);
+
+  /* tipografía (next/font) */
+  --font-sans: var(--font-inter-tight);
+  --font-mono: var(--font-plex-mono);
+  --font-serif: var(--font-instrument-serif);
+
+  /* radios */
+  --radius-input: 12px;   /* rounded-input */
+  --radius-card: 20px;    /* rounded-card */
+  --radius-feature: 28px; /* rounded-feature */
+
+  /* sombras */
+  --shadow-card: 0 24px 60px #000000a6;
+  --shadow-lime: 0 0 0 1px #ffffff40, 0 10px 30px #c8f06a26;
+  --shadow-bezel: 0 0 0 6px #1d241f, 0 0 0 7px #ffffff24, 0 34px 80px #000000c7;
+  --shadow-focus: 0 0 0 3px #a8ca801a;
+
+  /* animaciones */
+  --animate-tc-twinkle: tc-twinkle 4.5s ease-in-out infinite;
+  --animate-tc-drift: tc-drift 30s ease-in-out infinite alternate;
+  --animate-tc-breathe: tc-breathe 12s ease-in-out infinite alternate;
+  --animate-tc-breathe-slow: tc-breathe 16s ease-in-out infinite alternate-reverse;
+  --animate-tc-pulse: tc-pulse 2.2s ease-out infinite;
+
+  @keyframes tc-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes tc-drift { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+  @keyframes tc-breathe { from { transform: translateY(0); } to { transform: translateY(10px); } }
+  @keyframes tc-pulse { 0% { box-shadow: 0 0 0 0 #c8f06a80; } 100% { box-shadow: 0 0 0 10px #c8f06a00; } }
 }
 
 html {
-    background: var(--background);
+  background: var(--background);
 }
 
 body {
-    margin: 0;
-    background: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-inter-tight), system-ui, sans-serif;
-    letter-spacing: -0.01em;
-    -webkit-font-smoothing: antialiased;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter-tight), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-    background: #a8ca8044;
+  background: #a8ca8044;
 }
 
 :focus-visible {
-    outline: 2px solid var(--tc-sage);
-    outline-offset: 2px;
+  outline: 2px solid var(--tc-sage);
+  outline-offset: 2px;
 }
