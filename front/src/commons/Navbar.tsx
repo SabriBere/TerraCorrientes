@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
-import { Menu } from "@/styles/icons";
+import { Close, Menu } from "@/styles/icons";
 import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
 import Link from "next/link";
 import styles from "./navbar.module.css";
 
 export default function Navbar() {
     const [language, setLanguage] = useState<string>("ES");
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const navLinks = [
         { name: "Cómo funciona", href: "#como-funciona" },
@@ -16,8 +17,9 @@ export default function Navbar() {
 
     const handleLanguageChange = (language: string) => {
         setLanguage(language);
-        console.log(`Language changed to: ${language}`);
     };
+
+    const closeMenu = () => setIsMenuOpen(false);
 
     return (
         <header className={styles.header}>
@@ -77,11 +79,67 @@ export default function Navbar() {
                 <button
                     className={styles.menuButton}
                     type="button"
-                    aria-label="Abrir menú"
+                    aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+                    aria-expanded={isMenuOpen}
+                    aria-controls="responsive-menu"
+                    onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
                 >
-                    <Menu />
+                    {isMenuOpen ? <Close /> : <Menu />}
                 </button>
             </nav>
+
+            <div
+                id="responsive-menu"
+                className={`${styles.mobileMenu} ${isMenuOpen ? styles.mobileMenuOpen : ""}`}
+            >
+                <div className={styles.mobileNavLinks}>
+                    {navLinks.map((link) => (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            onClick={closeMenu}
+                        >
+                            {link.name}
+                        </Link>
+                    ))}
+                </div>
+
+                <div className={styles.mobileMenuActions}>
+                    <div className={styles.languageSelector}>
+                        <button
+                            className={`${styles.languageButton} ${language === "ES" ? styles.languageActive : ""}`}
+                            aria-pressed={language === "ES"}
+                            onClick={() => handleLanguageChange("ES")}
+                        >
+                            ES
+                        </button>
+                        <button
+                            className={`${styles.languageButton} ${language === "EN" ? styles.languageActive : ""}`}
+                            aria-pressed={language === "EN"}
+                            onClick={() => handleLanguageChange("EN")}
+                        >
+                            EN
+                        </button>
+                    </div>
+
+                    <div className={styles.mobileAuthLinks}>
+                        <Link
+                            className={styles.loginButton}
+                            href="/login"
+                            onClick={closeMenu}
+                        >
+                            Ingresar
+                        </Link>
+                        <Link
+                            className={styles.registerButton}
+                            href="/register"
+                            onClick={closeMenu}
+                        >
+                            Crear cuenta
+                        </Link>
+                    </div>
+                </div>
+            </div>
         </header>
     );
 }
