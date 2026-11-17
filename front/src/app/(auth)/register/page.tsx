@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 const RegisterPage = () => {
-  return (
-    <div>RegisterPage</div>
-  )
-}
+    return <div>Proximamente registro del usuario</div>;
+};
 
-export default RegisterPage
+export default RegisterPage;
