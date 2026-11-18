@@ -209,6 +209,111 @@
     border-radius: 2px;
 }
 
+.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.wireLine {
+    fill: none;
+    stroke: #c8e69a;
+    stroke-width: 1;
+    stroke-dasharray: 4 6;
+    stroke-opacity: 0.5;
+    vector-effect: non-scaling-stroke;
+    animation: flow 1.2s linear infinite;
+    transition:
+        stroke 250ms,
+        stroke-opacity 250ms,
+        stroke-width 250ms;
+}
+
+.wire-loop .wireLine {
+    stroke-opacity: 0.28;
+}
+
+.wireEnd {
+    fill: var(--tc-text-strong);
+}
+
+.spark {
+    fill: #e9ffbf;
+    filter: drop-shadow(0 0 6px var(--tc-lime));
+}
+
+.stage:has(.nodeEvaluate:hover, .nodeEvaluate:focus-visible)
+    :is(.wire-evaluate, .wire-loop)
+    .wireLine,
+.stage:has(.nodeLayers:hover, .nodeLayers:focus-visible)
+    :is(.wire-layers, .wire-loop)
+    .wireLine,
+.stage:has(.layerCard:hover) .wire-layer .wireLine,
+.stage:has(.areaCard:hover) .wire-area .wireLine {
+    stroke: #e9ffbf;
+    stroke-width: 1.8;
+    stroke-opacity: 1;
+}
+
+.node {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    width: 9%;
+    aspect-ratio: 1;
+    place-items: center;
+    overflow: visible;
+    border-radius: 18px;
+    color: #e6f5cf;
+    text-decoration: none;
+    animation: fadeIn 800ms 1.2s ease both;
+    transition:
+        border-color 200ms,
+        box-shadow 250ms,
+        transform 250ms;
+}
+
+.node svg {
+    width: 26px;
+    height: 26px;
+}
+
+.node:hover,
+.node:focus-visible {
+    border-color: #c8f06aaa;
+    outline: none;
+    color: var(--tc-text-strong);
+    box-shadow:
+        0 0 0 4px #c8f06a1a,
+        0 24px 60px #000000a6;
+    transform: translateY(-3px);
+}
+
+.nodeEvaluate {
+    top: 46%;
+    left: 2%;
+}
+
+.nodeLayers {
+    right: 4%;
+    bottom: 8%;
+}
+
+.tag {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    color: #b7c4ad;
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
 @media (width <= theme(--breakpoint-laptop)) {
     .stack {
         left: auto;
@@ -235,6 +340,13 @@
     }
 
     .stack {
+        display: none;
+    }
+}
+
+@media (width <= theme(--breakpoint-navigation)) {
+    .wires,
+    .node {
         display: none;
     }
 }
@@ -299,6 +411,12 @@
     }
 }
 
+@keyframes flow {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .stage,
     .halo,
@@ -308,6 +426,15 @@
     .glass,
     .pulse {
         animation: none;
+    }
+
+    .wireLine,
+    .node {
+        animation: none;
+    }
+
+    .spark {
+        display: none;
     }
 
     .featuredOutline {
