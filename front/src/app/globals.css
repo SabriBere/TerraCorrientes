@@ -126,6 +126,15 @@
   @keyframes tc-pulse { 0% { box-shadow: 0 0 0 0 #c8f06a80; } 100% { box-shadow: 0 0 0 10px #c8f06a00; } }
 }
 
+/* Escala responsive canónica */
+@theme {
+  --breakpoint-mobile: 480px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-navigation: 900px;
+  --breakpoint-laptop: 1024px;
+  --breakpoint-desktop: 1280px;
+}
+
 html {
   background: var(--background);
 }

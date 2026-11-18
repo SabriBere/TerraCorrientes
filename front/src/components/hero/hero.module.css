@@ -1,3 +1,5 @@
+@reference "../../app/globals.css";
+
 .hero {
     position: relative;
     overflow: hidden;
@@ -10,10 +12,81 @@
 .content {
     position: relative;
     z-index: 1;
+    display: flex;
+    min-height: calc(100vh - 86px);
+    flex-direction: column;
+    width: min(100%, theme(--breakpoint-desktop));
+    margin-inline: auto;
+    padding: 48px;
 }
 
-@media (max-width: 480px) {
+.title {
+    max-width: 780px;
+    color: var(--tc-text-strong);
+    font-size: clamp(56px, 7vw, 96px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.055em;
+    justify-self: flex-start;
+    align-self: flex-start;
+}
+
+.titleAccent {
+    color: var(--tc-grass);
+    font-family: var(--font-instrument-serif), serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.heroMaps {
+}
+
+.buttonsHero {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: flex-end;
+    gap: 70px;
+    margin-top: auto;
+    button {
+        cursor: pointer;
+    }
+}
+
+@media (width <= theme(--breakpoint-laptop)) {
+    .content {
+        padding-inline: 40px;
+    }
+}
+
+@media (width <= theme(--breakpoint-tablet)) {
+    .content {
+        padding-inline: 32px;
+    }
+}
+
+@media (width <= theme(--breakpoint-mobile)) {
     .hero {
         padding-top: 76px;
+    }
+
+    .content {
+        min-height: calc(100vh - 76px);
+        padding: 40px 24px;
+    }
+
+    .title {
+        font-size: 44px;
+    }
+
+    .buttonsHero {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .buttonsHero button {
+        width: 100%;
     }
 }

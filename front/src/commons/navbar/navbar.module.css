@@ -1,3 +1,5 @@
+@reference "../../app/globals.css";
+
 .header {
     position: sticky;
     top: 0;
@@ -151,7 +153,7 @@
     display: none;
 }
 
-@media (max-width: 900px) {
+@media (width <= theme(--breakpoint-navigation)) {
     .navbar {
         grid-template-columns: 1fr auto;
         gap: 16px;
@@ -237,7 +239,7 @@
     }
 }
 
-@media (max-width: 480px) {
+@media (width <= theme(--breakpoint-mobile)) {
     .header {
         margin-bottom: -76px;
         padding: 6px;
