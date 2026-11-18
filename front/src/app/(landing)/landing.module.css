@@ -1,20 +1,13 @@
 .landing {
-  position: relative;
-  isolation: isolate;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
-/* Fondo fijo a la pantalla: no se estira ni se corta con el scroll */
-.landing::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(45% 55% at 92% 8%, #c8f06a26 0%, transparent 70%),
-    radial-gradient(40% 45% at 0% 100%, #a8ca801a 0%, transparent 70%),
-    linear-gradient(180deg, #0a0e0c 0%, #0f1611 60%, #141d16 100%);
+.content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
 }
