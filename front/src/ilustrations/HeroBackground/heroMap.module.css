@@ -1,0 +1,317 @@
+@reference "../../app/globals.css";
+
+.stage {
+    position: relative;
+    width: min(100%, 1100px);
+    aspect-ratio: 16 / 10;
+    margin: 0 auto;
+    animation: fadeIn 1.4s 0.2s ease both;
+}
+
+.core {
+    position: absolute;
+    left: 21.5%;
+    top: 4%;
+    width: 57%;
+    aspect-ratio: 1 / 1;
+}
+
+.halo {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        #f3ffd9 0%,
+        #cdef8a88 18%,
+        #7fa83a33 42%,
+        transparent 68%
+    );
+    filter: blur(34px);
+    animation: breathe 6s ease-in-out infinite;
+}
+
+.ringTrack,
+.ring {
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+}
+
+.ringTrack {
+    border: 1px solid #ffffff12;
+}
+
+.ring {
+    background: conic-gradient(
+        from 0deg,
+        transparent 0 55%,
+        #e4ffb066 70%,
+        #ffffffcc 75%,
+        transparent 82%
+    );
+    -webkit-mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 1.5px),
+        #000 calc(100% - 1px)
+    );
+    mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 1.5px),
+        #000 calc(100% - 1px)
+    );
+    animation: spin 14s linear infinite;
+}
+
+.map {
+    position: absolute;
+    inset: 11%;
+    filter: drop-shadow(0 0 1px #f2ffdcaa) drop-shadow(0 0 22px #c8f06a55)
+        drop-shadow(0 30px 40px #000c);
+    animation: float 9s ease-in-out infinite;
+}
+
+.mapImage,
+.featured {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.featuredOutline,
+.pulse {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+.featuredOutline {
+    stroke: #f2f0e9;
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.6s 1s ease forwards;
+}
+
+.pulse {
+    stroke: #e4f4ca;
+    stroke-width: 1.4;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 2.6s 1.6s ease-out infinite;
+}
+
+.stack {
+    position: absolute;
+    left: 70%;
+    top: 6%;
+    width: 28%;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.glass {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid #ffffff26;
+    color: #eef1ea;
+    background: linear-gradient(
+        135deg,
+        #ffffff1f 0%,
+        #ffffff08 55%,
+        #ffffff12 100%
+    );
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    box-shadow:
+        inset 0 1px 0 #ffffff4d,
+        inset 0 -1px 0 #ffffff12,
+        inset 0 0 24px #ffffff08,
+        0 24px 60px #000000a6;
+    animation: fadeIn 0.8s 1.6s ease both;
+}
+
+.mono {
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c5ccc0;
+}
+
+.layerCard,
+.areaCard {
+    display: flex;
+    flex-direction: column;
+}
+
+.layerCard {
+    gap: 8px;
+    padding: 12px 14px;
+}
+
+.layerTitle {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.bar {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #ffffff1a;
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #9fd0c8, #d6f29a);
+}
+
+.areaCard {
+    gap: 6px;
+    padding: 14px 16px;
+    text-decoration: none;
+    animation-delay: 1.9s;
+    transition: border-color 0.2s;
+}
+
+.areaTop {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.areaTitle {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.areaMeta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #dfe5da;
+    font-variant-numeric: tabular-nums;
+}
+
+.areaMeta i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+@media (width <= theme(--breakpoint-laptop)) {
+    .stack {
+        left: auto;
+        right: 0;
+        width: min(32%, 260px);
+    }
+}
+
+@media (width <= theme(--breakpoint-tablet)) {
+    .stage {
+        aspect-ratio: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .core {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 400px;
+        max-width: 100%;
+    }
+
+    .stack {
+        display: none;
+    }
+}
+
+@media (width <= theme(--breakpoint-mobile)) {
+    .core {
+        width: 300px;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes breathe {
+    0%,
+    100% {
+        opacity: 0.75;
+        transform: scale(0.94);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.5);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(2.6);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage,
+    .halo,
+    .ring,
+    .map,
+    .stack,
+    .glass,
+    .pulse {
+        animation: none;
+    }
+
+    .featuredOutline {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+}

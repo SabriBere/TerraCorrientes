@@ -29,6 +29,8 @@
     letter-spacing: -0.055em;
     justify-self: flex-start;
     align-self: flex-start;
+    font-family: var(--font-instrument-sans), sans-serif;
+    font-size: 70px;
 }
 
 .titleAccent {
@@ -40,6 +42,12 @@
 }
 
 .heroMaps {
+    display: flex;
+    width: min(100%, 900px);
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    align-self: center;
 }
 
 .buttonsHero {
@@ -88,6 +96,13 @@
         padding-inline: 32px;
     }
 
+    .heroMaps {
+        width: 100%;
+        min-height: auto;
+        flex: none;
+        margin-block: 32px;
+    }
+
     .buttonsHero {
         width: 100%;
         flex-direction: column;
@@ -115,5 +130,9 @@
 
     .title {
         font-size: 44px;
+    }
+
+    .heroMaps {
+        margin-block: 24px;
     }
 }

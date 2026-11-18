@@ -1,5 +1,6 @@
 import { ArrowRight } from "@/styles/icons";
 import HeroTiles from "@/ilustrations/HeroBackground/HeroBackground";
+import HeroMap from "@/ilustrations/HeroBackground/HeroMap";
 import Button from "@/commons/buttons/Button";
 import styles from "./hero.module.css";
 
@@ -15,7 +16,7 @@ const Hero = () => {
                 </h1>
 
                 <div className={styles.heroMaps}>
-                    {/* Mapa de corrientes */}
+                    <HeroMap />
                 </div>
 
                 <div className={styles.buttonsHero}>
@@ -23,6 +24,7 @@ const Hero = () => {
                         className={styles.exploreButton}
                         variant="primary"
                         size="md"
+                        href="/register"
                         icon={
                             <span
                                 className={styles.exploreIcon}
@@ -34,7 +36,7 @@ const Hero = () => {
                     >
                         Explorar el mapa
                     </Button>
-                    <Button variant="secondary" size="md">
+                    <Button variant="secondary" size="md" href="/register">
                         Evaluar mi terreno
                     </Button>
                 </div>
