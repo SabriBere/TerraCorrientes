@@ -1,0 +1,19 @@
+.hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    width: 100%;
+    min-height: 100vh;
+    padding-top: 86px;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 480px) {
+    .hero {
+        padding-top: 76px;
+    }
+}
