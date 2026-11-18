@@ -3,7 +3,6 @@ import HeroTiles from "@/ilustrations/HeroBackground/HeroBackground";
 import Button from "@/commons/buttons/Button";
 import styles from "./hero.module.css";
 
-
 const Hero = () => {
     return (
         <section className={styles.hero}>
@@ -21,6 +20,7 @@ const Hero = () => {
 
                 <div className={styles.buttonsHero}>
                     <Button
+                        className={styles.exploreButton}
                         variant="primary"
                         size="md"
                         icon={

@@ -51,6 +51,16 @@
     margin-top: auto;
 }
 
+.exploreButton {
+    position: relative;
+    min-width: 400px;
+}
+
+.exploreButton > span:first-child {
+    position: absolute;
+    left: 12px;
+}
+
 .exploreIcon {
     display: inline-flex;
     width: 42px;
@@ -98,5 +108,9 @@
 
     .buttonsHero button {
         width: 100%;
+    }
+
+    .exploreButton {
+        min-width: 0;
     }
 }
