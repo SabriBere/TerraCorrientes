@@ -52,6 +52,7 @@ export default function Navbar() {
                 <div className={styles.actionsButtons}>
                     <div className={styles.languageSelector}>
                         <button
+                            type="button"
                             className={`${styles.languageButton} ${language === "ES" ? styles.languageActive : ""}`}
                             aria-pressed={language === "ES"}
                             onClick={() => handleLanguageChange("ES")}
@@ -60,6 +61,7 @@ export default function Navbar() {
                         </button>
 
                         <button
+                            type="button"
                             className={`${styles.languageButton} ${language === "EN" ? styles.languageActive : ""}`}
                             aria-pressed={language === "EN"}
                             onClick={() => handleLanguageChange("EN")}
@@ -107,6 +109,7 @@ export default function Navbar() {
                 <div className={styles.mobileMenuActions}>
                     <div className={styles.languageSelector}>
                         <button
+                            type="button"
                             className={`${styles.languageButton} ${language === "ES" ? styles.languageActive : ""}`}
                             aria-pressed={language === "ES"}
                             onClick={() => handleLanguageChange("ES")}
@@ -114,6 +117,7 @@ export default function Navbar() {
                             ES
                         </button>
                         <button
+                            type="button"
                             className={`${styles.languageButton} ${language === "EN" ? styles.languageActive : ""}`}
                             aria-pressed={language === "EN"}
                             onClick={() => handleLanguageChange("EN")}

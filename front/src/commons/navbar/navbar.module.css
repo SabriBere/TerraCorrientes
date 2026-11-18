@@ -89,6 +89,7 @@
 
 .languageSelector {
     display: flex;
+    width: fit-content;
     align-items: center;
     padding: 3px;
     border: 1px solid var(--tc-line);
@@ -97,6 +98,7 @@
 }
 
 .languageButton {
+    min-width: 42px;
     padding: 6px 12px;
     border: 0;
     border-radius: 50px;
@@ -291,6 +293,10 @@
         align-items: stretch;
         flex-direction: column;
         gap: 18px;
+    }
+
+    .mobileMenuActions .languageSelector {
+        align-self: flex-start;
     }
 
     .mobileAuthLinks {
