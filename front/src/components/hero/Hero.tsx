@@ -1,6 +1,8 @@
-import React from "react";
+import { ArrowRight } from "@/styles/icons";
 import HeroTiles from "@/ilustrations/HeroBackground/HeroBackground";
+import Button from "@/commons/buttons/Button";
 import styles from "./hero.module.css";
+
 
 const Hero = () => {
     return (
@@ -17,11 +19,24 @@ const Hero = () => {
                     {/* Mapa de corrientes */}
                 </div>
 
-                {/* Modularizar botones */}
                 <div className={styles.buttonsHero}>
-                    <button>Explorar mapa</button>
-
-                    <button>Evaluar mi terreno</button>
+                    <Button
+                        variant="primary"
+                        size="md"
+                        icon={
+                            <span
+                                className={styles.exploreIcon}
+                                aria-hidden="true"
+                            >
+                                <ArrowRight />
+                            </span>
+                        }
+                    >
+                        Explorar el mapa
+                    </Button>
+                    <Button variant="secondary" size="md">
+                        Evaluar mi terreno
+                    </Button>
                 </div>
             </div>
         </section>
