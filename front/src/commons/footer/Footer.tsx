@@ -6,7 +6,7 @@ const Footer = () => {
             <div className={styles.copy}>
                 <span>© {new Date().getFullYear()} TerraCorrientes</span>
                 <span>
-                    Análisis territorial preliminar · Datos públicos del IGN
+                    Análisis territorial preliminar · Datos públicos del IGN e INTA
                 </span>
             </div>
         </footer>
