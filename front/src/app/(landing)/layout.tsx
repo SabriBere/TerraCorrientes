@@ -9,8 +9,10 @@ export default function LandingLayout({
 }) {
     return (
         <div className={styles.landing}>
-            <Navbar />
-            <main className={styles.content}>{children}</main>
+            <main className={styles.content}>
+                <Navbar />
+                {children}
+            </main>
             <Footer />
         </div>
     );

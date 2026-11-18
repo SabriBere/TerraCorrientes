@@ -1,6 +1,8 @@
 .header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 20;
+    margin-bottom: -86px;
     padding: 8px 14px;
 }
 
@@ -237,6 +239,7 @@
 
 @media (max-width: 480px) {
     .header {
+        margin-bottom: -76px;
         padding: 6px;
     }
 
