@@ -1,0 +1,138 @@
+@reference "../../app/globals.css";
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    width: 100%;
+    min-height: 100vh;
+    padding-top: 86px;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-height: calc(100vh - 86px);
+    flex-direction: column;
+    width: min(100%, theme(--breakpoint-desktop));
+    margin-inline: auto;
+    padding: 48px;
+}
+
+.title {
+    max-width: 780px;
+    color: var(--tc-text-strong);
+    font-size: clamp(56px, 7vw, 96px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.055em;
+    justify-self: flex-start;
+    align-self: flex-start;
+    font-family: var(--font-instrument-sans), sans-serif;
+    font-size: 70px;
+}
+
+.titleAccent {
+    color: var(--tc-grass);
+    font-family: var(--font-instrument-serif), serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.heroMaps {
+    display: flex;
+    width: min(100%, 900px);
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    align-self: center;
+}
+
+.buttonsHero {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: flex-end;
+    gap: 26px;
+    margin-top: auto;
+}
+
+.buttonsHero > * {
+    width: clamp(180px, 28vw, 260px);
+}
+
+.exploreButton {
+    position: relative;
+}
+
+.exploreButton > span:first-child {
+    position: absolute;
+    left: 12px;
+}
+
+.exploreIcon {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--tc-ink);
+    color: var(--tc-lime);
+    font-size: 28px;
+    line-height: 1;
+}
+
+@media (width <= theme(--breakpoint-laptop)) {
+    .content {
+        padding-inline: 40px;
+    }
+}
+
+@media (width <= theme(--breakpoint-tablet)) {
+    .content {
+        padding-inline: 32px;
+    }
+
+    .heroMaps {
+        width: 100%;
+        min-height: auto;
+        flex: none;
+        margin-block: 32px;
+    }
+
+    .buttonsHero {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .buttonsHero > * {
+        width: 100%;
+    }
+
+    .exploreButton {
+        width: 100%;
+    }
+}
+
+@media (width <= theme(--breakpoint-mobile)) {
+    .hero {
+        padding-top: 76px;
+    }
+
+    .content {
+        min-height: calc(100vh - 76px);
+        padding: 40px 24px;
+    }
+
+    .title {
+        font-size: 44px;
+    }
+
+    .heroMaps {
+        margin-block: 24px;
+    }
+}

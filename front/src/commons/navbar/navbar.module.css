@@ -1,6 +1,10 @@
+@reference "../../app/globals.css";
+
 .header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 20;
+    margin-bottom: -86px;
     padding: 8px 14px;
 }
 
@@ -85,6 +89,7 @@
 
 .languageSelector {
     display: flex;
+    width: fit-content;
     align-items: center;
     padding: 3px;
     border: 1px solid var(--tc-line);
@@ -93,6 +98,7 @@
 }
 
 .languageButton {
+    min-width: 42px;
     padding: 6px 12px;
     border: 0;
     border-radius: 50px;
@@ -149,7 +155,7 @@
     display: none;
 }
 
-@media (max-width: 900px) {
+@media (width <= theme(--breakpoint-navigation)) {
     .navbar {
         grid-template-columns: 1fr auto;
         gap: 16px;
@@ -235,8 +241,9 @@
     }
 }
 
-@media (max-width: 480px) {
+@media (width <= theme(--breakpoint-mobile)) {
     .header {
+        margin-bottom: -76px;
         padding: 6px;
     }
 
@@ -286,6 +293,10 @@
         align-items: stretch;
         flex-direction: column;
         gap: 18px;
+    }
+
+    .mobileMenuActions .languageSelector {
+        align-self: flex-start;
     }
 
     .mobileAuthLinks {
