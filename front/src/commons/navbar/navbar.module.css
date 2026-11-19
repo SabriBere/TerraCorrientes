@@ -87,34 +87,6 @@
     gap: 36px;
 }
 
-.languageSelector {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    padding: 3px;
-    border: 1px solid var(--tc-line);
-    border-radius: 50px;
-    background: var(--tc-night);
-}
-
-.languageButton {
-    min-width: 42px;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: 50px;
-    background: transparent;
-    color: var(--tc-soft);
-    font-family: var(--font-plex-mono), monospace;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.languageActive {
-    background: var(--tc-grass);
-    color: var(--tc-ink);
-}
-
 .loginButton {
     padding: 12px 18px;
     border-radius: 30px;
@@ -279,10 +251,6 @@
         align-items: stretch;
         flex-direction: column;
         gap: 18px;
-    }
-
-    .mobileMenuActions .languageSelector {
-        align-self: flex-start;
     }
 
     .mobileAuthLinks {

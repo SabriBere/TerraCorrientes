@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Close, Menu } from "@/styles/icons";
 import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
+import ButtonChips from "@/commons/buttons/ButtonChips";
 import Button from "@/commons/buttons/Button";
 import Link from "next/link";
 import styles from "./navbar.module.css";
@@ -14,6 +15,11 @@ export default function Navbar() {
         { name: "Cómo funciona", href: "#como-funciona" },
         { name: "Explorar mapa", href: "#explorar-mapa" },
         { name: "FAQ", href: "#faq" },
+    ];
+
+    const languageOptions = [
+        { label: "ES", value: "ES" },
+        { label: "EN", value: "EN" },
     ];
 
     const handleLanguageChange = (language: string) => {
@@ -56,25 +62,12 @@ export default function Navbar() {
                 </div>
 
                 <div className={styles.actionsButtons}>
-                    <div className={styles.languageSelector}>
-                        <button
-                            type="button"
-                            className={`${styles.languageButton} ${language === "ES" ? styles.languageActive : ""}`}
-                            aria-pressed={language === "ES"}
-                            onClick={() => handleLanguageChange("ES")}
-                        >
-                            ES
-                        </button>
-
-                        <button
-                            type="button"
-                            className={`${styles.languageButton} ${language === "EN" ? styles.languageActive : ""}`}
-                            aria-pressed={language === "EN"}
-                            onClick={() => handleLanguageChange("EN")}
-                        >
-                            EN
-                        </button>
-                    </div>
+                    <ButtonChips
+                        options={languageOptions}
+                        value={language}
+                        onChange={handleLanguageChange}
+                        ariaLabel="Seleccionar idioma"
+                    />
 
                     <Button
                         className={styles.loginButton}
@@ -123,24 +116,13 @@ export default function Navbar() {
                 </div>
 
                 <div className={styles.mobileMenuActions}>
-                    <div className={styles.languageSelector}>
-                        <button
-                            type="button"
-                            className={`${styles.languageButton} ${language === "ES" ? styles.languageActive : ""}`}
-                            aria-pressed={language === "ES"}
-                            onClick={() => handleLanguageChange("ES")}
-                        >
-                            ES
-                        </button>
-                        <button
-                            type="button"
-                            className={`${styles.languageButton} ${language === "EN" ? styles.languageActive : ""}`}
-                            aria-pressed={language === "EN"}
-                            onClick={() => handleLanguageChange("EN")}
-                        >
-                            EN
-                        </button>
-                    </div>
+                    <ButtonChips
+                        options={languageOptions}
+                        value={language}
+                        onChange={handleLanguageChange}
+                        ariaLabel="Seleccionar idioma"
+                        className="self-start"
+                    />
 
                     <div className={styles.mobileAuthLinks} onClick={closeMenu}>
                         <Button
