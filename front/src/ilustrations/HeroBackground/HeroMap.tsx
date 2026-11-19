@@ -1,5 +1,4 @@
 import Link from "next/link";
-import styles from "./heroMap.module.css";
 
 type HeroMapProps = {
     layer?: { label: string; progress: number };
@@ -13,6 +12,26 @@ type HeroMapProps = {
     evaluateHref?: string;
     layersHref?: string;
 };
+
+const glassClasses =
+    "rounded-card border border-[#ffffff26] text-[#eef1ea] [background:linear-gradient(135deg,#ffffff1f_0%,#ffffff08_55%,#ffffff12_100%)] [backdrop-filter:blur(20px)_saturate(170%)] [-webkit-backdrop-filter:blur(20px)_saturate(170%)] [box-shadow:inset_0_1px_0_#ffffff4d,inset_0_-1px_0_#ffffff12,inset_0_0_24px_#ffffff08,0_24px_60px_#000000a6]";
+
+const wireLineClasses =
+    "fill-none stroke-[#c8e69a] [stroke-width:1] [stroke-dasharray:4_6] [vector-effect:non-scaling-stroke] animate-[hero-map-flow_1.2s_linear_infinite] [transition:stroke_250ms,stroke-opacity_250ms,stroke-width_250ms] motion-reduce:animate-none";
+
+const wireStateClasses: Record<(typeof wires)[number]["id"], string> = {
+    layer: "[stroke-opacity:0.5] group-has-[.layer-card:hover]/stage:stroke-[#e9ffbf] group-has-[.layer-card:hover]/stage:[stroke-width:1.8] group-has-[.layer-card:hover]/stage:[stroke-opacity:1]",
+    area: "[stroke-opacity:0.5] group-has-[.area-card:hover]/stage:stroke-[#e9ffbf] group-has-[.area-card:hover]/stage:[stroke-width:1.8] group-has-[.area-card:hover]/stage:[stroke-opacity:1]",
+    evaluate:
+        "[stroke-opacity:0.5] group-has-[.node-evaluate:hover]/stage:stroke-[#e9ffbf] group-has-[.node-evaluate:hover]/stage:[stroke-width:1.8] group-has-[.node-evaluate:hover]/stage:[stroke-opacity:1] group-has-[.node-evaluate:focus-visible]/stage:stroke-[#e9ffbf] group-has-[.node-evaluate:focus-visible]/stage:[stroke-width:1.8] group-has-[.node-evaluate:focus-visible]/stage:[stroke-opacity:1]",
+    layers: "[stroke-opacity:0.5] group-has-[.node-layers:hover]/stage:stroke-[#e9ffbf] group-has-[.node-layers:hover]/stage:[stroke-width:1.8] group-has-[.node-layers:hover]/stage:[stroke-opacity:1] group-has-[.node-layers:focus-visible]/stage:stroke-[#e9ffbf] group-has-[.node-layers:focus-visible]/stage:[stroke-width:1.8] group-has-[.node-layers:focus-visible]/stage:[stroke-opacity:1]",
+    loop: "[stroke-opacity:0.28] group-has-[.node-evaluate:hover]/stage:stroke-[#e9ffbf] group-has-[.node-evaluate:hover]/stage:[stroke-width:1.8] group-has-[.node-evaluate:hover]/stage:[stroke-opacity:1] group-has-[.node-evaluate:focus-visible]/stage:stroke-[#e9ffbf] group-has-[.node-evaluate:focus-visible]/stage:[stroke-width:1.8] group-has-[.node-evaluate:focus-visible]/stage:[stroke-opacity:1] group-has-[.node-layers:hover]/stage:stroke-[#e9ffbf] group-has-[.node-layers:hover]/stage:[stroke-width:1.8] group-has-[.node-layers:hover]/stage:[stroke-opacity:1] group-has-[.node-layers:focus-visible]/stage:stroke-[#e9ffbf] group-has-[.node-layers:focus-visible]/stage:[stroke-width:1.8] group-has-[.node-layers:focus-visible]/stage:[stroke-opacity:1]",
+};
+
+const nodeClasses =
+    "absolute z-[2] grid aspect-square w-[9%] place-items-center overflow-visible rounded-[18px] text-[#e6f5cf] no-underline animate-[hero-map-fade-in_800ms_1.2s_ease_both] [transition:border-color_200ms,box-shadow_250ms,transform_250ms] hover:-translate-y-[3px] hover:border-[#c8f06aaa] hover:text-text-strong hover:[box-shadow:0_0_0_4px_#c8f06a1a,0_24px_60px_#000000a6] focus-visible:-translate-y-[3px] focus-visible:border-[#c8f06aaa] focus-visible:text-text-strong focus-visible:outline-none focus-visible:[box-shadow:0_0_0_4px_#c8f06a1a,0_24px_60px_#000000a6] max-navigation:hidden [&_svg]:size-[26px] motion-reduce:animate-none";
+
+const monoClasses = "font-mono text-[11px] tracking-[2px] text-text uppercase";
 
 const wires = [
     {
@@ -77,29 +96,35 @@ export default function HeroMap({
     layersHref = "#como-funciona",
 }: HeroMapProps) {
     return (
-        <div className={styles.stage}>
+        <div className="group/stage relative mx-auto aspect-[16/10] w-full max-w-[1100px] animate-[hero-map-fade-in_1.4s_0.2s_ease_both] max-tablet:flex max-tablet:aspect-auto max-tablet:flex-col max-tablet:items-center max-tablet:gap-4 motion-reduce:animate-none">
             <svg
-                className={styles.wires}
+                className="pointer-events-none absolute inset-0 size-full overflow-visible max-navigation:hidden"
                 viewBox="0 0 1000 625"
                 preserveAspectRatio="none"
                 aria-hidden="true"
             >
                 {wires.map((wire) => (
-                    <g key={wire.id} className={styles[`wire-${wire.id}`]}>
-                        <path className={styles.wireLine} d={wire.path} />
+                    <g key={wire.id}>
+                        <path
+                            className={`${wireLineClasses} ${wireStateClasses[wire.id]}`}
+                            d={wire.path}
+                        />
                         <circle
-                            className={styles.wireEnd}
+                            className="fill-text-strong"
                             cx={wire.start[0]}
                             cy={wire.start[1]}
                             r={3.5}
                         />
                         <circle
-                            className={styles.wireEnd}
+                            className="fill-text-strong"
                             cx={wire.end[0]}
                             cy={wire.end[1]}
                             r={3.5}
                         />
-                        <circle className={styles.spark} r={3}>
+                        <circle
+                            className="fill-[#e9ffbf] [filter:drop-shadow(0_0_6px_var(--tc-lime))] motion-reduce:hidden"
+                            r={3}
+                        >
                             <animateMotion
                                 dur={wire.duration}
                                 repeatCount="indefinite"
@@ -110,32 +135,41 @@ export default function HeroMap({
                 ))}
             </svg>
 
-            <div className={styles.core}>
-                <div className={styles.halo} aria-hidden="true" />
-                <div className={styles.ringTrack} aria-hidden="true" />
-                <div className={styles.ring} aria-hidden="true" />
+            <div className="absolute top-[4%] left-[21.5%] aspect-square w-[57%] max-tablet:relative max-tablet:top-auto max-tablet:left-auto max-tablet:w-[400px] max-tablet:max-w-full max-mobile:w-[300px]">
+                <div
+                    className="absolute inset-[14%] animate-[hero-map-breathe_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,#f3ffd9_0%,#cdef8a88_18%,#7fa83a33_42%,transparent_68%)] blur-[34px] motion-reduce:animate-none"
+                    aria-hidden="true"
+                />
+                <div
+                    className="absolute inset-[4%] rounded-full border border-[#ffffff12]"
+                    aria-hidden="true"
+                />
+                <div
+                    className="absolute inset-[4%] animate-[hero-map-spin_14s_linear_infinite] rounded-full [background:conic-gradient(from_0deg,transparent_0_55%,#e4ffb066_70%,#ffffffcc_75%,transparent_82%)] [mask:radial-gradient(farthest-side,transparent_calc(100%_-_1.5px),#000_calc(100%_-_1px))] [-webkit-mask:radial-gradient(farthest-side,transparent_calc(100%_-_1.5px),#000_calc(100%_-_1px))] motion-reduce:animate-none"
+                    aria-hidden="true"
+                />
 
-                <div className={styles.map}>
+                <div className="absolute inset-[11%] animate-[hero-map-float_9s_ease-in-out_infinite] [filter:drop-shadow(0_0_1px_#f2ffdcaa)_drop-shadow(0_0_22px_#c8f06a55)_drop-shadow(0_30px_40px_#000c)] motion-reduce:animate-none">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src="/hero/corrientes-map.svg"
                         alt="Mapa de Corrientes con las 200 áreas de cobertura del suelo del IGN"
                         width={680}
                         height={680}
-                        className={styles.mapImage}
+                        className="absolute inset-0 block size-full"
                     />
                     <svg
-                        className={styles.featured}
+                        className="absolute inset-0 block size-full"
                         viewBox="0 0 680 680"
                         aria-hidden="true"
                     >
                         <path
-                            className={styles.featuredOutline}
+                            className="animate-[hero-map-draw_1.6s_1s_ease_forwards] fill-none stroke-text-strong [stroke-width:2] [stroke-dasharray:1] [stroke-dashoffset:1] [vector-effect:non-scaling-stroke] motion-reduce:animate-none motion-reduce:[stroke-dashoffset:0]"
                             d={featuredPath}
                             pathLength={1}
                         />
                         <circle
-                            className={styles.pulse}
+                            className="origin-center animate-[hero-map-pulse_2.6s_1.6s_ease-out_infinite] fill-none stroke-[#e4f4ca] [stroke-width:1.4] [transform-box:fill-box] [vector-effect:non-scaling-stroke] motion-reduce:animate-none"
                             cx={featuredCenter.x}
                             cy={featuredCenter.y}
                             r={18}
@@ -146,7 +180,7 @@ export default function HeroMap({
 
             <Link
                 href={evaluateHref}
-                className={`${styles.glass} ${styles.node} ${styles.nodeEvaluate}`}
+                className={`${glassClasses} ${nodeClasses} node-evaluate top-[46%] left-[2%]`}
                 aria-label="Evaluar mi terreno"
             >
                 <svg
@@ -161,12 +195,14 @@ export default function HeroMap({
                     <path d="M4 7l6-3 6 3 4-2v13l-4 2-6-3-6 3z" />
                     <path d="M10 4v13M16 7v13" />
                 </svg>
-                <span className={styles.tag}>{"// tu terreno"}</span>
+                <span className="absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.6px] whitespace-nowrap text-[#b7c4ad]">
+                    {"// tu terreno"}
+                </span>
             </Link>
 
             <Link
                 href={layersHref}
-                className={`${styles.glass} ${styles.node} ${styles.nodeLayers}`}
+                className={`${glassClasses} ${nodeClasses} node-layers right-[4%] bottom-[8%]`}
                 aria-label="Cómo funciona"
             >
                 <svg
@@ -181,28 +217,37 @@ export default function HeroMap({
                     <path d="M12 3l9 5-9 5-9-5z" />
                     <path d="M3 13l9 5 9-5" />
                 </svg>
-                <span className={styles.tag}>{"// capas"}</span>
+                <span className="absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.6px] whitespace-nowrap text-[#b7c4ad]">
+                    {"// capas"}
+                </span>
             </Link>
 
-            <div className={styles.stack}>
-                <div className={`${styles.glass} ${styles.layerCard}`}>
-                    <span className={styles.mono}>Capa activa</span>
-                    <strong className={styles.layerTitle}>{layer.label}</strong>
-                    <span className={styles.bar}>
+            <div className="absolute top-[6%] left-[70%] flex w-[28%] min-w-[200px] flex-col gap-3 max-laptop:right-0 max-laptop:left-auto max-laptop:w-[min(32%,260px)] max-tablet:hidden motion-reduce:animate-none">
+                <div
+                    className={`${glassClasses} layer-card relative flex animate-[hero-map-fade-in_800ms_1.6s_ease_both] flex-col gap-2 overflow-hidden px-[14px] py-3 motion-reduce:animate-none`}
+                >
+                    <span className={monoClasses}>Capa activa</span>
+                    <strong className="text-[15px] font-bold tracking-[-0.01em]">
+                        {layer.label}
+                    </strong>
+                    <span className="block h-1 overflow-hidden rounded-[2px] bg-[#ffffff1a] [&_i]:block [&_i]:h-full [&_i]:bg-[linear-gradient(90deg,#9fd0c8,#d6f29a)]">
                         <i style={{ width: `${layer.progress}%` }} />
                     </span>
                 </div>
 
-                <div className={`${styles.glass} ${styles.areaCard}`}>
-                    <span className={styles.areaTop}>
-                        <span className={styles.mono}>{area.id}</span>
-                        <span className={styles.mono}>Ficha →</span>
+                <div
+                    className={`${glassClasses} area-card relative flex animate-[hero-map-fade-in_800ms_1.9s_ease_both] flex-col gap-1.5 overflow-hidden px-4 py-[14px] no-underline transition-colors duration-200 motion-reduce:animate-none`}
+                >
+                    <span className="flex justify-between gap-3">
+                        <span className={monoClasses}>{area.id}</span>
+                        <span className={monoClasses}>Ficha →</span>
                     </span>
-                    <strong className={styles.areaTitle}>
+                    <strong className="text-xl font-bold tracking-[-0.02em]">
                         {area.department}
                     </strong>
-                    <span className={styles.areaMeta}>
+                    <span className="flex items-center gap-2 text-[13px] text-[#dfe5da] tabular-nums">
                         <i
+                            className="size-2.5 rounded-[2px]"
                             style={{ background: area.color }}
                             aria-hidden="true"
                         />
