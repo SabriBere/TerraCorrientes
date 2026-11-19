@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Close, Menu } from "@/styles/icons";
 import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
 import ButtonChips from "@/commons/buttons/ButtonChips";
+import ButtonIcon from "@/commons/buttons/ButtonIcon";
 import Button from "@/commons/buttons/Button";
 import Link from "next/link";
 import styles from "./navbar.module.css";
@@ -87,16 +88,16 @@ export default function Navbar() {
                     </Button>
                 </div>
 
-                <button
+                <ButtonIcon
                     className={styles.menuButton}
-                    type="button"
+                    variant="outline"
+                    size="md"
+                    icon={isMenuOpen ? <Close /> : <Menu />}
                     aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
                     aria-expanded={isMenuOpen}
                     aria-controls="responsive-menu"
                     onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
-                >
-                    {isMenuOpen ? <Close /> : <Menu />}
-                </button>
+                />
             </nav>
 
             <div

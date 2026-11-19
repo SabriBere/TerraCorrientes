@@ -133,13 +133,6 @@
         display: flex;
         width: 58px;
         height: 58px;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid var(--tc-line-strong);
-        border-radius: 50%;
-        background: var(--tc-raised);
-        color: var(--tc-text-strong);
-        cursor: pointer;
     }
 
     .menuButton svg {
