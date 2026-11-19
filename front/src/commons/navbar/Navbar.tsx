@@ -6,7 +6,6 @@ import ButtonChips from "@/commons/buttons/ButtonChips";
 import ButtonIcon from "@/commons/buttons/ButtonIcon";
 import Button from "@/commons/buttons/Button";
 import Link from "next/link";
-import styles from "./navbar.module.css";
 
 export default function Navbar() {
     const [language, setLanguage] = useState<string>("ES");
@@ -30,29 +29,33 @@ export default function Navbar() {
     const closeMenu = () => setIsMenuOpen(false);
 
     return (
-        <header className={styles.header}>
-            <nav className={styles.navbar} aria-label="Navegación principal">
+        <header className="sticky top-0 z-20 -mb-[86px] px-[14px] py-2 max-mobile:-mb-[76px] max-mobile:p-1.5">
+            <nav
+                className="grid min-h-[70px] grid-cols-[auto_1fr_auto] items-center gap-10 rounded-full border-2 border-line bg-ink py-2.5 pr-[14px] pl-6 max-navigation:grid-cols-[1fr_auto] max-navigation:gap-4 max-mobile:min-h-16 max-mobile:gap-2 max-mobile:py-[7px] max-mobile:pr-2 max-mobile:pl-3"
+                aria-label="Navegación principal"
+            >
                 <Link
-                    className={styles.logo}
+                    className="flex items-center gap-3 border-r border-line pr-[30px] text-text-strong no-underline max-navigation:border-r-0 max-navigation:pr-0 max-mobile:gap-[9px] [&_svg]:size-[34px] max-mobile:[&_svg]:size-[38px]"
                     href="/"
                     aria-label="TerraCorrientes, inicio"
                 >
                     <TerraCorrientesLogo />
 
-                    <span className={styles.brandText}>
-                        <span className={styles.brandName}>
+                    <span className="flex flex-col leading-none">
+                        <span className="text-xl font-bold tracking-[-0.035em] max-mobile:text-[17px]">
                             TerraCorrientes
                         </span>
-                        <span className={styles.brandSubtitle}>
+                        <span className="mt-[5px] font-mono text-[9px] font-semibold tracking-[0.2em] text-grass uppercase max-mobile:mt-1 max-mobile:text-[7px] max-mobile:tracking-[0.14em]">
                             Inteligencia territorial
                         </span>
                     </span>
                 </Link>
 
-                <div className={styles.navLinks}>
+                <div className="flex items-center gap-5 max-navigation:hidden">
                     {navLinks.map((link) => (
                         <Button
                             key={link.href}
+                            className="rounded-[30px] px-5 py-3 font-mono text-[13px] font-semibold tracking-[0.12em] text-soft uppercase hover:bg-raised hover:text-text-strong"
                             variant="link"
                             size="sm"
                             href={link.href}
@@ -62,7 +65,7 @@ export default function Navbar() {
                     ))}
                 </div>
 
-                <div className={styles.actionsButtons}>
+                <div className="flex items-center gap-9 max-navigation:hidden">
                     <ButtonChips
                         options={languageOptions}
                         value={language}
@@ -71,7 +74,7 @@ export default function Navbar() {
                     />
 
                     <Button
-                        className={styles.loginButton}
+                        className="rounded-[30px] px-[18px] py-3 text-base font-semibold text-text-strong transition-colors duration-150 hover:bg-raised"
                         variant="link"
                         size="md"
                         href="/login"
@@ -79,7 +82,7 @@ export default function Navbar() {
                         Ingresar
                     </Button>
                     <Button
-                        className={styles.registerButton}
+                        className="[box-shadow:6px_0_0_var(--tc-raised)]"
                         variant="primary"
                         size="md"
                         href="/register"
@@ -88,26 +91,33 @@ export default function Navbar() {
                     </Button>
                 </div>
 
-                <ButtonIcon
-                    className={styles.menuButton}
-                    variant="outline"
-                    size="md"
-                    icon={isMenuOpen ? <Close /> : <Menu />}
-                    aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
-                    aria-expanded={isMenuOpen}
-                    aria-controls="responsive-menu"
-                    onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
-                />
+                <div className="hidden max-navigation:block">
+                    <ButtonIcon
+                        className="size-[58px] [&_svg]:size-[26px] max-mobile:size-12 max-mobile:[&_svg]:size-[22px]"
+                        variant="outline"
+                        size="md"
+                        icon={isMenuOpen ? <Close /> : <Menu />}
+                        aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+                        aria-expanded={isMenuOpen}
+                        aria-controls="responsive-menu"
+                        onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
+                    />
+                </div>
             </nav>
 
             <div
                 id="responsive-menu"
-                className={`${styles.mobileMenu} ${isMenuOpen ? styles.mobileMenuOpen : ""}`}
+                className={
+                    isMenuOpen
+                        ? "absolute top-[calc(100%+2px)] right-[14px] left-[14px] flex flex-col gap-6 rounded-3xl border border-line bg-ink p-6 navigation:hidden max-mobile:right-1.5 max-mobile:left-1.5 max-mobile:gap-5 max-mobile:p-[18px]"
+                        : "hidden"
+                }
             >
-                <div className={styles.mobileNavLinks}>
+                <div className="flex flex-col">
                     {navLinks.map((link) => (
                         <Link
                             key={link.href}
+                            className="rounded-xl px-3 py-[14px] font-mono text-[13px] font-semibold tracking-[0.12em] text-text uppercase no-underline hover:bg-raised hover:text-text-strong"
                             href={link.href}
                             onClick={closeMenu}
                         >
@@ -116,7 +126,7 @@ export default function Navbar() {
                     ))}
                 </div>
 
-                <div className={styles.mobileMenuActions}>
+                <div className="flex items-center justify-between gap-6 border-t border-line pt-5 max-mobile:flex-col max-mobile:items-stretch max-mobile:gap-[18px]">
                     <ButtonChips
                         options={languageOptions}
                         value={language}
@@ -125,9 +135,12 @@ export default function Navbar() {
                         className="self-start"
                     />
 
-                    <div className={styles.mobileAuthLinks} onClick={closeMenu}>
+                    <div
+                        className="flex items-center gap-6 max-mobile:justify-between max-mobile:gap-3"
+                        onClick={closeMenu}
+                    >
                         <Button
-                            className={styles.loginButton}
+                            className="rounded-[30px] px-[18px] py-3 text-base font-semibold text-text-strong transition-colors duration-150 hover:bg-raised"
                             variant="link"
                             size="md"
                             href="/login"
@@ -135,7 +148,7 @@ export default function Navbar() {
                             Ingresar
                         </Button>
                         <Button
-                            className={styles.registerButton}
+                            className="[box-shadow:6px_0_0_var(--tc-raised)] max-mobile:min-h-[42px] max-mobile:px-[18px] max-mobile:text-sm"
                             variant="primary"
                             size="md"
                             href="/register"
