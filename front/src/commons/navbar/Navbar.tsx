@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Close, Menu } from "@/styles/icons";
 import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
+import Button from "@/commons/buttons/Button";
 import Link from "next/link";
 import styles from "./navbar.module.css";
 
@@ -43,9 +44,14 @@ export default function Navbar() {
 
                 <div className={styles.navLinks}>
                     {navLinks.map((link) => (
-                        <Link key={link.href} href={link.href}>
+                        <Button
+                            key={link.href}
+                            variant="link"
+                            size="sm"
+                            href={link.href}
+                        >
                             {link.name}
-                        </Link>
+                        </Button>
                     ))}
                 </div>
 
@@ -70,12 +76,22 @@ export default function Navbar() {
                         </button>
                     </div>
 
-                    <Link className={styles.loginButton} href="/login">
+                    <Button
+                        className={styles.loginButton}
+                        variant="link"
+                        size="md"
+                        href="/login"
+                    >
                         Ingresar
-                    </Link>
-                    <Link className={styles.registerButton} href="/register">
+                    </Button>
+                    <Button
+                        className={styles.registerButton}
+                        variant="primary"
+                        size="md"
+                        href="/register"
+                    >
                         Crear cuenta
-                    </Link>
+                    </Button>
                 </div>
 
                 <button
@@ -126,21 +142,23 @@ export default function Navbar() {
                         </button>
                     </div>
 
-                    <div className={styles.mobileAuthLinks}>
-                        <Link
+                    <div className={styles.mobileAuthLinks} onClick={closeMenu}>
+                        <Button
                             className={styles.loginButton}
+                            variant="link"
+                            size="md"
                             href="/login"
-                            onClick={closeMenu}
                         >
                             Ingresar
-                        </Link>
-                        <Link
+                        </Button>
+                        <Button
                             className={styles.registerButton}
+                            variant="primary"
+                            size="md"
                             href="/register"
-                            onClick={closeMenu}
                         >
                             Crear cuenta
-                        </Link>
+                        </Button>
                     </div>
                 </div>
             </div>
