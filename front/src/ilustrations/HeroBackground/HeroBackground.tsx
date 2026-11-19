@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import styles from "./heroBackground.module.css";
 
 type HeroTilesProps = {
     className?: string;
@@ -115,7 +114,7 @@ export default function HeroTiles({ className = "" }: HeroTilesProps) {
     return (
         <svg
             ref={svgRef}
-            className={`${styles.root} ${className}`}
+            className={`pointer-events-none absolute inset-0 z-0 block size-full ${className}`}
             viewBox={`0 0 ${box.width} ${box.height}`}
             preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
@@ -170,7 +169,7 @@ export default function HeroTiles({ className = "" }: HeroTilesProps) {
 
             <rect width="100%" height="100%" fill="#050706" />
 
-            <g className={styles.light}>
+            <g className="origin-center animate-[hero-background-drift_22s_ease-in-out_infinite_alternate] opacity-40 [transform-box:fill-box] motion-reduce:animate-none">
                 <rect width="100%" height="100%" fill={`url(#${glowAId})`} />
                 <rect width="100%" height="100%" fill={`url(#${glowBId})`} />
             </g>
@@ -179,7 +178,7 @@ export default function HeroTiles({ className = "" }: HeroTilesProps) {
                 {tiles.map((tile) => (
                     <rect
                         key={`${tile.x}-${tile.y}`}
-                        className={styles.tile}
+                        className="animate-[hero-tile-blink_ease-in-out_infinite] opacity-[var(--tile-opacity)] motion-reduce:animate-none"
                         x={tile.x}
                         y={tile.y}
                         width={TILE_SIZE}
