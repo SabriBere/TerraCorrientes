@@ -25,11 +25,11 @@ const Hero = () => {
                     <Button
                         className="relative [&>span:first-child]:absolute [&>span:first-child]:left-3"
                         variant="primary"
-                        size="md"
+                        size="lg"
                         href="/register"
                         icon={
                             <span
-                                className="inline-flex size-[42px] items-center justify-center rounded-[14px] bg-ink text-[28px] leading-none text-lime"
+                                className="inline-flex size-[34px] items-center justify-center rounded-[14px] bg-ink text-[28px] leading-none text-lime"
                                 aria-hidden="true"
                             >
                                 <ArrowRight />
@@ -38,7 +38,7 @@ const Hero = () => {
                     >
                         Explorar el mapa
                     </Button>
-                    <Button variant="secondary" size="md" href="/register">
+                    <Button variant="soft" size="lg" href="/register">
                         Evaluar mi terreno
                     </Button>
                 </div>

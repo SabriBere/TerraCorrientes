@@ -117,7 +117,7 @@ export default function Navbar() {
                     {navLinks.map((link) => (
                         <Link
                             key={link.href}
-                            className="rounded-xl px-3 py-[14px] font-mono text-[13px] font-semibold tracking-[0.12em] text-text uppercase no-underline hover:bg-raised hover:text-text-strong"
+                            className="rounded-[20px] left-3 px-3 py-[14px] font-mono text-[13px] font-semibold tracking-[0.12em] text-text uppercase no-underline hover:bg-raised hover:text-text-strong"
                             href={link.href}
                             onClick={closeMenu}
                         >

@@ -1,12 +1,13 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import Link from "next/link";
+import Loader from "@/styles/icons/Loader";
 
 type Variant =
     "primary" | "glass" | "soft" | "secondary" | "danger" | "warn" | "link";
 type Size = "sm" | "md" | "lg";
 
 const baseClasses =
-    "inline-flex cursor-pointer items-center justify-center gap-[18px] whitespace-nowrap rounded-full border-2 border-transparent font-[inherit] font-bold leading-none no-underline transition-[background-color,border-color,color,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage disabled:pointer-events-none disabled:opacity-[0.55] aria-disabled:pointer-events-none aria-disabled:opacity-[0.55]";
+    "inline-flex cursor-pointer items-center justify-center gap-[18px] whitespace-nowrap rounded-full border-2 border-transparent font-[inherit] font-bold leading-none no-underline transition-[background-color,border-color,color,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-[0.55] disabled:hover:translate-y-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-[0.55] aria-disabled:hover:translate-y-0";
 
 const variantClasses: Record<Variant, string> = {
     primary: "border-line-strong bg-lime text-ink hover:bg-lime-hover",
@@ -20,9 +21,9 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const sizeClasses: Record<Size, string> = {
-    sm: "min-h-10 px-[18px] text-sm",
-    md: "min-h-[52px] px-[26px] text-base",
-    lg: "min-h-[72px] px-10 text-2xl",
+    sm: "min-h-9 px-4 text-sm",
+    md: "min-h-11 px-6 text-base",
+    lg: "min-h-13 px-8 text-xl",
 };
 
 const linkSizeClasses: Record<Size, string> = {
@@ -38,6 +39,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     icon?: ReactNode;
     href?: string;
     loading?: boolean;
+    loadingLabel?: string;
     fullWidth?: boolean;
 };
 
@@ -48,6 +50,7 @@ export default function Button({
     icon,
     href,
     loading = false,
+    loadingLabel = "Cargando…",
     fullWidth = false,
     className,
     disabled,
@@ -66,23 +69,44 @@ export default function Button({
 
     const content = (
         <>
-            {icon && (
-                <span className="inline-flex flex-none items-center justify-center">
-                    {icon}
+            {loading ? (
+                <span
+                    className="inline-flex flex-none items-center justify-center"
+                    aria-hidden="true"
+                >
+                    <Loader width={24} height={24} strokeWidth={2} />
                 </span>
+            ) : (
+                icon && (
+                    <span
+                        className="inline-flex flex-none items-center justify-center"
+                        aria-hidden="true"
+                    >
+                        {icon}
+                    </span>
+                )
             )}
-            <span>{loading ? "Cargando…" : children}</span>
+
+            <span>{loading ? loadingLabel : children}</span>
         </>
     );
 
     if (href) {
+        if (disabled || loading) {
+            return (
+                <span
+                    className={buttonClassName}
+                    role="link"
+                    aria-disabled="true"
+                    aria-busy={loading}
+                >
+                    {content}
+                </span>
+            );
+        }
+
         return (
-            <Link
-                className={buttonClassName}
-                href={href}
-                aria-disabled={disabled || loading}
-                tabIndex={disabled || loading ? -1 : undefined}
-            >
+            <Link className={buttonClassName} href={href}>
                 {content}
             </Link>
         );
@@ -94,6 +118,7 @@ export default function Button({
             className={buttonClassName}
             type={type}
             disabled={disabled || loading}
+            aria-busy={loading}
         >
             {content}
         </button>
