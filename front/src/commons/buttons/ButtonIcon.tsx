@@ -14,7 +14,7 @@ type ButtonIconProps = Omit<
 };
 
 const baseClasses =
-    "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,border-color,color,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage disabled:pointer-events-none disabled:opacity-[0.55]";
+    "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,border-color,color,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-[0.55] disabled:hover:translate-y-0";
 
 const variantClasses: Record<Variant, string> = {
     outline: "border border-line-strong bg-raised/40 text-text hover:bg-raised",
@@ -24,9 +24,9 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const sizeClasses: Record<Size, string> = {
-    sm: "size-10 text-xl [&_svg]:size-5",
-    md: "size-14 text-2xl [&_svg]:size-6",
-    lg: "size-24 text-[32px] [&_svg]:size-8",
+    sm: "size-9 text-lg [&_svg]:size-4",
+    md: "size-11 text-xl [&_svg]:size-5",
+    lg: "size-13 text-2xl [&_svg]:size-6",
 };
 
 const ButtonIcon = ({
