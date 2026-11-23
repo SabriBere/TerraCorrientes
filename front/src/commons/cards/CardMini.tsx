@@ -22,7 +22,7 @@ type AreaCardProps = {
   waterLabel?: string;
   water: string;
   color?: string;
-  href: string;
+  href?: string;
   actionLabel?: string;
 };
 
@@ -52,7 +52,7 @@ const CardMini = (props: CardMiniProps) => {
     glassClasses,
     "flex flex-col",
     props.variant === "layer"
-      ? "gap-[10px] px-[14px] py-[12px]"
+      ? "gap-[10px] px-[14px] py-[12px] hover:border-lime/50"
       : "gap-[8px] px-[16px] py-[14px] hover:border-lime/50",
     props.className,
   ]
@@ -68,7 +68,7 @@ const CardMini = (props: CardMiniProps) => {
           {props.eyebrow ?? "Capa activa"}
         </span>
 
-        <strong className="text-[24px] leading-none font-bold tracking-[-0.03em] max-mobile:text-xl">
+        <strong className="text-xl leading-none font-bold tracking-[-0.03em] max-mobile:text-lg">
           {props.label}
         </strong>
 
@@ -94,18 +94,27 @@ const CardMini = (props: CardMiniProps) => {
       <div className="flex items-center justify-between gap-4">
         <span className={eyebrowClasses}>{props.id}</span>
 
-        <Link
-          href={props.href}
-          className={`${eyebrowClasses} inline-flex items-center gap-2 rounded-md transition-colors hover:text-lime`}
-        >
-          {props.actionLabel ?? "Ficha"}
-          <span aria-hidden="true">
-            <ArrowRight />
+        {props.href ? (
+          <Link
+            href={props.href}
+            className={`${eyebrowClasses} inline-flex items-center gap-2 rounded-md transition-colors hover:text-lime`}
+          >
+            {props.actionLabel ?? "Ficha"}
+            <span aria-hidden="true">
+              <ArrowRight />
+            </span>
+          </Link>
+        ) : (
+          <span className={`${eyebrowClasses} inline-flex items-center gap-2`}>
+            {props.actionLabel ?? "Ficha"}
+            <span aria-hidden="true">
+              <ArrowRight />
+            </span>
           </span>
-        </Link>
+        )}
       </div>
 
-      <strong className="text-[24px] leading-none font-bold tracking-[-0.04em] max-mobile:text-2xl">
+      <strong className="text-xl leading-none font-bold tracking-[-0.04em] max-mobile:text-lg">
         {props.department}
       </strong>
 
