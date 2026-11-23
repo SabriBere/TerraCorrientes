@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CardMini from "@/commons/cards/CardMini";
 
 type HeroMapProps = {
     layer?: { label: string; progress: number };
@@ -30,8 +31,6 @@ const wireStateClasses: Record<(typeof wires)[number]["id"], string> = {
 
 const nodeClasses =
     "absolute z-[2] grid aspect-square w-[9%] place-items-center overflow-visible rounded-[18px] text-[#e6f5cf] no-underline animate-[hero-map-fade-in_800ms_1.2s_ease_both] [transition:border-color_200ms,box-shadow_250ms,transform_250ms] hover:-translate-y-[3px] hover:border-[#c8f06aaa] hover:text-text-strong hover:[box-shadow:0_0_0_4px_#c8f06a1a,0_24px_60px_#000000a6] focus-visible:-translate-y-[3px] focus-visible:border-[#c8f06aaa] focus-visible:text-text-strong focus-visible:outline-none focus-visible:[box-shadow:0_0_0_4px_#c8f06a1a,0_24px_60px_#000000a6] max-navigation:hidden [&_svg]:size-[26px] motion-reduce:animate-none";
-
-const monoClasses = "font-mono text-[11px] tracking-[2px] text-text uppercase";
 
 const wires = [
     {
@@ -80,7 +79,7 @@ const defaultArea = {
     department: "Mercedes",
     hectares: 73445,
     water: 0.2,
-    color: "#5b9d76",
+    color: "var(--tc-forest)",
 };
 
 const formatNumber = (value: number, decimals = 0) =>
@@ -223,38 +222,22 @@ export default function HeroMap({
             </Link>
 
             <div className="absolute top-[6%] left-[70%] flex w-[28%] min-w-[200px] flex-col gap-3 max-laptop:right-0 max-laptop:left-auto max-laptop:w-[min(32%,260px)] max-tablet:hidden motion-reduce:animate-none">
-                <div
-                    className={`${glassClasses} layer-card relative flex animate-[hero-map-fade-in_800ms_1.6s_ease_both] flex-col gap-2 overflow-hidden px-[14px] py-3 motion-reduce:animate-none`}
-                >
-                    <span className={monoClasses}>Capa activa</span>
-                    <strong className="text-[15px] font-bold tracking-[-0.01em]">
-                        {layer.label}
-                    </strong>
-                    <span className="block h-1 overflow-hidden rounded-[2px] bg-[#ffffff1a] [&_i]:block [&_i]:h-full [&_i]:bg-[linear-gradient(90deg,#9fd0c8,#d6f29a)]">
-                        <i style={{ width: `${layer.progress}%` }} />
-                    </span>
-                </div>
+                <CardMini
+                    className="layer-card relative max-w-none animate-[hero-map-fade-in_800ms_1.6s_ease_both] motion-reduce:animate-none"
+                    variant="layer"
+                    label={layer.label}
+                    progress={layer.progress}
+                />
 
-                <div
-                    className={`${glassClasses} area-card relative flex animate-[hero-map-fade-in_800ms_1.9s_ease_both] flex-col gap-1.5 overflow-hidden px-4 py-[14px] no-underline transition-colors duration-200 motion-reduce:animate-none`}
-                >
-                    <span className="flex justify-between gap-3">
-                        <span className={monoClasses}>{area.id}</span>
-                        <span className={monoClasses}>Ficha →</span>
-                    </span>
-                    <strong className="text-xl font-bold tracking-[-0.02em]">
-                        {area.department}
-                    </strong>
-                    <span className="flex items-center gap-2 text-[13px] text-[#dfe5da] tabular-nums">
-                        <i
-                            className="size-2.5 rounded-[2px]"
-                            style={{ background: area.color }}
-                            aria-hidden="true"
-                        />
-                        {formatNumber(area.hectares)} ha · Agua{" "}
-                        {formatNumber(area.water, 1)} %
-                    </span>
-                </div>
+                <CardMini
+                    className="area-card relative max-w-none animate-[hero-map-fade-in_800ms_1.9s_ease_both] motion-reduce:animate-none"
+                    variant="area"
+                    id={area.id}
+                    department={area.department}
+                    hectares={formatNumber(area.hectares)}
+                    water={formatNumber(area.water, 1)}
+                    color={area.color}
+                />
             </div>
         </div>
     );
