@@ -2,17 +2,128 @@
 
 ## Índice
 
-- [Ejecutar la API](#ejecutar-la-api)
-- [Versionado semántico](#versionado-semántico)
-- [Restaurar y compilar](#restaurar-y-compilar)
-- [Formatear la API](#formatear-la-api)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [API](#api)
+  - [Ejecutar la API](#ejecutar-la-api)
+  - [Versionado semántico](#versionado-semántico)
+  - [Restaurar y compilar](#restaurar-y-compilar)
+  - [Formatear la API](#formatear-la-api)
 - [Frontend](#frontend)
   - [Instalar dependencias](#instalar-dependencias)
   - [Ejecutar en desarrollo](#ejecutar-en-desarrollo)
+  - [Design tokens](#design-tokens)
+  - [Componentes reutilizables](#componentes-reutilizables)
   - [Validar y compilar](#validar-y-compilar)
-- [Estructura del proyecto](#estructura-del-proyecto)
 
-## Ejecutar la API
+## Estructura del proyecto
+
+```text
+TerraCorrientes/
+|-- api/                                       # Backend ASP.NET Core
+|   |-- BL/
+|   |   `-- TerraCorrientes.BusinessLayer/
+|   |       |-- DTOs/
+|   |       |   |-- Request/
+|   |       |   `-- Response/
+|   |       |-- Services/
+|   |       `-- TerraCorrientes.BusinessLayer.csproj
+|   |-- DAL/
+|   |   `-- TerraCorrientes.DataAccessLayer/
+|   |       |-- Data/
+|   |       |-- Migrations/
+|   |       |-- Models/
+|   |       |-- Repositories/
+|   |       `-- TerraCorrientes.DataAccessLayer.csproj
+|   |-- PL/
+|   |   `-- TerraCorrientes.PresentationLayer/
+|   |       |-- Controllers/
+|   |       |-- Middlewares/
+|   |       |-- Properties/
+|   |       |-- Seeding/
+|   |       |-- Program.cs
+|   |       |-- appsettings.json
+|   |       `-- TerraCorrientes.PresentationLayer.csproj
+|   `-- TerraCorrientes.slnx
+`-- front/                                     # Frontend Next.js
+    |-- public/                                # Archivos estáticos
+    |   |-- hero/
+    |   |   `-- corrientes-map.svg
+    |   `-- illustrations/
+    |       |-- terracorrientes-marca-de-agua.svg
+    |       `-- terracorrientes-suelo-capas.svg
+    |-- src/
+    |   |-- app/                               # Rutas con App Router
+    |   |   |-- (auth)/
+    |   |   |   |-- login/
+    |   |   |   |   `-- page.tsx
+    |   |   |   `-- register/
+    |   |   |       `-- page.tsx
+    |   |   |-- (landing)/
+    |   |   |   |-- landing.module.css
+    |   |   |   |-- layout.tsx
+    |   |   |   |-- page.module.css
+    |   |   |   `-- page.tsx
+    |   |   |-- dashboard/
+    |   |   |   `-- page.tsx
+    |   |   |-- favicon.ico
+    |   |   |-- globals.css
+    |   |   |-- layout.module.css
+    |   |   |-- layout.tsx
+    |   |   |-- not-found.tsx
+    |   |   `-- providers.tsx
+    |   |-- commons/                           # Componentes compartidos
+    |   |   |-- buttons/
+    |   |   |   |-- Button.tsx
+    |   |   |   |-- ButtonChips.tsx
+    |   |   |   `-- ButtonIcon.tsx
+    |   |   |-- cards/
+    |   |   |   |-- CardBanner.tsx
+    |   |   |   |-- CardMini.tsx
+    |   |   |   `-- Cards.tsx
+    |   |   |-- footer/
+    |   |   |   `-- Footer.tsx
+    |   |   |-- inputs/
+    |   |   |   |-- Input.tsx
+    |   |   |   `-- inputText.tsx
+    |   |   |-- navbar/
+    |   |   |   `-- Navbar.tsx
+    |   |   `-- toast/
+    |   |       `-- Toast.tsx
+    |   |-- components/                        # Componentes de secciones
+    |   |   `-- hero/
+    |   |       `-- Hero.tsx
+    |   |-- hooks/                             # Hooks personalizados
+    |   |   `-- inputValidations.tsx
+    |   |-- ilustrations/                      # Ilustraciones en SVG/TSX
+    |   |   |-- HeroBackground/
+    |   |   |   |-- HeroBackground.tsx
+    |   |   |   `-- HeroMap.tsx
+    |   |   |-- QuestionBackground/
+    |   |   |   |-- QuestionsBackground.tsx
+    |   |   |   `-- questionsBackground.module.css
+    |   |   |-- CtaLayers.tsx
+    |   |   |-- NotFound.tsx
+    |   |   `-- TerraCorrientesLogo.tsx
+    |   |-- services/                          # Acceso a servicios y API
+    |   |   `-- helth.service.ts
+    |   |-- styles/                            # Recursos visuales reutilizables
+    |   |   `-- icons/                         # Íconos SVG como componentes
+    |   |-- types/                             # Tipos compartidos
+    |   `-- utils/                             # Utilidades
+    |-- .env.example
+    |-- .prettierignore
+    |-- .prettierrc
+    |-- eslint.config.mjs
+    |-- next.config.ts
+    |-- package-lock.json
+    |-- package.json
+    |-- postcss.config.mjs
+    `-- tsconfig.json
+```
+
+## API
+
+### Ejecutar la API
 
 Desde la raíz del repositorio, ejecuta:
 
@@ -27,7 +138,7 @@ Esto evita errores de certificados autofirmados al consultar la API desde el fro
 - Swagger UI: http://localhost:5088/swagger/index.html
 - Endpoint de estado: http://localhost:5088/api/health
 
-## Versionado semántico
+### Versionado semántico
 
 La versión de la API se define en `TerraCorrientes.PresentationLayer.csproj` siguiendo
 [SemVer](https://semver.org/lang/es/): `MAJOR.MINOR.PATCH`.
@@ -38,7 +149,7 @@ La versión de la API se define en `TerraCorrientes.PresentationLayer.csproj` si
 
 La versión actual se muestra en Swagger y en la respuesta de `GET /api/health`.
 
-## Restaurar y compilar
+### Restaurar y compilar
 
 Desde la raíz del repositorio:
 
@@ -47,7 +158,7 @@ dotnet restore api/TerraCorrientes.slnx
 dotnet build api/TerraCorrientes.slnx
 ```
 
-## Formatear la API
+### Formatear la API
 
 Desde la raíz del repositorio:
 
@@ -60,6 +171,87 @@ Las carpetas `Migrations` se excluyen mediante `api/.csharpierignore`.
 ## Frontend
 
 El frontend utiliza Next.js, React, TypeScript y Tailwind CSS.
+
+### Design tokens
+
+Los tokens de diseño del frontend se definen en `front/src/app/globals.css` y son
+la fuente de verdad para colores, tipografías, radios, sombras, animaciones y
+breakpoints. Los valores de marca se declaran como propiedades CSS con el prefijo
+`--tc-` y se exponen a Tailwind mediante `@theme inline`.
+
+Los componentes deben utilizar las clases generadas por estos tokens en lugar de
+repetir colores o valores de marca directamente:
+
+```tsx
+<div className="rounded-card border border-line bg-surface text-text">
+  <a className="text-sprout hover:text-grass">Ver detalle</a>
+</div>
+```
+
+Las categorías principales son:
+
+- Fondos y superficies: `night`, `base`, `app`, `surface`, `surface-sunken` y
+  `raised`.
+- Bordes: `line` y `line-strong`.
+- Acciones y marca: `lime`, `lime-hover`, `sage`, `sprout`, `grass`, `forest` y
+  `deep`.
+- Texto y estados: `text-strong`, `text`, `soft`, `na` y `error`.
+- Capas territoriales: `straw`, `gold`, `clay`, `earth`, `meadow` y `water`.
+- Etiquetas de origen: tokens `ign-*`, `user-*` y `est-*`.
+
+La escala responsive canónica usa píxeles y los siguientes modificadores de
+Tailwind:
+
+| Modificador   |  Ancho |
+| ------------- | -----: |
+| `mobile:`     |  480px |
+| `tablet:`     |  768px |
+| `navigation:` |  900px |
+| `laptop:`     | 1024px |
+| `desktop:`    | 1280px |
+
+Antes de agregar un color, radio, sombra o breakpoint nuevo, se debe comprobar si
+ya existe un token equivalente. Los valores arbitrarios de Tailwind se reservan
+para medidas o efectos particulares que no formen parte del sistema visual.
+
+### Componentes reutilizables
+
+Los componentes compartidos del frontend viven en `front/src/commons` y se
+organizan por función:
+
+- `buttons/`: botones generales, botones de ícono y selectores tipo chip.
+- `cards/`: tarjetas reutilizables y banners.
+- `inputs/`: campos de texto, búsqueda, contraseña y áreas de texto.
+- `navbar/` y `footer/`: navegación y pie de página compartidos.
+- `toast/`: notificaciones y estados transitorios.
+
+Antes de crear un componente nuevo, se debe revisar si uno existente puede
+resolver el caso mediante props, variantes o composición. Un componente común
+debe:
+
+- Tener props tipadas y extender los atributos nativos cuando corresponda.
+- Reenviar al elemento HTML adecuado las propiedades nativas que correspondan en
+  cada caso, como `id`, `name`, `value`, `onChange`, `disabled` y atributos
+  `aria-*`.
+- Usar los design tokens definidos en `globals.css`.
+- Incluir estados de foco, hover, carga, error y deshabilitado cuando apliquen.
+- Ser responsive con los breakpoints canónicos.
+
+Ejemplo de un campo controlado reutilizable:
+
+```tsx
+const [email, setEmail] = useState("");
+
+<Input
+  id="email"
+  name="email"
+  type="email"
+  label="Email"
+  value={email}
+  onChange={(event) => setEmail(event.target.value)}
+  placeholder="vos@correo.com"
+/>;
+```
 
 ### Instalar dependencias
 
@@ -110,60 +302,4 @@ Para ejecutar el build de producción:
 ```bash
 cd front
 npm run start
-```
-
-## Estructura del proyecto
-
-```text
-TerraCorrientes/
-|-- api/                                       # Backend ASP.NET Core
-|   |-- BL/
-|   |   `-- TerraCorrientes.BusinessLayer/
-|   |       |-- DTOs/
-|   |       |   |-- Request/
-|   |       |   `-- Response/
-|   |       |-- Services/
-|   |       `-- TerraCorrientes.BusinessLayer.csproj
-|   |-- DAL/
-|   |   `-- TerraCorrientes.DataAccessLayer/
-|   |       |-- Data/
-|   |       |-- Migrations/
-|   |       |-- Models/
-|   |       |-- Repositories/
-|   |       `-- TerraCorrientes.DataAccessLayer.csproj
-|   |-- PL/
-|   |   `-- TerraCorrientes.PresentationLayer/
-|   |       |-- Controllers/
-|   |       |-- Middlewares/
-|   |       |-- Properties/
-|   |       |-- Seeding/
-|   |       |-- Program.cs
-|   |       |-- appsettings.json
-|   |       `-- TerraCorrientes.PresentationLayer.csproj
-|   `-- TerraCorrientes.slnx
-`-- front/                                     # Frontend Next.js
-    |-- public/                                # Archivos estáticos
-    |-- src/
-    |   |-- app/                               # Rutas con App Router
-    |   |   |-- dashboard/
-    |   |   |   `-- page.tsx
-    |   |   |-- favicon.ico
-    |   |   |-- globals.css
-    |   |   |-- layout.tsx
-    |   |   |-- not-found.tsx
-    |   |   `-- page.tsx
-    |   |-- commons/                           # Componentes compartidos
-    |   |-- hooks/                             # Hooks personalizados
-    |   |-- ilustrations/                      # Ilustraciones en SVG/TSX
-    |   |   |-- ComingSoon.tsx
-    |   |   `-- NotFound.tsx
-    |   |-- services/                          # Acceso a servicios y API
-    |   |-- styles/                            # Estilos reutilizables
-    |   |-- types/                             # Tipos compartidos
-    |   `-- utils/                             # Utilidades
-    |-- eslint.config.mjs
-    |-- next.config.ts
-    |-- package-lock.json
-    |-- package.json
-    `-- tsconfig.json
 ```
