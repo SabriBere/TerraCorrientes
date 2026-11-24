@@ -250,7 +250,7 @@ Partición geográfica **sin superposiciones** cubriendo Corrientes Capital y al
   - `AuthServiceTests` (3 casos: registro con teléfono en Identity, rechazo de email duplicado, login válido/inválido).
   - `JwtServiceTests` (2 casos: emisión válida y rechazo de clave corta).
   - `PdfReportServiceTests` (1 caso: validación binaria `%PDF`).
-- **Prueba E2E en vivo (`test_api.ps1`):** valida en ejecución real el health check, esquema Bearer en OpenAPI, catálogo, análisis en Corrientes, rechazos `422` y `400`, registro de 2 usuarios, aislamiento `404` y descarga real de PDF sanitizado (54 KB).
+- **Prueba E2E en vivo (`api/Tests/test_api.ps1`):** valida en ejecución real el health check, esquema Bearer en OpenAPI, catálogo, análisis en Corrientes, rechazos `422` y `400`, registro de 2 usuarios, aislamiento `404` y descarga real de PDF sanitizado (54 KB).
 
 ---
 
