@@ -1,7 +1,0 @@
-
-.mainLayout {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background: var(--tc-base);
-}
