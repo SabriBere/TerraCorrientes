@@ -51,12 +51,15 @@ export interface SoilUnit {
   drainageClass: string;
   phRange: string;
   organicMatter: string;
+  permeability: string;
   floodRisk: string;
   recommendedCrops: string;
   recommendedPastures: string;
   mainLimitations: string;
   agronomicManagementTips: string;
   colorHex: string;
+  areaTotalHectares: number;
+  boundaryCoordinatesGeoJson: string;
 }
 
 export interface SoilAnalysisResult {

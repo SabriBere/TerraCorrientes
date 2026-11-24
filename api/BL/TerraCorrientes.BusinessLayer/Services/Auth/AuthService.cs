@@ -3,102 +3,101 @@ using TerraCorrientes.BusinessLayer.DTOs.Auth;
 using TerraCorrientes.BusinessLayer.Services.Interfaces;
 using TerraCorrientes.DataAccessLayer.Models;
 
-namespace TerraCorrientes.BusinessLayer.Services.Auth
+namespace TerraCorrientes.BusinessLayer.Services.Auth;
+
+public class AuthService : IAuthService
 {
-    public class AuthService : IAuthService
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IJwtService _jwtService;
+
+    public AuthService(UserManager<ApplicationUser> userManager, IJwtService jwtService)
     {
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IJwtService _jwtService;
+        _userManager = userManager;
+        _jwtService = jwtService;
+    }
 
-        public AuthService(UserManager<ApplicationUser> userManager, IJwtService jwtService)
+    public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
+    {
+        var existingUser = await _userManager.FindByEmailAsync(dto.Email);
+        if (existingUser != null)
         {
-            _userManager = userManager;
-            _jwtService = jwtService;
+            throw new InvalidOperationException(
+                "Ya existe una cuenta registrada con este correo electrónico."
+            );
         }
 
-        public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
+        var user = new ApplicationUser
         {
-            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
-            if (existingUser != null)
-            {
-                throw new InvalidOperationException(
-                    "Ya existe una cuenta registrada con este correo electrónico."
-                );
-            }
+            UserName = dto.Email,
+            Email = dto.Email,
+            FullName = dto.FullName,
+            ProducerType = dto.ProducerType ?? "Agropecuario",
+            PhoneNumber = dto.PhoneNumber,
+            CreatedAt = DateTime.UtcNow,
+        };
 
-            var user = new ApplicationUser
-            {
-                UserName = dto.Email,
-                Email = dto.Email,
-                FullName = dto.FullName,
-                ProducerType = dto.ProducerType ?? "Agropecuario",
-                PhoneNumberCustom = dto.PhoneNumber,
-                CreatedAt = DateTime.UtcNow,
-            };
-
-            var result = await _userManager.CreateAsync(user, dto.Password);
-            if (!result.Succeeded)
-            {
-                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                throw new InvalidOperationException($"Error al crear usuario: {errors}");
-            }
-
-            var token = _jwtService.GenerateToken(user, out var expiration);
-
-            return new AuthResponseDto
-            {
-                Token = token,
-                Expiration = expiration,
-                User = MapToUserDto(user),
-            };
+        var result = await _userManager.CreateAsync(user, dto.Password);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Error al crear usuario: {errors}");
         }
 
-        public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
+        var token = _jwtService.GenerateToken(user, out var expiration);
+
+        return new AuthResponseDto
         {
-            var user = await _userManager.FindByEmailAsync(dto.Email);
-            if (user == null)
-            {
-                throw new UnauthorizedAccessException("Credenciales inválidas.");
-            }
+            Token = token,
+            Expiration = expiration,
+            User = MapToUserDto(user),
+        };
+    }
 
-            var isPasswordValid = await _userManager.CheckPasswordAsync(user, dto.Password);
-            if (!isPasswordValid)
-            {
-                throw new UnauthorizedAccessException("Credenciales inválidas.");
-            }
-
-            var token = _jwtService.GenerateToken(user, out var expiration);
-
-            return new AuthResponseDto
-            {
-                Token = token,
-                Expiration = expiration,
-                User = MapToUserDto(user),
-            };
+    public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        if (user == null)
+        {
+            throw new UnauthorizedAccessException("Credenciales inválidas.");
         }
 
-        public async Task<UserDto> GetUserProfileAsync(string userId)
+        var isPasswordValid = await _userManager.CheckPasswordAsync(user, dto.Password);
+        if (!isPasswordValid)
         {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
-            {
-                throw new KeyNotFoundException("Usuario no encontrado.");
-            }
-
-            return MapToUserDto(user);
+            throw new UnauthorizedAccessException("Credenciales inválidas.");
         }
 
-        private static UserDto MapToUserDto(ApplicationUser user)
+        var token = _jwtService.GenerateToken(user, out var expiration);
+
+        return new AuthResponseDto
         {
-            return new UserDto
-            {
-                Id = user.Id,
-                Email = user.Email ?? string.Empty,
-                FullName = user.FullName,
-                ProducerType = user.ProducerType,
-                PhoneNumber = user.PhoneNumberCustom,
-                CreatedAt = user.CreatedAt,
-            };
+            Token = token,
+            Expiration = expiration,
+            User = MapToUserDto(user),
+        };
+    }
+
+    public async Task<UserDto> GetUserProfileAsync(string userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            throw new KeyNotFoundException("Usuario no encontrado.");
         }
+
+        return MapToUserDto(user);
+    }
+
+    private static UserDto MapToUserDto(ApplicationUser user)
+    {
+        return new UserDto
+        {
+            Id = user.Id,
+            Email = user.Email ?? string.Empty,
+            FullName = user.FullName,
+            ProducerType = user.ProducerType,
+            PhoneNumber = user.PhoneNumber,
+            CreatedAt = user.CreatedAt,
+        };
     }
 }

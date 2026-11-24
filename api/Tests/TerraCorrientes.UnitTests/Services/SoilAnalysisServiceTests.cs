@@ -1,215 +1,251 @@
+using System.Text.Json;
+using NetTopologySuite.Geometries;
 using TerraCorrientes.BusinessLayer.DTOs.Soils;
 using TerraCorrientes.BusinessLayer.Services.SoilAnalysis;
 using TerraCorrientes.DataAccessLayer.Models;
 using TerraCorrientes.DataAccessLayer.Repositories;
+using TerraCorrientes.DataAccessLayer.Seeding;
 
-namespace TerraCorrientes.UnitTests.Services
+namespace TerraCorrientes.UnitTests.Services;
+
+public class FakeSoilUnitRepository : ISoilUnitRepository
 {
-    public class FakeSoilUnitRepository : ISoilUnitRepository
-    {
-        private readonly List<SoilUnit> _units = new()
-        {
-            new SoilUnit
-            {
-                Id = Guid.NewGuid(),
-                Symbol = "EG",
-                Name = "Complejo Ensenada Grande / Santa Ana",
-                Taxonomy = "Paleudalf / Hapludalf",
-                UsdaClass = "IIIe",
-                SubclassLimitation = "e / s",
-                AgriculturalAptitude = "Alta para frutales, mandioca y horticultura",
-                LivestockAptitude = "Buena para pasturas subtropicales",
-                ForestryAptitude = "Muy Alta",
-                SurfaceTexture = "Franco-arenosa",
-                DrainageClass = "Bueno a algo excesivo",
-                PhRange = "5.0 - 5.8",
-                OrganicMatter = "1.2% - 1.8%",
-                FloodRisk = "Nulo",
-                RecommendedCrops = "Cítricos, Mandioca, Batata, Horticultura",
-                RecommendedPastures = "Brachiaria brizantha, Panicum maximum",
-                MainLimitations = "Acidez superficial, baja fertilidad",
-                AgronomicManagementTips = "Encalado con dolomita, curvas de nivel",
-                MinLat = -27.52,
-                MaxLat = -27.38,
-                MinLon = -58.75,
-                MaxLon = -58.55,
-                BoundaryCoordinatesGeoJson = "{\"type\":\"Polygon\",\"coordinates\":[]}",
-            },
-            new SoilUnit
-            {
-                Id = Guid.NewGuid(),
-                Symbol = "Rch",
-                Name = "Serie Riachuelo",
-                Taxonomy = "Argiudol ácuico / Planosol",
-                UsdaClass = "IVw",
-                SubclassLimitation = "w",
-                AgriculturalAptitude = "Baja a Moderada (arroz con riego)",
-                LivestockAptitude = "Muy Buena (pasturas tolerantes a encharcamiento)",
-                ForestryAptitude = "Moderada",
-                SurfaceTexture = "Franco-limosa a arcillosa",
-                DrainageClass = "Pobremente drenado",
-                PhRange = "5.6 - 6.2",
-                OrganicMatter = "2.2% - 3.0%",
-                FloodRisk = "Frecuente",
-                RecommendedCrops = "Arroz con manejo de agua",
-                RecommendedPastures = "Setaria sphacelata, Brachiaria humidicola",
-                MainLimitations = "Drenaje impedido, napa freática oscilante",
-                AgronomicManagementTips =
-                    "Zanjas de desagüe, evitar sobrepastoreo en temporada húmeda",
-                MinLat = -27.65,
-                MaxLat = -27.50,
-                MinLon = -58.85,
-                MaxLon = -58.65,
-                BoundaryCoordinatesGeoJson = "{\"type\":\"Polygon\",\"coordinates\":[]}",
-            },
-            new SoilUnit
-            {
-                Id = Guid.NewGuid(),
-                Symbol = "Somb",
-                Name = "Serie El Sombrero",
-                Taxonomy = "Argiudol típico",
-                UsdaClass = "II",
-                SubclassLimitation = "Ninguna",
-                AgriculturalAptitude = "Muy Alta",
-                LivestockAptitude = "Excelente",
-                ForestryAptitude = "Muy Alta",
-                SurfaceTexture = "Franca",
-                DrainageClass = "Bueno",
-                PhRange = "6.0 - 6.8",
-                OrganicMatter = "2.8% - 4.0%",
-                FloodRisk = "Nulo",
-                RecommendedCrops = "Soja, Maíz, Trigo",
-                RecommendedPastures = "Alfalfa, Trébol blanco",
-                MainLimitations = "Reposición de fósforo",
-                AgronomicManagementTips = "Siembra directa continua",
-                MinLat = -27.75,
-                MaxLat = -27.58,
-                MinLon = -58.80,
-                MaxLon = -58.60,
-                BoundaryCoordinatesGeoJson = "{\"type\":\"Polygon\",\"coordinates\":[]}",
-            },
-        };
+    private readonly List<SoilUnit> _units = SoilDataSeeder.GetDefaultUnits().ToList();
 
-        public Task<SoilUnit?> FindByCoordinatesAsync(double latitude, double longitude)
-        {
-            var match = _units.FirstOrDefault(u =>
+    public Task<IReadOnlyList<SoilUnit>> FindCandidatesByCoordinatesAsync(
+        double latitude,
+        double longitude
+    )
+    {
+        var matches = _units
+            .Where(u =>
                 latitude >= u.MinLat
                 && latitude <= u.MaxLat
                 && longitude >= u.MinLon
                 && longitude <= u.MaxLon
-            );
+            )
+            .OrderBy(u => u.Symbol)
+            .ToList();
 
-            match ??= _units.First();
-            return Task.FromResult<SoilUnit?>(match);
-        }
-
-        public Task<IReadOnlyList<SoilUnit>> GetAllActiveUnitsAsync() =>
-            Task.FromResult<IReadOnlyList<SoilUnit>>(_units);
-
-        public Task<SoilUnit?> GetByIdAsync(Guid id) =>
-            Task.FromResult(_units.FirstOrDefault(u => u.Id == id));
-
-        public Task<IReadOnlyList<SoilUnit>> GetAllAsync() =>
-            Task.FromResult<IReadOnlyList<SoilUnit>>(_units);
-
-        public Task<IReadOnlyList<SoilUnit>> FindAsync(
-            System.Linq.Expressions.Expression<Func<SoilUnit, bool>> predicate
-        ) =>
-            Task.FromResult<IReadOnlyList<SoilUnit>>(
-                _units.AsQueryable().Where(predicate).ToList()
-            );
-
-        public Task AddAsync(SoilUnit entity)
-        {
-            _units.Add(entity);
-            return Task.CompletedTask;
-        }
-
-        public void Update(SoilUnit entity) { }
-
-        public void Delete(SoilUnit entity)
-        {
-            _units.Remove(entity);
-        }
-
-        public Task<int> SaveChangesAsync() => Task.FromResult(1);
+        return Task.FromResult<IReadOnlyList<SoilUnit>>(matches);
     }
 
-    public class SoilAnalysisServiceTests
+    public Task<IReadOnlyList<SoilUnit>> GetAllActiveUnitsAsync() =>
+        Task.FromResult<IReadOnlyList<SoilUnit>>(_units.OrderBy(u => u.Symbol).ToList());
+
+    public Task<SoilUnit?> GetByIdAsync(Guid id) =>
+        Task.FromResult(_units.FirstOrDefault(u => u.Id == id));
+
+    public Task<IReadOnlyList<SoilUnit>> GetAllAsync() =>
+        Task.FromResult<IReadOnlyList<SoilUnit>>(_units);
+
+    public Task<IReadOnlyList<SoilUnit>> FindAsync(
+        System.Linq.Expressions.Expression<Func<SoilUnit, bool>> predicate
+    ) => Task.FromResult<IReadOnlyList<SoilUnit>>(_units.AsQueryable().Where(predicate).ToList());
+
+    public Task AddAsync(SoilUnit entity)
     {
-        private readonly SoilAnalysisService _service;
+        _units.Add(entity);
+        return Task.CompletedTask;
+    }
 
-        public SoilAnalysisServiceTests()
+    public void Update(SoilUnit entity) { }
+
+    public void Delete(SoilUnit entity)
+    {
+        _units.Remove(entity);
+    }
+
+    public Task<int> SaveChangesAsync() => Task.FromResult(1);
+}
+
+public class SoilAnalysisServiceTests
+{
+    private readonly SoilAnalysisService _service;
+
+    public SoilAnalysisServiceTests()
+    {
+        var fakeRepo = new FakeSoilUnitRepository();
+        _service = new SoilAnalysisService(fakeRepo);
+    }
+
+    [Fact]
+    public void AllSeededSoilUnits_HaveValidGeometriesAndZeroInteriorOverlap()
+    {
+        var units = SoilDataSeeder.GetDefaultUnits();
+        var polygons = new List<(string Symbol, Polygon Polygon)>();
+
+        foreach (var unit in units)
         {
-            var fakeRepo = new FakeSoilUnitRepository();
-            _service = new SoilAnalysisService(fakeRepo);
+            var poly = SoilAnalysisService.ParseGeoJsonPolygon(unit.BoundaryCoordinatesGeoJson);
+            Assert.NotNull(poly);
+            Assert.True(poly!.IsValid, $"La geometría de {unit.Symbol} debe ser válida.");
+            Assert.True(poly.Area > 0, $"El área de {unit.Symbol} debe ser positiva.");
+            polygons.Add((unit.Symbol, poly));
         }
 
-        [Fact]
-        public async Task AnalyzePoint_InSantaAna_ReturnsEnsenadaGrandeUnit()
+        for (int i = 0; i < polygons.Count; i++)
         {
-            // Coordenadas en zona Santa Ana / Ensenada Grande
-            var request = new AnalyzePointRequestDto
+            for (int j = i + 1; j < polygons.Count; j++)
             {
-                Latitude = -27.45,
-                Longitude = -27.45 < 0 ? -58.65 : 58.65,
-                EstimatedAreaHectares = 15.0,
-            };
-
-            var result = await _service.AnalyzePointAsync(request);
-
-            Assert.NotNull(result);
-            Assert.Equal("EG", result.DominantSoilUnit.Symbol);
-            Assert.Equal("IIIe", result.DominantSoilUnit.UsdaClass);
-            Assert.Equal(80, result.AgriculturalScore);
-            Assert.Equal(92, result.ForestryScore);
-            Assert.Contains("Cítricos", result.DominantSoilUnit.RecommendedCrops);
+                var intersection = polygons[i].Polygon.Intersection(polygons[j].Polygon);
+                Assert.True(
+                    intersection.Area < 1e-9,
+                    $"Las unidades {polygons[i].Symbol} y {polygons[j].Symbol} se superponen (área: {intersection.Area})."
+                );
+            }
         }
+    }
 
-        [Fact]
-        public async Task AnalyzePoint_InRiachuelo_ReturnsRiachueloSeriesWithLivestockAptitude()
+    [Fact]
+    public async Task AnalyzePoint_InCorrientesCapitalDowntown_ReturnsTresBocasDeterministically()
+    {
+        var request = new AnalyzePointRequestDto
         {
-            // Coordenadas en zona Riachuelo
-            var request = new AnalyzePointRequestDto
-            {
-                Latitude = -27.58,
-                Longitude = -58.75,
-                EstimatedAreaHectares = 50.0,
-            };
+            Latitude = -27.4698,
+            Longitude = -58.8306,
+            EstimatedAreaHectares = 5.0,
+        };
 
-            var result = await _service.AnalyzePointAsync(request);
+        var result = await _service.AnalyzePointAsync(request);
 
-            Assert.NotNull(result);
-            Assert.Equal("Rch", result.DominantSoilUnit.Symbol);
-            Assert.Equal("IVw", result.DominantSoilUnit.UsdaClass);
-            Assert.True(
-                result.LivestockScore > result.AgriculturalScore,
-                "Para Serie Riachuelo la aptitud ganadera debe ser superior a la agrícola por drenaje."
-            );
-            Assert.Contains("Setaria", result.RecommendedPastureList[0]);
-        }
+        Assert.Equal("TB", result.DominantSoilUnit.Symbol);
+        Assert.Equal("IIIw", result.DominantSoilUnit.UsdaClass);
+        Assert.False(string.IsNullOrWhiteSpace(result.DominantSoilUnit.Permeability));
+        Assert.True(result.DominantSoilUnit.AreaTotalHectares > 0);
+    }
 
-        [Fact]
-        public async Task AnalyzePolygon_CalculatesCentroidAndAreaCorrectly()
+    [Fact]
+    public async Task AnalyzePoint_InSantaAna_ReturnsEnsenadaGrandeUnit()
+    {
+        var request = new AnalyzePointRequestDto
         {
-            // Polígono cuadrangular de una parcela en Corrientes
-            var request = new AnalyzePolygonRequestDto
+            Latitude = -27.45,
+            Longitude = -58.65,
+            EstimatedAreaHectares = 15.0,
+        };
+
+        var result = await _service.AnalyzePointAsync(request);
+
+        Assert.NotNull(result);
+        Assert.Equal("EG", result.DominantSoilUnit.Symbol);
+        Assert.Equal("IIIe", result.DominantSoilUnit.UsdaClass);
+        Assert.Equal(80, result.AgriculturalScore);
+        Assert.Equal(92, result.ForestryScore);
+        Assert.Contains("Cítricos", result.DominantSoilUnit.RecommendedCrops);
+    }
+
+    [Theory]
+    [InlineData(-27.58, -58.75)] // Sector oeste de la L de Riachuelo
+    [InlineData(-27.54, -58.60)] // Sector este de la L de Riachuelo
+    public async Task AnalyzePoint_InRiachuelo_ReturnsRiachueloSeriesWithLivestockAptitude(
+        double lat,
+        double lon
+    )
+    {
+        var request = new AnalyzePointRequestDto
+        {
+            Latitude = lat,
+            Longitude = lon,
+            EstimatedAreaHectares = 50.0,
+        };
+
+        var result = await _service.AnalyzePointAsync(request);
+
+        Assert.Equal("Rch", result.DominantSoilUnit.Symbol);
+        Assert.Equal("IVw", result.DominantSoilUnit.UsdaClass);
+        Assert.True(
+            result.LivestockScore > result.AgriculturalScore,
+            "Para Serie Riachuelo la aptitud ganadera debe ser superior a la agrícola por drenaje."
+        );
+        Assert.Contains("Setaria", result.RecommendedPastureList[0]);
+    }
+
+    [Fact]
+    public async Task AnalyzePoint_InElSombrero_ReturnsClassIIWithHighestAgriculturalScore()
+    {
+        var request = new AnalyzePointRequestDto { Latitude = -27.66, Longitude = -58.77 };
+
+        var result = await _service.AnalyzePointAsync(request);
+
+        Assert.Equal("Somb", result.DominantSoilUnit.Symbol);
+        Assert.Equal("II", result.DominantSoilUnit.UsdaClass);
+        Assert.Equal(95, result.AgriculturalScore);
+    }
+
+    [Fact]
+    public async Task AnalyzePoint_InParanaCoast_ReturnsCoastalPlain()
+    {
+        var request = new AnalyzePointRequestDto { Latitude = -27.46, Longitude = -58.87 };
+
+        var result = await _service.AnalyzePointAsync(request);
+
+        Assert.Equal("PCP", result.DominantSoilUnit.Symbol);
+        Assert.Equal("VIw", result.DominantSoilUnit.UsdaClass);
+    }
+
+    [Theory]
+    [InlineData(-34.6037, -58.3816)] // Buenos Aires
+    [InlineData(35.6762, 139.6503)] // Tokio
+    [InlineData(0.0, 0.0)] // Golfo de Guinea
+    public async Task AnalyzePoint_OutsideCorrientes_ThrowsArgumentOutOfRangeException(
+        double lat,
+        double lon
+    )
+    {
+        var request = new AnalyzePointRequestDto { Latitude = lat, Longitude = lon };
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            _service.AnalyzePointAsync(request)
+        );
+    }
+
+    [Fact]
+    public async Task AnalyzePolygon_ClosedGeoJsonRing_CalculatesTrueCentroidWithoutBias()
+    {
+        // Polígono cerrado (repite el primer vértice al final, formato GeoJSON estándar)
+        var request = new AnalyzePolygonRequestDto
+        {
+            Coordinates = new List<CoordinatePointDto>
             {
-                Coordinates = new List<CoordinatePointDto>
-                {
-                    new() { Latitude = -27.450, Longitude = -58.650 },
-                    new() { Latitude = -27.450, Longitude = -58.640 },
-                    new() { Latitude = -27.460, Longitude = -58.640 },
-                    new() { Latitude = -27.460, Longitude = -58.650 },
-                },
-            };
+                new() { Latitude = -27.450, Longitude = -58.650 },
+                new() { Latitude = -27.450, Longitude = -58.640 },
+                new() { Latitude = -27.460, Longitude = -58.640 },
+                new() { Latitude = -27.460, Longitude = -58.650 },
+                new() { Latitude = -27.450, Longitude = -58.650 }, // Cierre repetido
+            },
+        };
 
-            var result = await _service.AnalyzePolygonAsync(request);
+        var result = await _service.AnalyzePolygonAsync(request);
 
-            Assert.NotNull(result);
-            Assert.True(result.AreaHectares > 0, "El área calculada debe ser positiva.");
-            Assert.NotNull(result.DominantSoilUnit);
-            Assert.False(string.IsNullOrWhiteSpace(result.ExecutiveSummary));
-        }
+        Assert.Equal("EG", result.DominantSoilUnit.Symbol);
+        Assert.Equal(-27.455, result.Latitude, precision: 3);
+        Assert.Equal(-58.645, result.Longitude, precision: 3);
+        Assert.True(result.AreaHectares > 100 && result.AreaHectares < 120);
+    }
+
+    [Fact]
+    public async Task AnalyzePolygon_LessThanThreePoints_ThrowsArgumentException()
+    {
+        var request = new AnalyzePolygonRequestDto
+        {
+            Coordinates = new List<CoordinatePointDto>
+            {
+                new() { Latitude = -27.45, Longitude = -58.65 },
+                new() { Latitude = -27.46, Longitude = -58.66 },
+            },
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => _service.AnalyzePolygonAsync(request));
+    }
+
+    [Fact]
+    public async Task GetSoilsGeoJson_ReturnsValidFeatureCollectionWithFiveUnits()
+    {
+        var geoJson = await _service.GetSoilsGeoJsonAsync();
+        using var doc = JsonDocument.Parse(geoJson);
+
+        Assert.Equal("FeatureCollection", doc.RootElement.GetProperty("type").GetString());
+        Assert.Equal(5, doc.RootElement.GetProperty("features").GetArrayLength());
     }
 }

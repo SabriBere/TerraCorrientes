@@ -1,10 +1,12 @@
 using TerraCorrientes.DataAccessLayer.Models;
 
-namespace TerraCorrientes.DataAccessLayer.Repositories
+namespace TerraCorrientes.DataAccessLayer.Repositories;
+
+public interface ISoilUnitRepository : IRepository<SoilUnit>
 {
-    public interface ISoilUnitRepository : IRepository<SoilUnit>
-    {
-        Task<SoilUnit?> FindByCoordinatesAsync(double latitude, double longitude);
-        Task<IReadOnlyList<SoilUnit>> GetAllActiveUnitsAsync();
-    }
+    Task<IReadOnlyList<SoilUnit>> FindCandidatesByCoordinatesAsync(
+        double latitude,
+        double longitude
+    );
+    Task<IReadOnlyList<SoilUnit>> GetAllActiveUnitsAsync();
 }

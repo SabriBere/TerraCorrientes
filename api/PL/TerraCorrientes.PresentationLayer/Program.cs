@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using QuestPDF.Infrastructure;
+using TerraCorrientes.BusinessLayer.Options;
 using TerraCorrientes.BusinessLayer.Services.Auth;
 using TerraCorrientes.BusinessLayer.Services.Interfaces;
 using TerraCorrientes.BusinessLayer.Services.Parcels;
@@ -14,10 +16,15 @@ using TerraCorrientes.DataAccessLayer.Repositories;
 using TerraCorrientes.DataAccessLayer.Seeding;
 using TerraCorrientes.PresentationLayer;
 using TerraCorrientes.PresentationLayer.Middleware;
+using TerraCorrientes.PresentationLayer.OpenApi;
+
+// Configurar QuestPDF una sola vez al iniciar la aplicación
+QuestPDF.Settings.License = LicenseType.Community;
+QuestPDF.Settings.ThrowOnMissingFontFamilies = false;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Configuración de Base de Datos (Supabase PostgreSQL / InMemory fallback para desarrollo)
+// 1. Configuración de Base de Datos (Supabase PostgreSQL / InMemory fallback solo en desarrollo)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 if (!string.IsNullOrWhiteSpace(connectionString))
@@ -26,33 +33,68 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         options.UseNpgsql(connectionString)
     );
 }
-else
+else if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddDbContext<TerraCorrientesDbContext>(options =>
         options.UseInMemoryDatabase("TerraCorrientesDb")
     );
 }
+else
+{
+    throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection es obligatoria fuera del entorno Development."
+    );
+}
 
-// 2. Configuración de Identity
+// 2. Configuración de Identity (política de contraseñas segura)
 builder
     .Services.AddIdentityCore<ApplicationUser>(options =>
     {
-        options.Password.RequireDigit = false;
-        options.Password.RequireLowercase = false;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
         options.Password.RequireNonAlphanumeric = false;
-        options.Password.RequireUppercase = false;
-        options.Password.RequiredLength = 6;
+        options.Password.RequiredLength = 8;
         options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<TerraCorrientesDbContext>()
     .AddDefaultTokenProviders();
 
-// 3. Configuración de Autenticación JWT Bearer
-var jwtSecret =
-    builder.Configuration["JwtSettings:SecretKey"]
-    ?? "TerraCorrientesAgroIntelAuthKey2026SuperSecretProductionKey!";
-var jwtIssuer = builder.Configuration["JwtSettings:Issuer"] ?? "TerraCorrientesApi";
-var jwtAudience = builder.Configuration["JwtSettings:Audience"] ?? "TerraCorrientesClient";
+// 3. Configuración unificada de JWT (IOptions<JwtSettings>)
+var jwtSettings =
+    builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
+    ?? new JwtSettings();
+
+var usedDevFallbackSecret = false;
+if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        jwtSettings.SecretKey = "DevOnly_TerraCorrientes_ConfigureUserSecrets_2026!";
+        usedDevFallbackSecret = true;
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            "JwtSettings:SecretKey debe configurarse mediante variables de entorno o secretos en producción (mínimo 32 caracteres)."
+        );
+    }
+}
+
+if (jwtSettings.SecretKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JwtSettings:SecretKey debe tener al menos 32 caracteres para HMAC-SHA256."
+    );
+}
+
+builder.Services.Configure<JwtSettings>(options =>
+{
+    options.SecretKey = jwtSettings.SecretKey;
+    options.Issuer = jwtSettings.Issuer;
+    options.Audience = jwtSettings.Audience;
+    options.DurationInMinutes = jwtSettings.DurationInMinutes;
+});
 
 builder
     .Services.AddAuthentication(options =>
@@ -62,7 +104,7 @@ builder
     })
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = false;
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
         options.SaveToken = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -70,9 +112,11 @@ builder
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+            ValidIssuer = jwtSettings.Issuer,
+            ValidAudience = jwtSettings.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSettings.SecretKey)
+            ),
             ClockSkew = TimeSpan.Zero,
         };
     });
@@ -92,7 +136,7 @@ builder.Services.AddScoped<IPdfReportService, PdfReportService>();
 // 5. Configuración de Controladores
 builder.Services.AddControllers();
 
-// 6. Configuración de OpenAPI
+// 6. Configuración de OpenAPI + Esquema Bearer JWT para Swagger UI
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer(
@@ -105,31 +149,58 @@ builder.Services.AddOpenApi(options =>
             return Task.CompletedTask;
         }
     );
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 
-// 7. Configuración de CORS
+// 7. Configuración de CORS por entorno
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(
         "AllowFrontendApp",
         policy =>
         {
-            policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+            if (allowedOrigins.Length > 0)
+            {
+                policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+            }
+            else if (builder.Environment.IsDevelopment())
+            {
+                policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+            }
         }
     );
 });
 
 var app = builder.Build();
 
-// 8. Seeding automático de datos de suelos de Corrientes (INTA)
+if (usedDevFallbackSecret)
+{
+    app.Logger.LogWarning(
+        "JwtSettings:SecretKey no está configurada. Se está utilizando una clave temporal solo para Development. Configurala con: dotnet user-secrets set \"JwtSettings:SecretKey\" \"<tu-clave-de-32+-caracteres>\""
+    );
+}
+
+// 8. Migraciones (PostgreSQL/Supabase) o EnsureCreated (InMemory) + Seeding INTA
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<TerraCorrientesDbContext>();
-    await dbContext.Database.EnsureCreatedAsync();
+    if (dbContext.Database.IsRelational())
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+    else
+    {
+        await dbContext.Database.EnsureCreatedAsync();
+    }
+
     await SoilDataSeeder.SeedAsync(dbContext);
 }
 
 // 9. Configuración del Pipeline HTTP
+app.UseMiddleware<ExceptionHandler>();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -138,12 +209,12 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/openapi/v1.json", $"TerraCorrientes API {ApiVersion.Current}");
     });
 }
-
-app.UseHttpsRedirection();
+else
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors("AllowFrontendApp");
-
-app.UseMiddleware<ExceptionHandler>();
 
 app.UseAuthentication();
 app.UseAuthorization();
