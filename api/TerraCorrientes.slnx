@@ -5,5 +5,8 @@
     <Folder Name="/PL/">
         <Project Path="PL/TerraCorrientes.PresentationLayer/TerraCorrientes.PresentationLayer.csproj" />
     </Folder>
+    <Folder Name="/Tests/">
+        <Project Path="Tests/TerraCorrientes.UnitTests/TerraCorrientes.UnitTests.csproj" />
+    </Folder>
     <Project Path="DAL/TerraCorrientes.DataAccessLayer/TerraCorrientes.DataAccessLayer.csproj" />
 </Solution>

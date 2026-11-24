@@ -11,7 +11,8 @@ public static class ApiVersion
         var informationalVersion =
             typeof(ApiVersion)
                 .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-                ?.InformationalVersion ?? "0.0.0";
+                ?.InformationalVersion
+            ?? "0.0.0";
 
         return informationalVersion.Split('+', 2)[0];
     }
