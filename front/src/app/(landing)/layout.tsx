@@ -1,6 +1,5 @@
 import Navbar from "@/commons/navbar/Navbar";
 import Footer from "@/commons/footer/Footer";
-import styles from "./landing.module.css";
 
 export default function LandingLayout({
     children,
@@ -8,11 +7,11 @@ export default function LandingLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className={styles.landing}>
-            <main className={styles.content}>
+        <div className="relative isolate flex flex-1 flex-col">
+            <div className="flex flex-1 flex-col">
                 <Navbar />
                 {children}
-            </main>
+            </div>
             <Footer />
         </div>
     );

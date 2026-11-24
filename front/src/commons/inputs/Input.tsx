@@ -1,0 +1,111 @@
+"use client";
+
+import { useState, type InputHTMLAttributes } from "react";
+import { Eye, EyeOff, Lock, Mail, Search } from "@/styles/icons";
+import ButtonIcon from "../buttons/ButtonIcon";
+
+type InputType = "email" | "password" | "text" | "search";
+
+type InputProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type"
+> & {
+  type: InputType;
+  label: string;
+  required?: boolean;
+  placeholder: string;
+};
+
+const Input = ({
+  type,
+  label,
+  required,
+  id,
+  className,
+  ...inputProps
+}: InputProps) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
+  const icon =
+    type === "email" ? (
+      <Mail />
+    ) : type === "search" ? (
+      <Search />
+    ) : isPassword ? (
+      <Lock />
+    ) : null;
+
+  return (
+    <div className="w-full max-w-[620px]">
+      <label
+        htmlFor={id}
+        className="mb-2 block text-left text-base font-semibold text-text tablet:text-lg"
+      >
+        {required && (
+          <span className="mr-1 text-error" aria-hidden="true">
+            *
+          </span>
+        )}
+        {label}
+      </label>
+      <div
+        className={[
+          "flex min-h-[72px] w-full items-center gap-4",
+          "rounded-full border-2 border-line-strong",
+          "bg-surface-sunken px-7",
+          "transition-[border-color,box-shadow] duration-200",
+          "hover:border-soft",
+          "focus-within:border-sage",
+          "focus-within:shadow-[0_0_0_6px_color-mix(in_srgb,var(--tc-sage)_16%,transparent)]",
+        ].join(" ")}
+      >
+        {icon && (
+          <span
+            className="flex shrink-0 text-soft [&_svg]:size-6"
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        )}
+        <input
+          {...inputProps}
+          id={id}
+          type={isPassword && showPassword ? "text" : type}
+          required={required}
+          className={[
+            "min-w-0 flex-1 appearance-none bg-transparent",
+            "!border-0 !outline-none !ring-0",
+            "text-lg text-text-strong placeholder:text-soft",
+            "focus:border-0 focus:outline-none focus:ring-0",
+            "focus-visible:border-0 focus-visible:outline-none focus-visible:ring-0",
+            "[&::-webkit-search-cancel-button]:hidden",
+            "[&::-webkit-search-decoration]:hidden",
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
+        {isPassword && (
+          <ButtonIcon
+            type="button"
+            variant="ghost"
+            size="lg"
+            icon={showPassword ? <Eye /> : <EyeOff />}
+            aria-label={
+              showPassword
+                ? "Ocultar contraseña"
+                : "Mostrar contraseña"
+            }
+            aria-pressed={showPassword}
+            onClick={() =>
+              setShowPassword((previous) => !previous)
+            }
+            className="size-9 hover:translate-y-0 [&_svg]:size-6"
+          />
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Input;

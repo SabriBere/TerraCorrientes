@@ -1,9 +1,8 @@
 import Hero from "@/components/hero/Hero";
-import styles from "./page.module.css";
 
 export default function Home() {
     return (
-        <main className={styles.landingPage}>
+        <main className="flex flex-1 flex-col items-center justify-center text-center">
             <Hero />
         </main>
     );
