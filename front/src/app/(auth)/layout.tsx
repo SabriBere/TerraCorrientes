@@ -1,5 +1,5 @@
 import Navbar from "@/commons/navbar/Navbar";
-import PixelBackground from "../../ilustrations/PixelBackground/PixelBackground";
+import PixelBackground from "@/ilustrations/PixelBackground/PixelBackground";
 
 export default function AuthLayout({
     children,

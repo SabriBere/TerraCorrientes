@@ -30,7 +30,7 @@ const SingUp = () => {
     return (
         <div
             className={[
-                "w-full max-w-[480px] rounded-[28px] border border-neutral-white/13 p-[clamp(24px,5vw,40px)] text-left",
+                "w-full max-w-none rounded-[28px] border border-neutral-white/13 p-[clamp(24px,5vw,40px)] text-left",
                 "bg-[linear-gradient(160deg,var(--tc-auth-panel-top)_0%,var(--tc-auth-panel-bottom)_100%)] backdrop-blur-[18px] backdrop-saturate-[1.4]",
                 "shadow-auth-panel",
             ].join(" ")}
