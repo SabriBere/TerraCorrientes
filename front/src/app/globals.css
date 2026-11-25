@@ -35,6 +35,18 @@
     --tc-meadow: #a4bd8d;
     --tc-water: #9fd0c8;
 
+    /* mosaico del hero */
+    --tc-hero-moss: #6f9a5a;
+    --tc-hero-sand: #e2d08a;
+    --tc-hero-earth: #b08a63;
+    --tc-hero-leaf: #8fb874;
+    --tc-hero-glow-lime: #c4ec5c;
+    --tc-hero-glow-moss: #7fa834;
+    --tc-hero-glow-sprout: #a6d24a;
+    --tc-hero-glow-deep: #587924;
+    --tc-neutral-white: #ffffff;
+    --tc-neutral-black: #000000;
+
     /* texto y estados */
     --tc-text-strong: #f2f0e9;
     --tc-text: #c5ccc0;
@@ -83,6 +95,16 @@
     --color-earth: var(--tc-earth);
     --color-meadow: var(--tc-meadow);
     --color-water: var(--tc-water);
+    --color-hero-moss: var(--tc-hero-moss);
+    --color-hero-sand: var(--tc-hero-sand);
+    --color-hero-earth: var(--tc-hero-earth);
+    --color-hero-leaf: var(--tc-hero-leaf);
+    --color-hero-glow-lime: var(--tc-hero-glow-lime);
+    --color-hero-glow-moss: var(--tc-hero-glow-moss);
+    --color-hero-glow-sprout: var(--tc-hero-glow-sprout);
+    --color-hero-glow-deep: var(--tc-hero-glow-deep);
+    --color-neutral-white: var(--tc-neutral-white);
+    --color-neutral-black: var(--tc-neutral-black);
 
     --color-text-strong: var(--tc-text-strong);
     --color-text: var(--tc-text);
