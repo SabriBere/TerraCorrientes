@@ -1,18 +1,19 @@
 
 
 type InputValidationValues = {
-    fullName: string;
+    fullName?: string;
     email: string;
     password: string;
 };
 
-export type FormField = keyof InputValidationValues;
+export type FormField = "fullName" | "email" | "password";
+type ValidationMode = "signUp" | "signIn";
 
 const useInputValidations = ({
     fullName,
     email,
     password,
-}: InputValidationValues) => {
+}: InputValidationValues, mode: ValidationMode = "signUp") => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const emailValidations = {
         isValid: emailPattern.test(email),
@@ -28,7 +29,7 @@ const useInputValidations = ({
     const isPasswordValid = Object.values(passwordValidations).every(Boolean);
     const errors: Record<FormField, string | undefined> = {
         fullName:
-            fullName.trim().length === 0
+            mode === "signUp" && (fullName ?? "").trim().length === 0
                 ? "Ingresá un nombre."
                 : undefined,
         email: emailValidations.isEmpty
@@ -38,8 +39,10 @@ const useInputValidations = ({
                 : undefined,
         password:
             password.length === 0
-                ? "Creá una contraseña."
-                : !isPasswordValid
+                ? mode === "signIn"
+                    ? "Ingresá tu contraseña."
+                    : "Creá una contraseña."
+                : mode === "signUp" && !isPasswordValid
                     ? "Usá 8 caracteres, una mayúscula y un número."
                     : undefined,
     };
