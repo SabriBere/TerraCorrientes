@@ -1,27 +1,32 @@
 "use client";
-import { useId, useState } from "react";
+import { Plus } from "@/styles/icons";
+import { useState } from "react";
 
 const Faq = () => {
-    const id = useId().replace(/:/g, "");
     const [openIndex, setOpenIndex] = useState<number | null>(0);
     const faqs = [
         {
+            id: 1,
             q: "¿Los polígonos son campos en venta?",
             a: "No. Son áreas de cobertura del suelo del IGN. No coinciden con parcelas catastrales ni representan propiedades disponibles.",
         },
         {
+            id: 2,
             q: "¿Puedo cargar los datos de mi propio terreno?",
             a: "Sí, desde tu panel. Dibujás el contorno o elegís áreas del IGN, sumás datos como uso, acceso y anegamientos, y generás una evaluación preliminar.",
         },
         {
+            id: 3,
             q: "¿Dónde se guardan mis análisis?",
             a: "En tu cuenta. Podés volver a verlos desde cualquier dispositivo.",
         },
         {
+            id: 4,
             q: "¿Necesito una cuenta para usarlo?",
             a: "Para ver esta página y las fichas de área, no. Para usar el explorador, guardar, registrar terrenos y generar evaluaciones, sí.",
         },
         {
+            id: 5,
             q: "¿Sirve para decidir una compra o una siembra?",
             a: "Sirve como primera lectura. No reemplaza un relevamiento en campo, un estudio de suelos ni el asesoramiento de un profesional.",
         },
@@ -30,7 +35,7 @@ const Faq = () => {
     return (
         <section
             id="faq"
-            className="bg-transparent px-[clamp(20px,4vw,72px)] pt-[clamp(64px,9vw,128px)] pb-[clamp(48px,6vw,80px)] text-left"
+            className="scroll-mt-[86px] bg-transparent px-[clamp(20px,4vw,72px)] pt-[clamp(64px,9vw,128px)] pb-[clamp(48px,6vw,80px)] text-left max-mobile:scroll-mt-[76px]"
         >
             <div className="mx-auto grid max-w-[1480px] grid-cols-1 items-start gap-y-[32px] min-[860px]:grid-cols-2 min-[860px]:gap-x-[clamp(32px,6vw,96px)]">
                 <div className="flex flex-col gap-[16px] min-[860px]:sticky min-[860px]:top-[120px]">
@@ -45,8 +50,8 @@ const Faq = () => {
                 <div className="border-t border-[#384239]">
                     {faqs.map((faq, index) => {
                         const isOpen = openIndex === index;
-                        const questionId = `${id}-question-${index}`;
-                        const panelId = `${id}-panel-${index}`;
+                        const questionId = `${faq.id}-question-${index}`;
+                        const panelId = `${faq.id}-panel-${index}`;
 
                         return (
                             <article
@@ -75,7 +80,7 @@ const Faq = () => {
                                             ].join(" ")}
                                             aria-hidden="true"
                                         >
-                                            +
+                                            <Plus />
                                         </span>
                                     </button>
                                 </h3>
