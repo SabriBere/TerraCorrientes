@@ -1,5 +1,4 @@
 import Navbar from "@/commons/navbar/Navbar";
-import Footer from "@/commons/footer/Footer";
 
 export default function LandingLayout({
     children,
@@ -12,7 +11,6 @@ export default function LandingLayout({
                 <Navbar />
                 {children}
             </div>
-            <Footer />
         </div>
     );
 }
