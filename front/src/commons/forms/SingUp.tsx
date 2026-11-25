@@ -47,7 +47,7 @@ const SingUp = () => {
 
             <form
                 onSubmit={handleSubmit}
-                className="flex flex-col gap-[16px]"
+                className="flex flex-col gap-[18px]"
                 noValidate
             >
                 <Input
@@ -97,15 +97,15 @@ const SingUp = () => {
                 <Button
                     type="submit"
                     fullWidth
-                    size="lg"
+                    size="md"
                     loading={loading}
-                    className="mt-[8px]"
+                    className="mt-[24px]"
                 >
                     Crear cuenta
                 </Button>
             </form>
 
-            <p className="m-0 mt-[24px] text-center text-[14px] text-soft">
+            <p className="m-0 mt-[24px] text-center text-[16px] text-soft">
                 ¿Ya tenés cuenta?{" "}
                 <Link
                     href="/login"

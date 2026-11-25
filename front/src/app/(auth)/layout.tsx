@@ -1,4 +1,5 @@
 import Navbar from "@/commons/navbar/Navbar";
+import Footer from "@/commons/footer/Footer";
 import PixelBackground from "@/ilustrations/PixelBackground/PixelBackground";
 
 export default function AuthLayout({
@@ -12,6 +13,7 @@ export default function AuthLayout({
                 <PixelBackground />
                 <Navbar />
                 {children}
+                <Footer compact />
             </div>
         </div>
     );

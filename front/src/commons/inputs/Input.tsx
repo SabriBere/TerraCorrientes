@@ -39,7 +39,7 @@ const Input = ({
     <div className="w-full max-w-[620px]">
       <label
         htmlFor={id}
-        className="mb-2 block text-left text-base font-semibold text-text tablet:text-lg"
+        className="mb-2 block text-left text-[14px] font-semibold text-text tablet:text-[16px]"
       >
         {required && (
           <span className="mr-1 text-error" aria-hidden="true">
@@ -50,9 +50,9 @@ const Input = ({
       </label>
       <div
         className={[
-          "flex min-h-[72px] w-full items-center gap-4",
-          "rounded-full border-2 border-line-strong",
-          "bg-surface-sunken px-7",
+          "flex min-h-[58px] w-full items-center gap-[12px]",
+          "rounded-[20px] border-2 border-line-strong",
+          "bg-surface-sunken px-[20px]",
           "transition-[border-color,box-shadow] duration-200",
           "hover:border-soft",
           "focus-within:border-sage",
@@ -75,7 +75,7 @@ const Input = ({
           className={[
             "min-w-0 flex-1 appearance-none bg-transparent",
             "!border-0 !outline-none !ring-0",
-            "text-lg text-text-strong placeholder:text-soft",
+            "text-[16px] text-text-strong placeholder:text-soft",
             "focus:border-0 focus:outline-none focus:ring-0",
             "focus-visible:border-0 focus-visible:outline-none focus-visible:ring-0",
             "[&::-webkit-search-cancel-button]:hidden",
