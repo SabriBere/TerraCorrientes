@@ -24,7 +24,7 @@ const Faq = () => {
         {
             id: 4,
             q: "¿Necesito una cuenta para usarlo?",
-            a: "Para ver esta página y las fichas de área, no. Para usar el explorador, guardar, registrar terrenos y generar evaluaciones, sí.",
+            a: "Para explorar el mapa y ver las fichas de área, no. Para registrar terrenos, guardar y generar evaluaciones, sí.",
         },
         {
             id: 5,
