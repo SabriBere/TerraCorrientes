@@ -3,6 +3,9 @@ import { useState, type ComponentProps } from "react";
 import Link from "next/link";
 import Input from "../inputs/Input";
 import Button from "../buttons/Button";
+import useInputValidations, {
+    type FormField,
+} from "@/hooks/inputValidations";
 
 const SingUp = () => {
     const [formValues, setFormValues] = useState({
@@ -10,8 +13,22 @@ const SingUp = () => {
         email: "",
         password: "",
     });
+    const { errors, isFormValid } = useInputValidations(formValues);
 
     const [loading, setLoading] = useState<boolean>(false);
+    const [submitted, setSubmitted] = useState(false);
+    const [touched, setTouched] = useState<Record<FormField, boolean>>({
+        fullName: false,
+        email: false,
+        password: false,
+    });
+
+    const fieldError = (field: FormField) =>
+        submitted || touched[field] ? errors[field] : undefined;
+
+    const touchField = (field: FormField) => {
+        setTouched((previous) => ({ ...previous, [field]: true }));
+    };
 
     const updateField = (field: keyof typeof formValues, value: string) => {
         setFormValues((previous) => ({
@@ -24,6 +41,10 @@ const SingUp = () => {
         event
     ) => {
         event.preventDefault();
+        setSubmitted(true);
+
+        if (!isFormValid) return;
+
         setLoading(true);
     };
 
@@ -59,6 +80,8 @@ const SingUp = () => {
                     autoComplete="name"
                     required
                     value={formValues.fullName}
+                    error={fieldError("fullName")}
+                    onBlur={() => touchField("fullName")}
                     onChange={(event) =>
                         updateField("fullName", event.target.value)
                     }
@@ -74,6 +97,8 @@ const SingUp = () => {
                     inputMode="email"
                     required
                     value={formValues.email}
+                    error={fieldError("email")}
+                    onBlur={() => touchField("email")}
                     onChange={(event) =>
                         updateField("email", event.target.value)
                     }
@@ -84,11 +109,13 @@ const SingUp = () => {
                     name="password"
                     type="password"
                     label="Contraseña"
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder="Ingresar contraseña"
                     autoComplete="new-password"
                     minLength={8}
                     required
                     value={formValues.password}
+                    error={fieldError("password")}
+                    onBlur={() => touchField("password")}
                     onChange={(event) =>
                         updateField("password", event.target.value)
                     }

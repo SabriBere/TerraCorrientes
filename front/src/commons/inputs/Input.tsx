@@ -12,6 +12,7 @@ type InputProps = Omit<
 > & {
   type: InputType;
   label: string;
+  error?: string;
   required?: boolean;
   placeholder: string;
 };
@@ -19,6 +20,7 @@ type InputProps = Omit<
 const Input = ({
   type,
   label,
+  error,
   required,
   id,
   className,
@@ -26,6 +28,7 @@ const Input = ({
 }: InputProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
+  const errorId = id && error ? `${id}-error` : undefined;
   const icon =
     type === "email" ? (
       <Mail />
@@ -51,12 +54,12 @@ const Input = ({
       <div
         className={[
           "flex min-h-[58px] w-full items-center gap-[12px]",
-          "rounded-[20px] border-2 border-line-strong",
+          "rounded-[20px] border-2",
           "bg-surface-sunken px-[20px]",
           "transition-[border-color,box-shadow] duration-200",
-          "hover:border-soft",
-          "focus-within:border-sage",
-          "focus-within:shadow-[0_0_0_6px_color-mix(in_srgb,var(--tc-sage)_16%,transparent)]",
+          error
+            ? "border-error hover:border-error focus-within:border-error focus-within:shadow-[0_0_0_6px_color-mix(in_srgb,var(--tc-error)_16%,transparent)]"
+            : "border-line-strong hover:border-soft focus-within:border-sage focus-within:shadow-[0_0_0_6px_color-mix(in_srgb,var(--tc-sage)_16%,transparent)]",
         ].join(" ")}
       >
         {icon && (
@@ -72,6 +75,8 @@ const Input = ({
           id={id}
           type={isPassword && showPassword ? "text" : type}
           required={required}
+          aria-invalid={error ? true : inputProps["aria-invalid"]}
+          aria-describedby={errorId ?? inputProps["aria-describedby"]}
           className={[
             "min-w-0 flex-1 appearance-none bg-transparent",
             "!border-0 !outline-none !ring-0",
@@ -104,6 +109,21 @@ const Input = ({
           />
         )}
       </div>
+      {error && (
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-[8px] flex items-start gap-[8px] text-[14px] leading-[1.4] font-semibold text-error"
+        >
+          <span
+            className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-error/20 text-[13px]"
+            aria-hidden="true"
+          >
+            !
+          </span>
+          <span>{error}</span>
+        </p>
+      )}
     </div>
   );
 };
