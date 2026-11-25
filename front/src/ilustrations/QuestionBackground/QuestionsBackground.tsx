@@ -1,5 +1,4 @@
 import Image from "next/image";
-import styles from "./questionsBackground.module.css";
 
 type QuestionsBackgroundProps = {
     className?: string;
@@ -9,9 +8,17 @@ export default function QuestionsBackground({
     className,
 }: QuestionsBackgroundProps) {
     return (
-        <div className={`${styles.root} ${className ?? ""}`} aria-hidden="true">
+        <div
+            className={[
+                "pointer-events-none absolute inset-0 z-[-1] overflow-hidden bg-canvas",
+                className,
+            ]
+                .filter(Boolean)
+                .join(" ")}
+            aria-hidden="true"
+        >
             <Image
-                className={styles.layers}
+                className="object-fill"
                 src="/illustrations/terracorrientes-suelo-capas.svg"
                 alt=""
                 fill
@@ -19,7 +26,7 @@ export default function QuestionsBackground({
                 unoptimized
             />
             <Image
-                className={styles.watermark}
+                className="absolute inset-x-0 bottom-0 h-auto w-full max-mobile:bottom-[8px]"
                 src="/illustrations/terracorrientes-marca-de-agua.svg"
                 alt=""
                 width={1440}
