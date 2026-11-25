@@ -11,6 +11,7 @@
     --tc-app: #172019; /* área de trabajo de la app */
     --tc-surface: #111613; /* tarjetas, modales */
     --tc-surface-sunken: #0e1311; /* grupos dentro de una tarjeta */
+    --tc-pixel-base: #0f1712; /* base del fondo pixelado */
     --tc-raised: #1a221c; /* menús, círculos de íconos */
     --tc-line: #2c352d; /* bordes de tarjetas */
     --tc-line-strong: #3a463a; /* bordes de inputs */
@@ -61,6 +62,7 @@
     --color-app: var(--tc-app);
     --color-surface: var(--tc-surface);
     --color-surface-sunken: var(--tc-surface-sunken);
+    --color-pixel-base: var(--tc-pixel-base);
     --color-raised: var(--tc-raised);
     --color-line: var(--tc-line);
     --color-line-strong: var(--tc-line-strong);

@@ -2,21 +2,21 @@
 
 import { useEffect, useRef } from "react";
 
-const CELL = 8;
-const FRAME_DELAY = 110;
-const BAYER = [
+const cell = 8;
+const frameDelay = 110;
+const bayer = [
     [0, 8, 2, 10],
     [12, 4, 14, 6],
     [3, 11, 1, 9],
     [15, 7, 13, 5],
 ];
-const BLOBS = [
-    { x: 0.15, y: 0.22, r: 0.36, c: "#5b9d76", s: 0.5, p: 0 },
-    { x: 0.82, y: 0.18, r: 0.32, c: "#a8ca80", s: 0.4, p: 1 },
-    { x: 0.55, y: 0.48, r: 0.3, c: "#d5b76c", s: 0.35, p: 2 },
-    { x: 0.22, y: 0.72, r: 0.3, c: "#9fd0c8", s: 0.45, p: 3 },
-    { x: 0.86, y: 0.74, r: 0.34, c: "#a97855", s: 0.3, p: 4 },
-    { x: 0.5, y: 0.96, r: 0.3, c: "#5b9d76", s: 0.5, p: 5 },
+const blobs = [
+    { x: 0.15, y: 0.22, r: 0.36, color: "--tc-forest", s: 0.5, p: 0 },
+    { x: 0.82, y: 0.18, r: 0.32, color: "--tc-sage", s: 0.4, p: 1 },
+    { x: 0.55, y: 0.48, r: 0.3, color: "--tc-straw", s: 0.35, p: 2 },
+    { x: 0.22, y: 0.72, r: 0.3, color: "--tc-water", s: 0.45, p: 3 },
+    { x: 0.86, y: 0.74, r: 0.34, color: "--tc-earth", s: 0.3, p: 4 },
+    { x: 0.5, y: 0.96, r: 0.3, color: "--tc-forest", s: 0.5, p: 5 },
 ];
 
 const PixelBackground = () => {
@@ -42,6 +42,16 @@ const PixelBackground = () => {
 
         if (!smallContext) return;
 
+        const rootStyles = getComputedStyle(document.documentElement);
+        const getColor = (token: string) =>
+            rootStyles.getPropertyValue(token).trim();
+        const canvasColor = getColor("--tc-base");
+        const pixelBaseColor = getColor("--tc-pixel-base");
+        const resolvedBlobs = blobs.map((blob) => ({
+            ...blob,
+            color: getColor(blob.color),
+        }));
+
         let time = 0;
         let timer: ReturnType<typeof setTimeout> | undefined;
         let isVisible = false;
@@ -49,8 +59,8 @@ const PixelBackground = () => {
         const draw = () => {
             const width = Math.max(1, Math.ceil(section.clientWidth));
             const height = Math.max(1, Math.ceil(section.clientHeight));
-            const columns = Math.ceil(width / CELL);
-            const rows = Math.ceil(height / CELL);
+            const columns = Math.ceil(width / cell);
+            const rows = Math.ceil(height / cell);
 
             if (canvas.width !== width || canvas.height !== height) {
                 canvas.width = width;
@@ -62,10 +72,10 @@ const PixelBackground = () => {
                 smallCanvas.height = rows;
             }
 
-            smallContext.fillStyle = "#0f1712";
+            smallContext.fillStyle = pixelBaseColor;
             smallContext.fillRect(0, 0, columns, rows);
 
-            for (const blob of BLOBS) {
+            for (const blob of resolvedBlobs) {
                 const x =
                     (blob.x + Math.sin(time * blob.s + blob.p) * 0.07) *
                     columns;
@@ -82,7 +92,7 @@ const PixelBackground = () => {
                     radius
                 );
 
-                gradient.addColorStop(0, blob.c);
+                gradient.addColorStop(0, blob.color);
                 gradient.addColorStop(1, "transparent");
                 smallContext.fillStyle = gradient;
                 smallContext.fillRect(0, 0, columns, rows);
@@ -90,7 +100,7 @@ const PixelBackground = () => {
 
             const pixels = smallContext.getImageData(0, 0, columns, rows).data;
 
-            context.fillStyle = "#0c100f";
+            context.fillStyle = canvasColor;
             context.fillRect(0, 0, width, height);
 
             for (let row = 0; row < rows; row += 1) {
@@ -107,16 +117,16 @@ const PixelBackground = () => {
                         0.5 +
                         Math.sin(column * 0.11 - row * 0.07 - time * 0.4) *
                             0.25;
-                    const x = column * CELL;
-                    const y = row * CELL;
+                    const x = column * cell;
+                    const y = row * cell;
 
                     if (modulation < 0.55) {
                         context.fillStyle = `rgb(${red} ${green} ${blue})`;
-                        context.fillRect(x, y, CELL, CELL);
+                        context.fillRect(x, y, cell, cell);
                         continue;
                     }
 
-                    const threshold = (BAYER[row & 3][column & 3] + 0.5) / 16;
+                    const threshold = (bayer[row & 3][column & 3] + 0.5) / 16;
 
                     if (luminance * 1.6 > threshold) {
                         context.fillStyle = `rgb(${Math.min(255, red + 45)} ${Math.min(255, green + 45)} ${Math.min(255, blue + 30)})`;
@@ -137,7 +147,7 @@ const PixelBackground = () => {
             timer = setTimeout(() => {
                 draw();
                 schedule();
-            }, FRAME_DELAY);
+            }, frameDelay);
         };
 
         const visibilityObserver = new IntersectionObserver(([entry]) => {
