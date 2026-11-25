@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             lang="es"
             className={`${interTight.variable} ${plexMono.variable} ${instrumentSerif.variable}`}
         >
-            <body className="flex min-h-svh flex-col bg-base">
+            <body className="flex min-h-svh flex-col bg-canvas">
                 <Providers>{children}</Providers>
             </body>
         </html>

@@ -13,7 +13,7 @@ const CardBanner = () => {
                 "shadow-[inset_0_1px_0_color-mix(in_srgb,var(--tc-text-strong)_15%,transparent),0_40px_90px_color-mix(in_srgb,var(--tc-night)_80%,transparent)]",
                 "after:pointer-events-none after:absolute after:inset-[-30%_-40%] after:z-[1] after:mix-blend-screen after:content-['']",
                 "after:bg-[linear-gradient(110deg,transparent_42%,color-mix(in_srgb,var(--tc-text-strong)_11%,transparent)_49%,color-mix(in_srgb,var(--tc-text-strong)_3%,transparent)_53%,transparent_60%)]",
-                "after:animate-card-sweep motion-reduce:after:animate-none",
+                "after:animate-card-sweep after:will-change-transform motion-reduce:after:translate-x-[-55%] motion-reduce:after:animate-none",
             ].join(" ")}
         >
             <CtaLayers className="z-0" />
@@ -32,10 +32,20 @@ const CardBanner = () => {
                 </p>
 
                 <div className="flex flex-wrap gap-[12px] max-[480px]:flex-col">
-                    <Button href="/login" size="lg" icon={<ExternalLink />} className="max-[480px]:w-full">
+                    <Button
+                        href="/login"
+                        size="lg"
+                        icon={<ExternalLink />}
+                        className="max-[480px]:w-full"
+                    >
                         Ingresar a la app
                     </Button>
-                    <Button href="/register" variant="glass" size="lg" className="max-[480px]:w-full">
+                    <Button
+                        href="/register"
+                        variant="glass"
+                        size="lg"
+                        className="max-[480px]:w-full"
+                    >
                         Crear cuenta
                     </Button>
                 </div>
