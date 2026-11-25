@@ -1,9 +1,20 @@
 import Image from "next/image";
 import Reveal from "@/commons/reveal/Reveal";
 
-const Footer = () => {
+type FooterProps = {
+    compact?: boolean;
+};
+
+const Footer = ({ compact = false }: FooterProps) => {
     return (
-        <footer className="relative flex min-h-[190px] items-center justify-center px-6 pt-10 pb-[72px] max-mobile:min-h-40 max-mobile:px-[18px] max-mobile:pt-7 max-mobile:pb-[50px]">
+        <footer
+            className={[
+                "relative flex items-center justify-center px-6",
+                compact
+                    ? "min-h-[120px] pt-[24px] pb-[36px] max-mobile:min-h-[100px] max-mobile:px-[18px] max-mobile:pt-[20px] max-mobile:pb-[28px]"
+                    : "min-h-[190px] pt-10 pb-[72px] max-mobile:min-h-40 max-mobile:px-[18px] max-mobile:pt-7 max-mobile:pb-[50px]",
+            ].join(" ")}
+        >
             <Reveal variant="up" className="relative z-[1]">
                 <div className="flex flex-col items-center gap-2 text-center text-sm text-soft max-mobile:gap-1.5 max-mobile:text-xs">
                     <span>© {new Date().getFullYear()} TerraCorrientes</span>

@@ -11,7 +11,10 @@
     --tc-app: #172019; /* área de trabajo de la app */
     --tc-surface: #111613; /* tarjetas, modales */
     --tc-surface-sunken: #0e1311; /* grupos dentro de una tarjeta */
+    --tc-pixel-base: #0f1712; /* base del fondo pixelado */
     --tc-raised: #1a221c; /* menús, círculos de íconos */
+    --tc-auth-panel-top: #151c17ee;
+    --tc-auth-panel-bottom: #0b0f0ddd;
     --tc-line: #2c352d; /* bordes de tarjetas */
     --tc-line-strong: #3a463a; /* bordes de inputs */
     --tc-paper: #f1f2ec;
@@ -21,6 +24,7 @@
     --tc-lime-hover: #d9f78f;
     --tc-sage: #a8ca80; /* logo, éxito, foco */
     --tc-sprout: #c3d9a7; /* enlaces */
+    --tc-sprout-hover: #e4f4ca;
     --tc-grass: #cfe6a8;
     --tc-forest: #5b9d76;
     --tc-deep: #2c4231;
@@ -34,9 +38,22 @@
     --tc-meadow: #a4bd8d;
     --tc-water: #9fd0c8;
 
+    /* mosaico del hero */
+    --tc-hero-moss: #6f9a5a;
+    --tc-hero-sand: #e2d08a;
+    --tc-hero-earth: #b08a63;
+    --tc-hero-leaf: #8fb874;
+    --tc-hero-glow-lime: #c4ec5c;
+    --tc-hero-glow-moss: #7fa834;
+    --tc-hero-glow-sprout: #a6d24a;
+    --tc-hero-glow-deep: #587924;
+    --tc-neutral-white: #ffffff;
+    --tc-neutral-black: #000000;
+
     /* texto y estados */
     --tc-text-strong: #f2f0e9;
     --tc-text: #c5ccc0;
+    --tc-text-muted: #a9b3a6;
     --tc-soft: #9aa49b;
     --tc-na: #a8946a; /* "No informado" */
     --tc-error: #eb9a82;
@@ -61,7 +78,10 @@
     --color-app: var(--tc-app);
     --color-surface: var(--tc-surface);
     --color-surface-sunken: var(--tc-surface-sunken);
+    --color-pixel-base: var(--tc-pixel-base);
     --color-raised: var(--tc-raised);
+    --color-auth-panel-top: var(--tc-auth-panel-top);
+    --color-auth-panel-bottom: var(--tc-auth-panel-bottom);
     --color-line: var(--tc-line);
     --color-line-strong: var(--tc-line-strong);
     --color-paper: var(--tc-paper);
@@ -70,6 +90,7 @@
     --color-lime-hover: var(--tc-lime-hover);
     --color-sage: var(--tc-sage);
     --color-sprout: var(--tc-sprout);
+    --color-sprout-hover: var(--tc-sprout-hover);
     --color-grass: var(--tc-grass);
     --color-forest: var(--tc-forest);
     --color-deep: var(--tc-deep);
@@ -81,9 +102,20 @@
     --color-earth: var(--tc-earth);
     --color-meadow: var(--tc-meadow);
     --color-water: var(--tc-water);
+    --color-hero-moss: var(--tc-hero-moss);
+    --color-hero-sand: var(--tc-hero-sand);
+    --color-hero-earth: var(--tc-hero-earth);
+    --color-hero-leaf: var(--tc-hero-leaf);
+    --color-hero-glow-lime: var(--tc-hero-glow-lime);
+    --color-hero-glow-moss: var(--tc-hero-glow-moss);
+    --color-hero-glow-sprout: var(--tc-hero-glow-sprout);
+    --color-hero-glow-deep: var(--tc-hero-glow-deep);
+    --color-neutral-white: var(--tc-neutral-white);
+    --color-neutral-black: var(--tc-neutral-black);
 
     --color-text-strong: var(--tc-text-strong);
     --color-text: var(--tc-text);
+    --color-text-muted: var(--tc-text-muted);
     --color-soft: var(--tc-soft);
     --color-na: var(--tc-na);
     --color-error: var(--tc-error);
@@ -113,6 +145,7 @@
     --shadow-bezel:
         0 0 0 6px #1d241f, 0 0 0 7px #ffffff24, 0 34px 80px #000000c7;
     --shadow-focus: 0 0 0 3px #a8ca801a;
+    --shadow-auth-panel: inset 0 1px 0 #ffffff26, 0 40px 90px #000000cc;
 
     /* animaciones */
     --animate-tc-twinkle: tc-twinkle 4.5s ease-in-out infinite;

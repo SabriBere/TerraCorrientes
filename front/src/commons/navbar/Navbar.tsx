@@ -7,7 +7,11 @@ import ButtonIcon from "@/commons/buttons/ButtonIcon";
 import Button from "@/commons/buttons/Button";
 import Link from "next/link";
 
-export default function Navbar() {
+type NavbarProps = {
+    showLandingLinks?: boolean;
+};
+
+export default function Navbar({ showLandingLinks = false }: NavbarProps) {
     const [language, setLanguage] = useState<string>("ES");
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -52,17 +56,18 @@ export default function Navbar() {
                 </Link>
 
                 <div className="flex items-center gap-5 max-desktop:hidden">
-                    {navLinks.map((link) => (
-                        <Button
-                            key={link.href}
-                            className="rounded-[30px] px-5 py-3 font-mono text-[13px] font-semibold tracking-[0.12em] text-soft uppercase hover:bg-raised hover:text-text-strong"
-                            variant="link"
-                            size="sm"
-                            href={link.href}
-                        >
-                            {link.name}
-                        </Button>
-                    ))}
+                    {showLandingLinks &&
+                        navLinks.map((link) => (
+                            <Button
+                                key={link.href}
+                                className="rounded-[30px] px-5 py-3 font-mono text-[13px] font-semibold tracking-[0.12em] text-soft uppercase hover:bg-raised hover:text-text-strong"
+                                variant="link"
+                                size="sm"
+                                href={link.href}
+                            >
+                                {link.name}
+                            </Button>
+                        ))}
                 </div>
 
                 <div className="flex items-center gap-9 max-desktop:hidden">
@@ -113,20 +118,27 @@ export default function Navbar() {
                         : "hidden"
                 }
             >
-                <div className="flex flex-col">
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.href}
-                            className="rounded-[20px] left-3 px-3 py-[14px] font-mono text-[13px] font-semibold tracking-[0.12em] text-text uppercase no-underline hover:bg-raised hover:text-text-strong"
-                            href={link.href}
-                            onClick={closeMenu}
-                        >
-                            {link.name}
-                        </Link>
-                    ))}
-                </div>
+                {showLandingLinks && (
+                    <div className="flex flex-col">
+                        {navLinks.map((link) => (
+                            <Link
+                                key={link.href}
+                                className="rounded-[20px] left-3 px-3 py-[14px] font-mono text-[13px] font-semibold tracking-[0.12em] text-text uppercase no-underline hover:bg-raised hover:text-text-strong"
+                                href={link.href}
+                                onClick={closeMenu}
+                            >
+                                {link.name}
+                            </Link>
+                        ))}
+                    </div>
+                )}
 
-                <div className="flex items-center justify-between gap-6 border-t border-line pt-5 max-mobile:flex-col max-mobile:items-stretch max-mobile:gap-[18px]">
+                <div
+                    className={[
+                        "flex items-center justify-between gap-6 max-mobile:flex-col max-mobile:items-stretch max-mobile:gap-[18px]",
+                        showLandingLinks ? "border-t border-line pt-5" : "",
+                    ].join(" ")}
+                >
                     <ButtonChips
                         options={languageOptions}
                         value={language}

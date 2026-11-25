@@ -15,17 +15,17 @@ type Tile = {
     duration: number;
 };
 
-const TILE_SIZE = 40;
-const TILE_GAP = 3;
-const COLORS = [
-    "#d5b76c",
-    "#c9a57a",
-    "#a8ca80",
-    "#6f9a5a",
-    "#e2d08a",
-    "#b08a63",
-    "#8fb874",
-    "#5b9d76",
+const tileSize = 40;
+const tileGap = 3;
+const colors = [
+    "var(--tc-straw)",
+    "var(--tc-clay)",
+    "var(--tc-sage)",
+    "var(--tc-hero-moss)",
+    "var(--tc-hero-sand)",
+    "var(--tc-hero-earth)",
+    "var(--tc-hero-leaf)",
+    "var(--tc-forest)",
 ];
 
 function seededRandom(seed: number) {
@@ -46,10 +46,10 @@ function buildTiles(width: number, height: number): Tile[] {
     ];
     const tiles: Tile[] = [];
 
-    for (let y = 0; y < height; y += TILE_SIZE) {
-        for (let x = 0; x < width; x += TILE_SIZE) {
-            const centerX = x + TILE_SIZE / 2;
-            const centerY = y + TILE_SIZE / 2;
+    for (let y = 0; y < height; y += tileSize) {
+        for (let x = 0; x < width; x += tileSize) {
+            const centerX = x + tileSize / 2;
+            const centerY = y + tileSize / 2;
             const weight = Math.max(
                 ...hotspots.map(
                     (hotspot) =>
@@ -59,7 +59,7 @@ function buildTiles(width: number, height: number): Tile[] {
                 )
             );
             const roll = random();
-            const color = COLORS[Math.floor(random() * COLORS.length)];
+            const color = colors[Math.floor(random() * colors.length)];
 
             if (weight <= 0 || roll > weight * 0.9) continue;
 
@@ -122,52 +122,100 @@ export default function HeroTiles({ className = "" }: HeroTilesProps) {
         >
             <defs>
                 <linearGradient id={bevelId} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.25" />
-                    <stop offset="30%" stopColor="#ffffff" stopOpacity="0.04" />
-                    <stop offset="55%" stopColor="#000000" stopOpacity="0" />
+                    <stop
+                        offset="0%"
+                        stopColor="var(--tc-neutral-white)"
+                        stopOpacity="0.25"
+                    />
+                    <stop
+                        offset="30%"
+                        stopColor="var(--tc-neutral-white)"
+                        stopOpacity="0.04"
+                    />
+                    <stop
+                        offset="55%"
+                        stopColor="var(--tc-neutral-black)"
+                        stopOpacity="0"
+                    />
                     <stop
                         offset="100%"
-                        stopColor="#000000"
+                        stopColor="var(--tc-neutral-black)"
                         stopOpacity="0.55"
                     />
                 </linearGradient>
 
                 <pattern
                     id={gridId}
-                    width={TILE_SIZE}
-                    height={TILE_SIZE}
+                    width={tileSize}
+                    height={tileSize}
                     patternUnits="userSpaceOnUse"
                 >
-                    <rect width={TILE_SIZE} height={TILE_GAP} fill="#050706" />
-                    <rect width={TILE_GAP} height={TILE_SIZE} fill="#050706" />
                     <rect
-                        x={TILE_GAP}
-                        y={TILE_GAP}
-                        width={TILE_SIZE - TILE_GAP}
-                        height={TILE_SIZE - TILE_GAP}
+                        width={tileSize}
+                        height={tileGap}
+                        fill="var(--tc-night)"
+                    />
+                    <rect
+                        width={tileGap}
+                        height={tileSize}
+                        fill="var(--tc-night)"
+                    />
+                    <rect
+                        x={tileGap}
+                        y={tileGap}
+                        width={tileSize - tileGap}
+                        height={tileSize - tileGap}
                         fill={`url(#${bevelId})`}
                     />
                 </pattern>
 
                 <radialGradient id={glowAId} cx="0.88" cy="0.12" r="0.45">
-                    <stop offset="0%" stopColor="#c4ec5c" />
-                    <stop offset="45%" stopColor="#7fa834" stopOpacity="0.33" />
-                    <stop offset="100%" stopColor="#7fa834" stopOpacity="0" />
+                    <stop offset="0%" stopColor="var(--tc-hero-glow-lime)" />
+                    <stop
+                        offset="45%"
+                        stopColor="var(--tc-hero-glow-moss)"
+                        stopOpacity="0.33"
+                    />
+                    <stop
+                        offset="100%"
+                        stopColor="var(--tc-hero-glow-moss)"
+                        stopOpacity="0"
+                    />
                 </radialGradient>
                 <radialGradient id={glowBId} cx="0.06" cy="0.96" r="0.4">
-                    <stop offset="0%" stopColor="#a6d24a" />
-                    <stop offset="45%" stopColor="#587924" stopOpacity="0.33" />
-                    <stop offset="100%" stopColor="#587924" stopOpacity="0" />
+                    <stop offset="0%" stopColor="var(--tc-hero-glow-sprout)" />
+                    <stop
+                        offset="45%"
+                        stopColor="var(--tc-hero-glow-deep)"
+                        stopOpacity="0.33"
+                    />
+                    <stop
+                        offset="100%"
+                        stopColor="var(--tc-hero-glow-deep)"
+                        stopOpacity="0"
+                    />
                 </radialGradient>
                 <radialGradient id={vignetteId} cx="0.4" cy="0.5" r="0.55">
-                    <stop offset="0%" stopColor="#050706" />
-                    <stop offset="45%" stopColor="#050706" stopOpacity="0.88" />
-                    <stop offset="70%" stopColor="#050706" stopOpacity="0.44" />
-                    <stop offset="100%" stopColor="#050706" stopOpacity="0" />
+                    <stop offset="0%" stopColor="var(--tc-night)" />
+                    <stop
+                        offset="45%"
+                        stopColor="var(--tc-night)"
+                        stopOpacity="0.88"
+                    />
+                    <stop
+                        offset="70%"
+                        stopColor="var(--tc-night)"
+                        stopOpacity="0.44"
+                    />
+                    <stop
+                        offset="100%"
+                        stopColor="var(--tc-night)"
+                        stopOpacity="0"
+                    />
                 </radialGradient>
             </defs>
 
-            <rect width="100%" height="100%" fill="#050706" />
+            <rect width="100%" height="100%" fill="var(--tc-night)" />
 
             <g className="origin-center animate-[hero-background-drift_22s_ease-in-out_infinite_alternate] opacity-40 [transform-box:fill-box] motion-reduce:animate-none">
                 <rect width="100%" height="100%" fill={`url(#${glowAId})`} />
@@ -181,8 +229,8 @@ export default function HeroTiles({ className = "" }: HeroTilesProps) {
                         className="animate-[hero-tile-blink_ease-in-out_infinite] opacity-[var(--tile-opacity)] motion-reduce:animate-none"
                         x={tile.x}
                         y={tile.y}
-                        width={TILE_SIZE}
-                        height={TILE_SIZE}
+                        width={tileSize}
+                        height={tileSize}
                         fill={tile.color}
                         style={
                             {
