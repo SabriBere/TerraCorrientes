@@ -31,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="es"
+            data-scroll-behavior="smooth"
             className={`${interTight.variable} ${plexMono.variable} ${instrumentSerif.variable} scroll-smooth motion-reduce:scroll-auto`}
         >
             <body className="flex min-h-svh flex-col bg-canvas">

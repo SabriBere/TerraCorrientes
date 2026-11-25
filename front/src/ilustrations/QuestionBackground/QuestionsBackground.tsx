@@ -23,6 +23,7 @@ export default function QuestionsBackground({
                 alt=""
                 fill
                 sizes="100vw"
+                loading="eager"
                 unoptimized
             />
         </div>
