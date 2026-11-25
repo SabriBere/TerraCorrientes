@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="es"
-            className={`${interTight.variable} ${plexMono.variable} ${instrumentSerif.variable}`}
+            className={`${interTight.variable} ${plexMono.variable} ${instrumentSerif.variable} scroll-smooth motion-reduce:scroll-auto`}
         >
             <body className="flex min-h-svh flex-col bg-canvas">
                 <Providers>{children}</Providers>
