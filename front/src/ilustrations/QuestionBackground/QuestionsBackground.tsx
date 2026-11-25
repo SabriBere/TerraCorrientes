@@ -25,15 +25,6 @@ export default function QuestionsBackground({
                 sizes="100vw"
                 unoptimized
             />
-            <Image
-                className="absolute inset-x-0 bottom-0 h-auto w-full max-mobile:bottom-[8px]"
-                src="/illustrations/terracorrientes-marca-de-agua.svg"
-                alt=""
-                width={1440}
-                height={200}
-                sizes="100vw"
-                unoptimized
-            />
         </div>
     );
 }
