@@ -31,11 +31,11 @@ export default function Navbar() {
     return (
         <header className="sticky top-0 z-20 -mb-[86px] px-[14px] py-2 max-mobile:-mb-[76px] max-mobile:p-1.5">
             <nav
-                className="grid min-h-[70px] grid-cols-[auto_1fr_auto] items-center gap-10 rounded-full border-2 border-line bg-ink py-2.5 pr-[14px] pl-6 max-navigation:grid-cols-[1fr_auto] max-navigation:gap-4 max-mobile:min-h-16 max-mobile:gap-2 max-mobile:py-[7px] max-mobile:pr-2 max-mobile:pl-3"
+                className="grid min-h-[70px] grid-cols-[auto_1fr_auto] items-center gap-10 rounded-full border-2 border-line bg-ink py-2.5 pr-[14px] pl-6 max-desktop:grid-cols-[1fr_auto] max-desktop:gap-4 max-mobile:min-h-16 max-mobile:gap-2 max-mobile:py-[7px] max-mobile:pr-2 max-mobile:pl-3"
                 aria-label="Navegación principal"
             >
                 <Link
-                    className="flex items-center gap-3 border-r border-line pr-[30px] text-text-strong no-underline max-navigation:border-r-0 max-navigation:pr-0 max-mobile:gap-[9px] [&_svg]:size-[34px] max-mobile:[&_svg]:size-[38px]"
+                    className="flex items-center gap-3 border-r border-line pr-[30px] text-text-strong no-underline max-desktop:border-r-0 max-desktop:pr-0 max-mobile:gap-[9px] [&_svg]:size-[34px] max-mobile:[&_svg]:size-[38px]"
                     href="/"
                     aria-label="TerraCorrientes, inicio"
                 >
@@ -51,7 +51,7 @@ export default function Navbar() {
                     </span>
                 </Link>
 
-                <div className="flex items-center gap-5 max-navigation:hidden">
+                <div className="flex items-center gap-5 max-desktop:hidden">
                     {navLinks.map((link) => (
                         <Button
                             key={link.href}
@@ -65,7 +65,7 @@ export default function Navbar() {
                     ))}
                 </div>
 
-                <div className="flex items-center gap-9 max-navigation:hidden">
+                <div className="flex items-center gap-9 max-desktop:hidden">
                     <ButtonChips
                         options={languageOptions}
                         value={language}
@@ -91,7 +91,7 @@ export default function Navbar() {
                     </Button>
                 </div>
 
-                <div className="hidden max-navigation:block">
+                <div className="hidden max-desktop:block">
                     <ButtonIcon
                         className="size-[58px] [&_svg]:size-[26px] max-mobile:size-12 max-mobile:[&_svg]:size-[22px]"
                         variant="outline"
@@ -109,7 +109,7 @@ export default function Navbar() {
                 id="responsive-menu"
                 className={
                     isMenuOpen
-                        ? "absolute top-[calc(100%+2px)] right-[14px] left-[14px] flex flex-col gap-6 rounded-3xl border border-line bg-ink p-6 navigation:hidden max-mobile:right-1.5 max-mobile:left-1.5 max-mobile:gap-5 max-mobile:p-[18px]"
+                        ? "absolute top-[calc(100%+2px)] right-[14px] left-[14px] flex flex-col gap-6 rounded-3xl border border-line bg-ink p-6 desktop:hidden max-mobile:right-1.5 max-mobile:left-1.5 max-mobile:gap-5 max-mobile:p-[18px]"
                         : "hidden"
                 }
             >

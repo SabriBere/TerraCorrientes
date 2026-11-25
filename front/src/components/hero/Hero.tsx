@@ -21,9 +21,9 @@ const Hero = () => {
                     <HeroMap />
                 </div>
 
-                <div className="flex items-center justify-end gap-[26px] self-end [&>*]:w-[clamp(180px,28vw,260px)] max-tablet:w-full max-tablet:flex-col max-tablet:items-stretch max-tablet:[&>*]:w-full">
+                <div className="flex items-center justify-end gap-[26px] self-end [&>*]:w-[clamp(260px,30vw,320px)] max-tablet:w-full max-tablet:flex-col max-tablet:items-stretch max-tablet:[&>*]:w-full">
                     <Button
-                        className="relative [&>span:first-child]:absolute [&>span:first-child]:left-3"
+                        className="!grid grid-cols-[34px_minmax(0,1fr)_34px] gap-2 max-mobile:px-4 max-mobile:text-base"
                         variant="primary"
                         size="lg"
                         href="/register"
@@ -38,7 +38,12 @@ const Hero = () => {
                     >
                         Explorar el mapa
                     </Button>
-                    <Button variant="soft" size="lg" href="/register">
+                    <Button
+                        className="text-text-strong max-mobile:px-4 max-mobile:text-base"
+                        variant="soft"
+                        size="lg"
+                        href="/register"
+                    >
                         Evaluar mi terreno
                     </Button>
                 </div>
