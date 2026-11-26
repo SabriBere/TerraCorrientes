@@ -76,6 +76,22 @@
     --tc-avatar-border: #ffffff2e;
     --tc-avatar-inset: #ffffff40;
 
+    /* navegación del dashboard */
+    --tc-nav-dashboard-bg: #050706f2;
+    --tc-nav-dashboard-border: #ffffff12;
+    --tc-nav-dashboard-highlight: #ffffff24;
+    --tc-nav-dashboard-shadow: #00000099;
+    --tc-nav-control-bg: #ffffff0d;
+    --tc-nav-control-border: #ffffff1f;
+    --tc-nav-control-text: #e6eadf;
+    --tc-sidebar-item-active-bg: #ffffff0a;
+    --tc-sidebar-item-hover-bg: #ffffff08;
+    --tc-sidebar-icon-border: #ffffff0f;
+    --tc-sidebar-icon-bg: #151b17;
+    --tc-sidebar-icon-hover-bg: #1d241f;
+    --tc-sidebar-icon-active-ring: #c8f06a1f;
+    --tc-sidebar-icon-active-glow: #c8f06a40;
+
     /* skeletons */
     --tc-sk-base: #1d2620;
     --tc-sk-shine-sage: #a8ca801a;

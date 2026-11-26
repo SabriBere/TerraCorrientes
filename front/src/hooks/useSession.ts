@@ -7,6 +7,7 @@ export type SessionUser = {
 
 type Session = {
     user: SessionUser | null;
+    logout: () => Promise<void>;
 };
 
 export default function useSession(): Session {
@@ -15,6 +16,9 @@ export default function useSession(): Session {
         user: {
             name: "Ana Gómez",
             email: "ana@campo.com.ar",
+        },
+        logout: async () => {
+            // TODO: invalidar la sesión en el backend cuando esté conectado.
         },
     };
 }
