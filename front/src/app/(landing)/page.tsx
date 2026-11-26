@@ -1,10 +1,10 @@
-import Hero from "@/components/hero/Hero";
+import Hero from "@/components/landing/Hero";
 import CardBanner from "@/commons/cards/CardBanner";
 import Footer from "@/commons/footer/Footer";
 import Reveal from "@/commons/scroll/Reveal";
-import Faq from "@/components/faq/Faq";
+import Faq from "@/components/landing/Faq";
 import QuestionsBackground from "@/ilustrations/QuestionBackground/QuestionsBackground";
-import HowItWorks from "@/components/how-it-works/HowItWorks";
+import HowItWorks from "@/components/landing/HowItWorks";
 
 export default function Home() {
     return (
