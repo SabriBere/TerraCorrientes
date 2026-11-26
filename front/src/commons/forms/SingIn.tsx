@@ -1,54 +1,39 @@
 "use client";
-import { useState, type ComponentProps } from "react";
+import { useActionState, useEffect } from "react";
 import Link from "next/link";
 import Input from "../inputs/Input";
 import Button from "../buttons/Button";
-import useInputValidations, {
-    type FormField,
-} from "@/hooks/inputValidations";
+import { toast } from "@/commons/toast/Toast";
+import {
+    loginAction,
+    type AuthActionState,
+} from "@/services/auth.service";
+import useInputValidations from "@/hooks/inputValidations";
 
-type SignInField = Exclude<FormField, "fullName">;
+const initialAuthState: AuthActionState = {};
 
 const SingIn = () => {
-    const [formValues, setFormValues] = useState({
-        email: "",
-        password: "",
-    });
-    const [loading, setLoading] = useState<boolean>(false);
-    const [touched, setTouched] = useState<
-        Record<SignInField, boolean>
-    >({
-        email: false,
-        password: false,
-    });
-    const [submitted, setSubmitted] = useState(false);
-    const { errors, isFormValid } = useInputValidations(
-        formValues,
-        "signIn"
+    const [state, formAction, isPending] = useActionState(
+        loginAction,
+        initialAuthState
     );
+    const {
+        validateField,
+        validateFieldOnChange,
+        validateForm,
+        updateFormCompleteness,
+        getError,
+        isComplete,
+    } = useInputValidations("signIn");
 
-    const fieldError = (field: SignInField) =>
-        submitted || touched[field] ? errors[field] : undefined;
+    useEffect(() => {
+        if (!state.message) return;
 
-    const touchField = (field: SignInField) => {
-        setTouched((previous) => ({ ...previous, [field]: true }));
-    };
-
-    const updateField = (field: SignInField, value: string) => {
-        setFormValues((previous) => ({ ...previous, [field]: value }));
-    };
-
-
-    const handleSubmit: NonNullable<ComponentProps<"form">["onSubmit"]> = (
-        event
-    ) => {
-        event.preventDefault();
-        setSubmitted(true);
-
-        if (!isFormValid) return;
-
-        setLoading(true);
-    };
+        toast.error({
+            title: "No pudimos iniciar sesión",
+            message: state.message,
+        });
+    }, [state]);
 
     return (
         <div
@@ -68,7 +53,15 @@ const SingIn = () => {
             </header>
 
             <form
-                onSubmit={handleSubmit}
+                action={formAction}
+                onSubmit={(event) => {
+                    if (!validateForm(event.currentTarget)) {
+                        event.preventDefault();
+                    }
+                }}
+                onInput={(event) =>
+                    updateFormCompleteness(event.currentTarget)
+                }
                 className="flex flex-col gap-[18px]"
                 noValidate
             >
@@ -81,11 +74,12 @@ const SingIn = () => {
                     autoComplete="email"
                     inputMode="email"
                     required
-                    value={formValues.email}
-                    error={fieldError("email")}
-                    onBlur={() => touchField("email")}
+                    error={getError("email", state.errors)}
+                    onBlur={(event) =>
+                        validateField("email", event.target.value)
+                    }
                     onChange={(event) =>
-                        updateField("email", event.target.value)
+                        validateFieldOnChange("email", event.target.value)
                     }
                 />
 
@@ -97,11 +91,12 @@ const SingIn = () => {
                     placeholder="Ingresar contraseña"
                     autoComplete="current-password"
                     required
-                    value={formValues.password}
-                    error={fieldError("password")}
-                    onBlur={() => touchField("password")}
+                    error={getError("password", state.errors)}
+                    onBlur={(event) =>
+                        validateField("password", event.target.value)
+                    }
                     onChange={(event) =>
-                        updateField("password", event.target.value)
+                        validateFieldOnChange("password", event.target.value)
                     }
                 />
 
@@ -109,7 +104,9 @@ const SingIn = () => {
                     type="submit"
                     fullWidth
                     size="md"
-                    loading={loading}
+                    loading={isPending}
+                    loadingLabel="Ingresando…"
+                    disabled={!isComplete}
                     className="mt-[24px]"
                 >
                     Ingresar

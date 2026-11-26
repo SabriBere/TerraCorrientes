@@ -1,52 +1,40 @@
 "use client";
-import { useState, type ComponentProps } from "react";
+import { useActionState, useEffect } from "react";
+import {
+    registerAction,
+    type AuthActionState,
+} from "@/services/auth.service";
+import { toast } from "@/commons/toast/Toast";
+import useInputValidations from "@/hooks/inputValidations";
 import Link from "next/link";
 import Input from "../inputs/Input";
 import Button from "../buttons/Button";
-import useInputValidations, {
-    type FormField,
-} from "@/hooks/inputValidations";
+
+
+const initialAuthState: AuthActionState = {};
 
 const SingUp = () => {
-    const [formValues, setFormValues] = useState({
-        fullName: "",
-        email: "",
-        password: "",
-    });
-    const { errors, isFormValid } = useInputValidations(formValues);
+    const [state, formAction, isPending] = useActionState(
+        registerAction,
+        initialAuthState
+    );
+    const {
+        validateField,
+        validateFieldOnChange,
+        validateForm,
+        updateFormCompleteness,
+        getError,
+        isComplete,
+    } = useInputValidations("signUp");
 
-    const [loading, setLoading] = useState<boolean>(false);
-    const [submitted, setSubmitted] = useState(false);
-    const [touched, setTouched] = useState<Record<FormField, boolean>>({
-        fullName: false,
-        email: false,
-        password: false,
-    });
+    useEffect(() => {
+        if (!state.message) return;
 
-    const fieldError = (field: FormField) =>
-        submitted || touched[field] ? errors[field] : undefined;
-
-    const touchField = (field: FormField) => {
-        setTouched((previous) => ({ ...previous, [field]: true }));
-    };
-
-    const updateField = (field: keyof typeof formValues, value: string) => {
-        setFormValues((previous) => ({
-            ...previous,
-            [field]: value,
-        }));
-    };
-
-    const handleSubmit: NonNullable<ComponentProps<"form">["onSubmit"]> = (
-        event
-    ) => {
-        event.preventDefault();
-        setSubmitted(true);
-
-        if (!isFormValid) return;
-
-        setLoading(true);
-    };
+        toast.error({
+            title: "No pudimos crear tu cuenta",
+            message: state.message,
+        });
+    }, [state]);
 
     return (
         <div
@@ -67,7 +55,15 @@ const SingUp = () => {
             </header>
 
             <form
-                onSubmit={handleSubmit}
+                action={formAction}
+                onSubmit={(event) => {
+                    if (!validateForm(event.currentTarget)) {
+                        event.preventDefault();
+                    }
+                }}
+                onInput={(event) =>
+                    updateFormCompleteness(event.currentTarget)
+                }
                 className="flex flex-col gap-[18px]"
                 noValidate
             >
@@ -79,11 +75,12 @@ const SingUp = () => {
                     placeholder="Ana Gómez"
                     autoComplete="name"
                     required
-                    value={formValues.fullName}
-                    error={fieldError("fullName")}
-                    onBlur={() => touchField("fullName")}
+                    error={getError("fullName", state.errors)}
+                    onBlur={(event) =>
+                        validateField("fullName", event.target.value)
+                    }
                     onChange={(event) =>
-                        updateField("fullName", event.target.value)
+                        validateFieldOnChange("fullName", event.target.value)
                     }
                 />
 
@@ -96,11 +93,12 @@ const SingUp = () => {
                     autoComplete="email"
                     inputMode="email"
                     required
-                    value={formValues.email}
-                    error={fieldError("email")}
-                    onBlur={() => touchField("email")}
+                    error={getError("email", state.errors)}
+                    onBlur={(event) =>
+                        validateField("email", event.target.value)
+                    }
                     onChange={(event) =>
-                        updateField("email", event.target.value)
+                        validateFieldOnChange("email", event.target.value)
                     }
                 />
 
@@ -112,12 +110,15 @@ const SingUp = () => {
                     placeholder="Ingresar contraseña"
                     autoComplete="new-password"
                     minLength={8}
+                    pattern="(?=.*[A-Z])(?=.*\\d).{8,}"
+                    title="Usá 8 caracteres, una mayúscula y un número."
                     required
-                    value={formValues.password}
-                    error={fieldError("password")}
-                    onBlur={() => touchField("password")}
+                    error={getError("password", state.errors)}
+                    onBlur={(event) =>
+                        validateField("password", event.target.value)
+                    }
                     onChange={(event) =>
-                        updateField("password", event.target.value)
+                        validateFieldOnChange("password", event.target.value)
                     }
                 />
 
@@ -125,7 +126,9 @@ const SingUp = () => {
                     type="submit"
                     fullWidth
                     size="md"
-                    loading={loading}
+                    loading={isPending}
+                    loadingLabel="Creando cuenta…"
+                    disabled={!isComplete}
                     className="mt-[24px]"
                 >
                     Crear cuenta

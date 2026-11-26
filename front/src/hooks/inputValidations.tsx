@@ -1,60 +1,105 @@
+"use client";
 
+import { useState } from "react";
+import {
+    validateAuth,
+    type AuthField,
+    type AuthValidationMode,
+} from "@/utils/authValidations";
 
-type InputValidationValues = {
-    fullName?: string;
-    email: string;
-    password: string;
-};
+export type FormField = AuthField;
 
-export type FormField = "fullName" | "email" | "password";
-type ValidationMode = "signUp" | "signIn";
+const useInputValidations = (mode: AuthValidationMode) => {
+    const [errors, setErrors] = useState<
+        Partial<Record<AuthField, string | undefined>>
+    >({});
+    const [isComplete, setIsComplete] = useState(false);
 
-const useInputValidations = ({
-    fullName,
-    email,
-    password,
-}: InputValidationValues, mode: ValidationMode = "signUp") => {
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const emailValidations = {
-        isValid: emailPattern.test(email),
-        isEmpty: email.trim().length === 0,
+    const validateField = (field: AuthField, value: string) => {
+        const result = validateAuth(
+            {
+                fullName: field === "fullName" ? value : "",
+                email: field === "email" ? value : "",
+                password: field === "password" ? value : "",
+            },
+            mode,
+            field
+        );
+
+        setErrors((previous) => ({
+            ...previous,
+            [field]: result.errors[field],
+        }));
     };
 
-    const passwordValidations = {
-        hasMinLength: password.length >= 8,
-        hasUppercase: /[A-Z]/.test(password),
-        hasNumber: /\d/.test(password),
+    const validateFieldOnChange = (field: AuthField, value: string) => {
+        setErrors((previous) => {
+            if (!Object.hasOwn(previous, field)) return previous;
+
+            const result = validateAuth(
+                {
+                    fullName: field === "fullName" ? value : "",
+                    email: field === "email" ? value : "",
+                    password: field === "password" ? value : "",
+                },
+                mode,
+                field
+            );
+
+            return {
+                ...previous,
+                [field]: result.errors[field],
+            };
+        });
     };
 
-    const isPasswordValid = Object.values(passwordValidations).every(Boolean);
-    const errors: Record<FormField, string | undefined> = {
-        fullName:
-            mode === "signUp" && (fullName ?? "").trim().length === 0
-                ? "Ingresá un nombre."
-                : undefined,
-        email: emailValidations.isEmpty
-            ? "Ingresá tu email."
-            : !emailValidations.isValid
-                ? "Revisá el formato, por ejemplo ana@campo.com.ar."
-                : undefined,
-        password:
-            password.length === 0
-                ? mode === "signIn"
-                    ? "Ingresá tu contraseña."
-                    : "Creá una contraseña."
-                : mode === "signUp" && !isPasswordValid
-                    ? "Usá 8 caracteres, una mayúscula y un número."
-                    : undefined,
+    const validateForm = (form: HTMLFormElement) => {
+        const formData = new FormData(form);
+        const result = validateAuth(
+            {
+                fullName: String(formData.get("fullName") ?? ""),
+                email: String(formData.get("email") ?? ""),
+                password: String(formData.get("password") ?? ""),
+            },
+            mode
+        );
+
+        setErrors(result.errors);
+        return result.isFormValid;
     };
-    const isFormValid = !Object.values(errors).some(Boolean);
+
+    const updateFormCompleteness = (form: HTMLFormElement) => {
+        const formData = new FormData(form);
+        const requiredFields: AuthField[] =
+            mode === "signUp"
+                ? ["fullName", "email", "password"]
+                : ["email", "password"];
+
+        setIsComplete(
+            requiredFields.every((field) => {
+                const value = String(formData.get(field) ?? "");
+                return field === "password"
+                    ? value.length > 0
+                    : value.trim().length > 0;
+            })
+        );
+    };
+
+    const getError = (
+        field: AuthField,
+        serverErrors?: Partial<Record<AuthField, string>>
+    ) =>
+        Object.hasOwn(errors, field)
+            ? errors[field]
+            : serverErrors?.[field];
 
     return {
-        errors,
-        isFormValid,
-        emailValidations,
-        passwordValidations,
-        isEmailValid: emailValidations.isValid,
-        isPasswordValid,
+        validateField,
+        validateFieldOnChange,
+        validateForm,
+        updateFormCompleteness,
+        getError,
+        isComplete,
     };
 };
 

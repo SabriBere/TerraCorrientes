@@ -67,6 +67,26 @@
     --tc-est-bg: #1a211c;
     --tc-est-fg: #b6bdb2;
     --tc-est-line: #3c453b;
+
+    /* skeletons */
+    --tc-sk-base: #1d2620;
+    --tc-sk-shine-sage: #a8ca801a;
+    --tc-sk-shine-white: #ffffff14;
+    --tc-sk-glass-top: #ffffff0f;
+    --tc-sk-glass-bottom: #ffffff04;
+    --tc-sk-glass-border: #ffffff17;
+    --tc-sk-glass-inset: #ffffff1a;
+    --tc-sk-dev-border: #ffffff24;
+    --tc-sk-dev-glow: #a8ca8026;
+    --tc-sk-dev-top: #131a15;
+    --tc-sk-dev-middle: #080b09;
+    --tc-sk-dev-bottom: #060807;
+    --tc-sk-dev-ring: #1d241f;
+    --tc-sk-dev-ring-line: #ffffff1c;
+    --tc-sk-dev-inset: #ffffff33;
+    --tc-sk-dev-shadow: #000000b3;
+    --tc-sk-map-center: #22302a;
+    --tc-sk-map-edge: #161d18;
 }
 
 @theme inline {
@@ -128,6 +148,7 @@
     --color-est-bg: var(--tc-est-bg);
     --color-est-fg: var(--tc-est-fg);
     --color-est-line: var(--tc-est-line);
+    --color-sk-base: var(--tc-sk-base);
 
     /* tipografía (next/font) */
     --font-sans: var(--font-inter-tight);
@@ -162,6 +183,8 @@
     --animate-card-layer-fast: card-layer-drift 9s ease-in-out infinite
         alternate;
     --animate-card-sweep: card-sweep 9s 1s ease-in-out infinite;
+    --animate-sk-shine: sk-shine 1.6s ease-in-out infinite;
+    --animate-sk-pulse: sk-pulse 2s ease-in-out infinite;
 
     @keyframes tc-twinkle {
         0%,
@@ -219,6 +242,23 @@
         45%,
         100% {
             transform: translateX(55%);
+        }
+    }
+    @keyframes sk-shine {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(100%);
+        }
+    }
+    @keyframes sk-pulse {
+        0%,
+        100% {
+            opacity: 0.6;
+        }
+        50% {
+            opacity: 1;
         }
     }
 }
