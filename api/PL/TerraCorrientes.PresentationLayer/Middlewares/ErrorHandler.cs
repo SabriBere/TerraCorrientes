@@ -1,39 +1,110 @@
-using System.Net;
+using Microsoft.AspNetCore.Mvc;
 
-namespace TerraCorrientes.PresentationLayer.Middleware
+namespace TerraCorrientes.PresentationLayer.Middleware;
+
+public class ExceptionHandler
 {
-    public class ExceptionHandler
+    private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionHandler> _logger;
+    private readonly IHostEnvironment _environment;
+
+    public ExceptionHandler(
+        RequestDelegate next,
+        ILogger<ExceptionHandler> logger,
+        IHostEnvironment environment
+    )
     {
-        private readonly RequestDelegate _next;
+        _next = next;
+        _logger = logger;
+        _environment = environment;
+    }
 
-        //private readonly ILogger<ExceptionMiddleware> _logger;
-
-        //Metodos async con manejo de excepciones
-
-        public ExceptionHandler(RequestDelegate next)
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
         {
-            _next = next;
-            //_logger = logger;
+            await _next(context);
+        }
+        catch (Exception ex)
+        {
+            await HandleExceptionAsync(context, ex);
+        }
+    }
+
+    private async Task HandleExceptionAsync(HttpContext context, Exception ex)
+    {
+        var (statusCode, title, detail) = ex switch
+        {
+            ArgumentOutOfRangeException => (
+                StatusCodes.Status422UnprocessableEntity,
+                "Coordenadas fuera del área de cobertura",
+                ex.Message
+            ),
+            ArgumentException => (
+                StatusCodes.Status400BadRequest,
+                "Solicitud inválida",
+                ex.Message
+            ),
+            InvalidOperationException => (
+                StatusCodes.Status400BadRequest,
+                "Operación no válida",
+                ex.Message
+            ),
+            UnauthorizedAccessException => (
+                StatusCodes.Status401Unauthorized,
+                "No autorizado",
+                ex.Message
+            ),
+            KeyNotFoundException => (
+                StatusCodes.Status404NotFound,
+                "Recurso no encontrado",
+                ex.Message
+            ),
+            _ => (
+                StatusCodes.Status500InternalServerError,
+                "Error interno del servidor",
+                _environment.IsDevelopment()
+                    ? ex.Message
+                    : "Ocurrió un error inesperado al procesar la solicitud."
+            ),
+        };
+
+        if (statusCode >= 500)
+        {
+            _logger.LogError(
+                ex,
+                "Error no controlado en {Method} {Path}",
+                context.Request.Method,
+                context.Request.Path
+            );
+        }
+        else
+        {
+            _logger.LogWarning(
+                "Error de negocio ({StatusCode}) en {Method} {Path}: {Message}",
+                statusCode,
+                context.Request.Method,
+                context.Request.Path,
+                ex.Message
+            );
         }
 
-        private static Task HandleExceptionAsync(HttpContext context, Exception ex)
+        if (context.Response.HasStarted)
         {
-            context.Response.ContentType = "application/json";
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-            var response = new { statusCode = context.Response.StatusCode, message = ex.Message };
-            return context.Response.WriteAsJsonAsync(response);
+            return;
         }
 
-        public async Task InvokeAsync(HttpContext context)
+        var problem = new ProblemDetails
         {
-            try
-            {
-                await _next(context);
-            }
-            catch (Exception ex)
-            {
-                await HandleExceptionAsync(context, ex);
-            }
-        }
+            Status = statusCode,
+            Title = title,
+            Detail = detail,
+            Instance = context.Request.Path,
+        };
+        problem.Extensions["message"] = detail;
+
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "application/problem+json";
+        await context.Response.WriteAsJsonAsync(problem);
     }
 }

@@ -1,6 +1,52 @@
-@TerraCorrientes.PresentationLayer_HostAddress = http://localhost:5088
+@TerraCorrientes_HostAddress = http://localhost:5088
 
-GET {{TerraCorrientes.PresentationLayer_HostAddress}}/weatherforecast/
+### 1. Health Check
+GET {{TerraCorrientes_HostAddress}}/api/health
 Accept: application/json
 
-###
+### 2. Listar unidades de suelo INTA Corrientes
+GET {{TerraCorrientes_HostAddress}}/api/soils/units
+Accept: application/json
+
+### 3. Obtener capa GeoJSON de suelos
+GET {{TerraCorrientes_HostAddress}}/api/soils/geojson
+Accept: application/geo+json
+
+### 4. Analizar punto en Corrientes Capital (Tres Bocas)
+POST {{TerraCorrientes_HostAddress}}/api/soils/analyze-point
+Content-Type: application/json
+
+{
+  "latitude": -27.4698,
+  "longitude": -58.8306,
+  "estimatedAreaHectares": 12.5
+}
+
+### 5. Analizar punto fuera de Corrientes (debe devolver 422)
+POST {{TerraCorrientes_HostAddress}}/api/soils/analyze-point
+Content-Type: application/json
+
+{
+  "latitude": -34.6037,
+  "longitude": -58.3816
+}
+
+### 6. Registrar usuario productor
+POST {{TerraCorrientes_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Productor Corrientes",
+  "email": "productor@terracorrientes.com",
+  "password": "Password123",
+  "producerType": "Agropecuario"
+}
+
+### 7. Iniciar sesión
+POST {{TerraCorrientes_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "productor@terracorrientes.com",
+  "password": "Password123"
+}

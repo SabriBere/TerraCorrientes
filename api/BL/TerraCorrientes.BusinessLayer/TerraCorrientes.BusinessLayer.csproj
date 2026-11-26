@@ -2,6 +2,15 @@
     <ItemGroup>
         <ProjectReference Include="..\..\DAL\TerraCorrientes.DataAccessLayer\TerraCorrientes.DataAccessLayer.csproj" />
     </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="NetTopologySuite" Version="2.6.0" />
+        <PackageReference Include="QuestPDF" Version="2026.9.2" />
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="TerraCorrientes.UnitTests" />
+    </ItemGroup>
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>

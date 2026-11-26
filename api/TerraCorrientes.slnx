@@ -2,8 +2,13 @@
     <Folder Name="/BL/">
         <Project Path="BL/TerraCorrientes.BusinessLayer/TerraCorrientes.BusinessLayer.csproj" />
     </Folder>
+    <Folder Name="/DAL/">
+        <Project Path="DAL/TerraCorrientes.DataAccessLayer/TerraCorrientes.DataAccessLayer.csproj" />
+    </Folder>
     <Folder Name="/PL/">
         <Project Path="PL/TerraCorrientes.PresentationLayer/TerraCorrientes.PresentationLayer.csproj" />
     </Folder>
-    <Project Path="DAL/TerraCorrientes.DataAccessLayer/TerraCorrientes.DataAccessLayer.csproj" />
+    <Folder Name="/Tests/">
+        <Project Path="Tests/TerraCorrientes.UnitTests/TerraCorrientes.UnitTests.csproj" />
+    </Folder>
 </Solution>
