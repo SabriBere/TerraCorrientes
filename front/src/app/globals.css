@@ -9,6 +9,8 @@
     --tc-night: #050706; /* sidebar, hero */
     --tc-base: #0c100f; /* landing */
     --tc-app: #172019; /* área de trabajo de la app */
+    --tc-app-glow-top: #2c3b2e;
+    --tc-app-glow-bottom: #1f2a21;
     --tc-surface: #111613; /* tarjetas, modales */
     --tc-surface-sunken: #0e1311; /* grupos dentro de una tarjeta */
     --tc-pixel-base: #0f1712; /* base del fondo pixelado */
@@ -67,6 +69,12 @@
     --tc-est-bg: #1a211c;
     --tc-est-fg: #b6bdb2;
     --tc-est-line: #3c453b;
+
+    /* avatar */
+    --tc-avatar-ink: #1d150c;
+    --tc-avatar-light: #f4f5ef;
+    --tc-avatar-border: #ffffff2e;
+    --tc-avatar-inset: #ffffff40;
 
     /* skeletons */
     --tc-sk-base: #1d2620;
@@ -267,6 +275,7 @@
 @theme {
     --breakpoint-mobile: 480px;
     --breakpoint-tablet: 768px;
+    --breakpoint-nav: 900px;
     --breakpoint-navigation: 900px;
     --breakpoint-laptop: 1024px;
     --breakpoint-desktop: 1280px;
