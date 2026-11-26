@@ -13,7 +13,7 @@ import useInputValidations from "@/hooks/inputValidations";
 const initialAuthState: AuthActionState = {};
 
 const SingIn = () => {
-    const [state, formAction, pending] = useActionState(
+    const [state, formAction, isPending] = useActionState(
         loginAction,
         initialAuthState
     );
@@ -104,7 +104,7 @@ const SingIn = () => {
                     type="submit"
                     fullWidth
                     size="md"
-                    loading={pending}
+                    loading={isPending}
                     loadingLabel="Ingresando…"
                     disabled={!isComplete}
                     className="mt-[24px]"

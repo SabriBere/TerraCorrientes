@@ -14,7 +14,7 @@ import Button from "../buttons/Button";
 const initialAuthState: AuthActionState = {};
 
 const SingUp = () => {
-    const [state, formAction, pending] = useActionState(
+    const [state, formAction, isPending] = useActionState(
         registerAction,
         initialAuthState
     );
@@ -126,7 +126,7 @@ const SingUp = () => {
                     type="submit"
                     fullWidth
                     size="md"
-                    loading={pending}
+                    loading={isPending}
                     loadingLabel="Creando cuenta…"
                     disabled={!isComplete}
                     className="mt-[24px]"
