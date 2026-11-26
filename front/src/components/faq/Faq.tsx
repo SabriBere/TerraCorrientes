@@ -1,5 +1,5 @@
 "use client";
-import Reveal from "@/commons/reveal/Reveal";
+import Reveal from "@/commons/scroll/Reveal";
 import { Plus } from "@/styles/icons";
 import { useState } from "react";
 

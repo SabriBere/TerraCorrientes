@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Reveal from "@/commons/reveal/Reveal";
+import Reveal from "@/commons/scroll/Reveal";
 
 type FooterProps = {
     compact?: boolean;

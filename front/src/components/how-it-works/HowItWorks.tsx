@@ -1,6 +1,6 @@
 import { Lock } from "@/styles/icons";
 import Cards from "@/commons/cards/Cards";
-import Reveal from "@/commons/reveal/Reveal";
+import Reveal from "@/commons/scroll/Reveal";
 import PixelBackground from "../../ilustrations/PixelBackground/PixelBackground";
 
 type Step = {
