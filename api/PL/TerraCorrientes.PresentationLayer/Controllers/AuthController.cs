@@ -43,6 +43,19 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
+    /// Emite un nuevo access token a partir de un refresh token vigente.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh([FromBody] RefreshRequestDto dto)
+    {
+        var result = await _authService.RefreshAsync(dto);
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Obtiene el perfil del usuario autenticado actual.
     /// </summary>
     [Authorize]

@@ -43,6 +43,12 @@ public class AuthResponseDto
     public UserDto User { get; set; } = null!;
 }
 
+public class RefreshRequestDto
+{
+    [Required(ErrorMessage = "El refresh token es requerido")]
+    public string RefreshToken { get; set; } = string.Empty;
+}
+
 public class UserDto
 {
     public string Id { get; set; } = string.Empty;

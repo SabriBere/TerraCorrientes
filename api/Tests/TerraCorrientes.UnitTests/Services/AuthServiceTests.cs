@@ -173,4 +173,92 @@ public class AuthServiceTests
         Assert.Equal(2, sessions.Count);
         Assert.Equal(2, sessions.Select(token => token.TokenFamilyId).Distinct().Count());
     }
+
+    [Fact]
+    public async Task Refresh_ValidToken_IssuesNewAccessToken()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var registered = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Renovación",
+                Email = "renew@campo.com",
+                Password = "Password123",
+            }
+        );
+
+        var refreshed = await authService.RefreshAsync(
+            new RefreshRequestDto { RefreshToken = registered.RefreshToken }
+        );
+
+        Assert.NotEqual(registered.AccessToken, refreshed.AccessToken);
+        Assert.Equal(registered.RefreshToken, refreshed.RefreshToken);
+        Assert.Equal(registered.RefreshTokenExpiration, refreshed.RefreshTokenExpiration);
+
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var storedToken = await dbContext.RefreshTokens.SingleAsync();
+        Assert.NotNull(storedToken.LastUsedAt);
+    }
+
+    [Fact]
+    public async Task Refresh_UnknownToken_ThrowsUnauthorizedAccessException()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            authService.RefreshAsync(new RefreshRequestDto { RefreshToken = "unknown-token" })
+        );
+    }
+
+    [Fact]
+    public async Task Refresh_ExpiredToken_ThrowsUnauthorizedAccessException()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var registered = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Expirado",
+                Email = "expired@campo.com",
+                Password = "Password123",
+            }
+        );
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var storedToken = await dbContext.RefreshTokens.SingleAsync();
+        storedToken.ExpiresAt = DateTime.UtcNow.AddMinutes(-1);
+        await dbContext.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            authService.RefreshAsync(
+                new RefreshRequestDto { RefreshToken = registered.RefreshToken }
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Refresh_RevokedToken_ThrowsUnauthorizedAccessException()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var registered = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Revocado",
+                Email = "revoked@campo.com",
+                Password = "Password123",
+            }
+        );
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var storedToken = await dbContext.RefreshTokens.SingleAsync();
+        storedToken.RevokedAt = DateTime.UtcNow;
+        await dbContext.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            authService.RefreshAsync(
+                new RefreshRequestDto { RefreshToken = registered.RefreshToken }
+            )
+        );
+    }
 }

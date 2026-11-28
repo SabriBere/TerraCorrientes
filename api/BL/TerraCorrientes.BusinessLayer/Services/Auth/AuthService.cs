@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using TerraCorrientes.BusinessLayer.DTOs.Auth;
@@ -78,6 +79,35 @@ public class AuthService : IAuthService
         return await CreateSessionAsync(user);
     }
 
+    public async Task<AuthResponseDto> RefreshAsync(RefreshRequestDto dto)
+    {
+        var now = DateTime.UtcNow;
+        var tokenHash = HashToken(dto.RefreshToken);
+        var storedToken = await _dbContext
+            .RefreshTokens.Include(token => token.User)
+            .SingleOrDefaultAsync(token => token.TokenHash == tokenHash);
+
+        if (storedToken == null)
+        {
+            throw new UnauthorizedAccessException("El refresh token no es válido.");
+        }
+
+        if (storedToken.RevokedAt.HasValue)
+        {
+            throw new UnauthorizedAccessException("El refresh token fue revocado.");
+        }
+
+        if (storedToken.ExpiresAt <= now || storedToken.AbsoluteExpiresAt <= now)
+        {
+            throw new UnauthorizedAccessException("El refresh token expiró.");
+        }
+
+        storedToken.LastUsedAt = now;
+        await _dbContext.SaveChangesAsync();
+
+        return BuildAuthResponse(storedToken.User, dto.RefreshToken, storedToken.ExpiresAt);
+    }
+
     public async Task<UserDto> GetUserProfileAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);
@@ -119,13 +149,22 @@ public class AuthService : IAuthService
         );
         await _dbContext.SaveChangesAsync();
 
+        return BuildAuthResponse(user, rawRefreshToken, refreshExpiration);
+    }
+
+    private AuthResponseDto BuildAuthResponse(
+        ApplicationUser user,
+        string refreshToken,
+        DateTime refreshExpiration
+    )
+    {
         var accessToken = _jwtService.GenerateAccessToken(user, out var accessExpiration);
 
         return new AuthResponseDto
         {
             AccessToken = accessToken,
             AccessTokenExpiration = accessExpiration,
-            RefreshToken = rawRefreshToken,
+            RefreshToken = refreshToken,
             RefreshTokenExpiration = refreshExpiration,
             User = MapToUserDto(user),
         };
