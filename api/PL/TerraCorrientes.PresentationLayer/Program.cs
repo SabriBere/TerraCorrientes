@@ -26,8 +26,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Configuración de Base de Datos (Supabase PostgreSQL / InMemory fallback solo en desarrollo)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var useInMemoryDatabase =
+    builder.Environment.IsDevelopment()
+    && builder.Configuration.GetValue<bool>("Database:UseInMemory");
 
-if (!string.IsNullOrWhiteSpace(connectionString))
+if (useInMemoryDatabase)
+{
+    builder.Services.AddDbContext<TerraCorrientesDbContext>(options =>
+        options.UseInMemoryDatabase("TerraCorrientesDb")
+    );
+}
+else if (!string.IsNullOrWhiteSpace(connectionString))
 {
     builder.Services.AddDbContext<TerraCorrientesDbContext>(options =>
         options.UseNpgsql(connectionString)
@@ -93,7 +102,9 @@ builder.Services.Configure<JwtSettings>(options =>
     options.SecretKey = jwtSettings.SecretKey;
     options.Issuer = jwtSettings.Issuer;
     options.Audience = jwtSettings.Audience;
-    options.DurationInMinutes = jwtSettings.DurationInMinutes;
+    options.AccessTokenDurationInMinutes = jwtSettings.AccessTokenDurationInMinutes;
+    options.RefreshTokenDurationInMinutes = jwtSettings.RefreshTokenDurationInMinutes;
+    options.AbsoluteSessionDurationInMinutes = jwtSettings.AbsoluteSessionDurationInMinutes;
 });
 
 builder

@@ -36,9 +36,17 @@ public class LoginDto
 
 public class AuthResponseDto
 {
-    public string Token { get; set; } = string.Empty;
-    public DateTime Expiration { get; set; }
+    public string AccessToken { get; set; } = string.Empty;
+    public DateTime AccessTokenExpiration { get; set; }
+    public string RefreshToken { get; set; } = string.Empty;
+    public DateTime RefreshTokenExpiration { get; set; }
     public UserDto User { get; set; } = null!;
+}
+
+public class RefreshRequestDto
+{
+    [Required(ErrorMessage = "El refresh token es requerido")]
+    public string RefreshToken { get; set; } = string.Empty;
 }
 
 public class UserDto

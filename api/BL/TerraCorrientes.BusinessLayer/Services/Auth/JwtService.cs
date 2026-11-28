@@ -18,7 +18,7 @@ public class JwtService : IJwtService
         _settings = options.Value;
     }
 
-    public string GenerateToken(ApplicationUser user, out DateTime expiration)
+    public string GenerateAccessToken(ApplicationUser user, out DateTime expiration)
     {
         if (string.IsNullOrWhiteSpace(_settings.SecretKey) || _settings.SecretKey.Length < 32)
         {
@@ -30,7 +30,10 @@ public class JwtService : IJwtService
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var durationMinutes = _settings.DurationInMinutes > 0 ? _settings.DurationInMinutes : 1440;
+        var durationMinutes =
+            _settings.AccessTokenDurationInMinutes > 0
+                ? _settings.AccessTokenDurationInMinutes
+                : 15;
         expiration = DateTime.UtcNow.AddMinutes(durationMinutes);
 
         var claims = new List<Claim>

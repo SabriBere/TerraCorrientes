@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TerraCorrientes.BusinessLayer.Exceptions;
 
 namespace TerraCorrientes.PresentationLayer.Middleware;
 
@@ -53,6 +54,11 @@ public class ExceptionHandler
             UnauthorizedAccessException => (
                 StatusCodes.Status401Unauthorized,
                 "No autorizado",
+                ex.Message
+            ),
+            RefreshTokenConcurrencyException => (
+                StatusCodes.Status409Conflict,
+                "Renovación en curso",
                 ex.Message
             ),
             KeyNotFoundException => (

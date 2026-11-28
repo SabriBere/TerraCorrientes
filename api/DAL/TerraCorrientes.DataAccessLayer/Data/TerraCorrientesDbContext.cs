@@ -12,6 +12,7 @@ namespace TerraCorrientes.DataAccessLayer.Data
         public DbSet<SoilUnit> SoilUnits => Set<SoilUnit>();
         public DbSet<Parcel> Parcels => Set<Parcel>();
         public DbSet<ParcelAssessment> ParcelAssessments => Set<ParcelAssessment>();
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -69,6 +70,32 @@ namespace TerraCorrientes.DataAccessLayer.Data
                     .HasOne(a => a.DominantSoilUnit)
                     .WithMany()
                     .HasForeignKey(a => a.DominantSoilUnitId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Configuración RefreshToken
+            modelBuilder.Entity<RefreshToken>(entity =>
+            {
+                entity.ToTable("RefreshTokens");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.TokenHash).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ConcurrencyStamp).IsConcurrencyToken();
+
+                entity.HasIndex(e => e.TokenHash).IsUnique();
+                entity.HasIndex(e => new { e.UserId, e.TokenFamilyId });
+                entity.HasIndex(e => e.ExpiresAt);
+
+                entity
+                    .HasOne(e => e.User)
+                    .WithMany(u => u.RefreshTokens)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity
+                    .HasOne(e => e.ReplacedByToken)
+                    .WithMany()
+                    .HasForeignKey(e => e.ReplacedByTokenId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }
