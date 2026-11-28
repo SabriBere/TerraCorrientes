@@ -1,6 +1,12 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using TerraCorrientes.BusinessLayer.DTOs.Auth;
+using TerraCorrientes.BusinessLayer.Options;
 using TerraCorrientes.BusinessLayer.Services.Interfaces;
+using TerraCorrientes.DataAccessLayer.Data;
 using TerraCorrientes.DataAccessLayer.Models;
 
 namespace TerraCorrientes.BusinessLayer.Services.Auth;
@@ -9,11 +15,20 @@ public class AuthService : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IJwtService _jwtService;
+    private readonly TerraCorrientesDbContext _dbContext;
+    private readonly JwtSettings _settings;
 
-    public AuthService(UserManager<ApplicationUser> userManager, IJwtService jwtService)
+    public AuthService(
+        UserManager<ApplicationUser> userManager,
+        IJwtService jwtService,
+        TerraCorrientesDbContext dbContext,
+        IOptions<JwtSettings> options
+    )
     {
         _userManager = userManager;
         _jwtService = jwtService;
+        _dbContext = dbContext;
+        _settings = options.Value;
     }
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
@@ -43,14 +58,7 @@ public class AuthService : IAuthService
             throw new InvalidOperationException($"Error al crear usuario: {errors}");
         }
 
-        var token = _jwtService.GenerateAccessToken(user, out var expiration);
-
-        return new AuthResponseDto
-        {
-            Token = token,
-            Expiration = expiration,
-            User = MapToUserDto(user),
-        };
+        return await CreateSessionAsync(user);
     }
 
     public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
@@ -67,14 +75,7 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("Credenciales inválidas.");
         }
 
-        var token = _jwtService.GenerateAccessToken(user, out var expiration);
-
-        return new AuthResponseDto
-        {
-            Token = token,
-            Expiration = expiration,
-            User = MapToUserDto(user),
-        };
+        return await CreateSessionAsync(user);
     }
 
     public async Task<UserDto> GetUserProfileAsync(string userId)
@@ -87,6 +88,54 @@ public class AuthService : IAuthService
 
         return MapToUserDto(user);
     }
+
+    private async Task<AuthResponseDto> CreateSessionAsync(ApplicationUser user)
+    {
+        var now = DateTime.UtcNow;
+        var rawRefreshToken = GenerateOpaqueToken();
+        var absoluteDuration =
+            _settings.AbsoluteSessionDurationInMinutes > 0
+                ? _settings.AbsoluteSessionDurationInMinutes
+                : 30 * 24 * 60;
+        var refreshDuration =
+            _settings.RefreshTokenDurationInMinutes > 0
+                ? _settings.RefreshTokenDurationInMinutes
+                : 7 * 24 * 60;
+        var absoluteExpiration = now.AddMinutes(absoluteDuration);
+        var rollingExpiration = now.AddMinutes(refreshDuration);
+        var refreshExpiration =
+            rollingExpiration < absoluteExpiration ? rollingExpiration : absoluteExpiration;
+
+        _dbContext.RefreshTokens.Add(
+            new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = HashToken(rawRefreshToken),
+                CreatedAt = now,
+                ExpiresAt = refreshExpiration,
+                AbsoluteExpiresAt = absoluteExpiration,
+                TokenFamilyId = Guid.NewGuid(),
+            }
+        );
+        await _dbContext.SaveChangesAsync();
+
+        var accessToken = _jwtService.GenerateAccessToken(user, out var accessExpiration);
+
+        return new AuthResponseDto
+        {
+            AccessToken = accessToken,
+            AccessTokenExpiration = accessExpiration,
+            RefreshToken = rawRefreshToken,
+            RefreshTokenExpiration = refreshExpiration,
+            User = MapToUserDto(user),
+        };
+    }
+
+    private static string GenerateOpaqueToken() =>
+        Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(64));
+
+    private static string HashToken(string token) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
     private static UserDto MapToUserDto(ApplicationUser user)
     {

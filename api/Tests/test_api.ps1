@@ -69,7 +69,7 @@ $regA = @{
     phoneNumber = "+54 379 4111222"
 } | ConvertTo-Json
 $authA = Invoke-RestMethod -Uri 'http://localhost:5088/api/auth/register' -Method Post -Body ([System.Text.Encoding]::UTF8.GetBytes($regA)) -ContentType 'application/json; charset=utf-8'
-$headersA = @{ Authorization = "Bearer $($authA.token)" }
+$headersA = @{ Authorization = "Bearer $($authA.accessToken)" }
 
 $regB = @{
     fullName = "Productor B Corrientes"
@@ -77,7 +77,7 @@ $regB = @{
     password = "Password123"
 } | ConvertTo-Json
 $authB = Invoke-RestMethod -Uri 'http://localhost:5088/api/auth/register' -Method Post -Body ([System.Text.Encoding]::UTF8.GetBytes($regB)) -ContentType 'application/json; charset=utf-8'
-$headersB = @{ Authorization = "Bearer $($authB.token)" }
+$headersB = @{ Authorization = "Bearer $($authB.accessToken)" }
 
 Write-Host "Usuarios A y B registrados. Telefono A guardado en Identity: $($authA.user.phoneNumber)"
 

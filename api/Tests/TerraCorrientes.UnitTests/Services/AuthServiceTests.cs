@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,12 +14,13 @@ namespace TerraCorrientes.UnitTests.Services;
 
 public class AuthServiceTests
 {
-    private static IAuthService CreateAuthService()
+    private static ServiceProvider CreateProvider()
     {
         var services = new ServiceCollection();
+        var databaseName = Guid.NewGuid().ToString();
         services.AddLogging();
         services.AddDbContext<TerraCorrientesDbContext>(options =>
-            options.UseInMemoryDatabase(Guid.NewGuid().ToString())
+            options.UseInMemoryDatabase(databaseName)
         );
 
         services
@@ -43,9 +46,11 @@ public class AuthServiceTests
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IAuthService, AuthService>();
 
-        var provider = services.BuildServiceProvider();
-        return provider.GetRequiredService<IAuthService>();
+        return services.BuildServiceProvider();
     }
+
+    private static IAuthService CreateAuthService() =>
+        CreateProvider().GetRequiredService<IAuthService>();
 
     [Fact]
     public async Task Register_ValidUser_PersistsPhoneAndReturnsAuthResponse()
@@ -63,7 +68,8 @@ public class AuthServiceTests
             }
         );
 
-        Assert.False(string.IsNullOrWhiteSpace(response.Token));
+        Assert.False(string.IsNullOrWhiteSpace(response.AccessToken));
+        Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
         Assert.Equal("carlos@campo.com", response.User.Email);
         Assert.Equal("+54 379 4001122", response.User.PhoneNumber);
 
@@ -104,12 +110,67 @@ public class AuthServiceTests
         var ok = await authService.LoginAsync(
             new LoginDto { Email = "login@campo.com", Password = "Password123" }
         );
-        Assert.False(string.IsNullOrWhiteSpace(ok.Token));
+        Assert.False(string.IsNullOrWhiteSpace(ok.AccessToken));
+        Assert.False(string.IsNullOrWhiteSpace(ok.RefreshToken));
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             authService.LoginAsync(
                 new LoginDto { Email = "login@campo.com", Password = "WrongPassword1" }
             )
         );
+    }
+
+    [Fact]
+    public async Task Register_StoresOnlyRefreshTokenHash()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+
+        var response = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Refresh",
+                Email = "refresh@campo.com",
+                Password = "Password123",
+            }
+        );
+
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var storedToken = await dbContext.RefreshTokens.SingleAsync();
+        var expectedHash = Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes(response.RefreshToken))
+        );
+
+        Assert.NotEqual(response.RefreshToken, storedToken.TokenHash);
+        Assert.Equal(expectedHash, storedToken.TokenHash);
+        Assert.Equal(64, storedToken.TokenHash.Length);
+        Assert.Equal(response.RefreshTokenExpiration, storedToken.ExpiresAt);
+        Assert.NotEqual(Guid.Empty, storedToken.TokenFamilyId);
+        Assert.Equal(DateTimeKind.Utc, storedToken.CreatedAt.Kind);
+    }
+
+    [Fact]
+    public async Task Login_CreatesIndependentDeviceSession()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var register = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Dispositivos",
+                Email = "devices@campo.com",
+                Password = "Password123",
+            }
+        );
+
+        var login = await authService.LoginAsync(
+            new LoginDto { Email = "devices@campo.com", Password = "Password123" }
+        );
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var sessions = await dbContext.RefreshTokens.ToListAsync();
+
+        Assert.NotEqual(register.RefreshToken, login.RefreshToken);
+        Assert.Equal(2, sessions.Count);
+        Assert.Equal(2, sessions.Select(token => token.TokenFamilyId).Distinct().Count());
     }
 }
