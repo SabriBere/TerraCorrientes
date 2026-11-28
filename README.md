@@ -9,6 +9,7 @@
   - [Restaurar y compilar](#restaurar-y-compilar)
   - [Formatear la API](#formatear-la-api)
 - [Frontend](#frontend)
+  - [Arquitectura BFF](#arquitectura-bff)
   - [Instalar dependencias](#instalar-dependencias)
   - [Ejecutar en desarrollo](#ejecutar-en-desarrollo)
   - [Design tokens](#design-tokens)
@@ -171,6 +172,32 @@ Las carpetas `Migrations` se excluyen mediante `api/.csharpierignore`.
 ## Frontend
 
 El frontend utiliza Next.js, React, TypeScript y Tailwind CSS.
+
+### Arquitectura BFF
+
+Next.js funciona como Backend for Frontend (BFF) entre el navegador y la API
+ASP.NET Core:
+
+```text
+Componente → Hook → Route Handler de Next.js → Service → API .NET
+```
+
+El navegador consume los endpoints de Next.js, por ejemplo `/api/auth`, y no
+accede directamente a la API .NET. El BFF mantiene el access token y el refresh
+token en cookies `HttpOnly`, renueva la sesión cuando corresponde y devuelve al
+cliente únicamente datos seguros del usuario. Los tokens no se almacenan en
+`localStorage`, `sessionStorage` ni en el estado de TanStack Query.
+
+La variable `API_URL` se utiliza exclusivamente del lado del servidor para
+configurar la dirección de la API .NET.
+
+Este enfoque reduce la superficie de ataque porque JavaScript del navegador no
+puede leer los tokens guardados en cookies `HttpOnly`; además, las cookies usan
+`SameSite`, `Secure` en producción y las operaciones que modifican la sesión
+validan el origen de la solicitud para mitigar CSRF. Next.js no reemplaza la
+seguridad del backend: ASP.NET Core continúa siendo la fuente de verdad que
+valida credenciales, tokens, permisos, expiración, rotación y revocación de cada
+sesión.
 
 ### Design tokens
 

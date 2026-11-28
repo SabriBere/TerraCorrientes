@@ -1,23 +1,14 @@
 "use client";
-import { useActionState, useEffect } from "react";
-import {
-    registerAction,
-    type AuthActionState,
-} from "@/services/auth.service";
+import { useEffect } from "react";
 import { toast } from "@/commons/toast/Toast";
 import useInputValidations from "@/hooks/inputValidations";
+import { useRegister } from "@/hooks/useAuth";
 import Link from "next/link";
 import Input from "../inputs/Input";
 import Button from "../buttons/Button";
 
-
-const initialAuthState: AuthActionState = {};
-
 const SingUp = () => {
-    const [state, formAction, isPending] = useActionState(
-        registerAction,
-        initialAuthState
-    );
+    const { mutate: register, isPending, error } = useRegister();
     const {
         validateField,
         validateFieldOnChange,
@@ -28,13 +19,13 @@ const SingUp = () => {
     } = useInputValidations("signUp");
 
     useEffect(() => {
-        if (!state.message) return;
+        if (!error) return;
 
         toast.error({
             title: "No pudimos crear tu cuenta",
-            message: state.message,
+            message: error.message,
         });
-    }, [state]);
+    }, [error]);
 
     return (
         <div
@@ -55,15 +46,22 @@ const SingUp = () => {
             </header>
 
             <form
-                action={formAction}
                 onSubmit={(event) => {
+                    event.preventDefault();
                     if (!validateForm(event.currentTarget)) {
-                        event.preventDefault();
+                        return;
                     }
+
+                    const formData = new FormData(event.currentTarget);
+                    register({
+                        fullName: String(formData.get("fullName") ?? "").trim(),
+                        email: String(formData.get("email") ?? "")
+                            .trim()
+                            .toLowerCase(),
+                        password: String(formData.get("password") ?? ""),
+                    });
                 }}
-                onInput={(event) =>
-                    updateFormCompleteness(event.currentTarget)
-                }
+                onInput={(event) => updateFormCompleteness(event.currentTarget)}
                 className="flex flex-col gap-[18px]"
                 noValidate
             >
@@ -75,7 +73,7 @@ const SingUp = () => {
                     placeholder="Ana Gómez"
                     autoComplete="name"
                     required
-                    error={getError("fullName", state.errors)}
+                    error={getError("fullName")}
                     onBlur={(event) =>
                         validateField("fullName", event.target.value)
                     }
@@ -93,7 +91,7 @@ const SingUp = () => {
                     autoComplete="email"
                     inputMode="email"
                     required
-                    error={getError("email", state.errors)}
+                    error={getError("email")}
                     onBlur={(event) =>
                         validateField("email", event.target.value)
                     }
@@ -113,7 +111,7 @@ const SingUp = () => {
                     pattern="(?=.*[A-Z])(?=.*\\d).{8,}"
                     title="Usá 8 caracteres, una mayúscula y un número."
                     required
-                    error={getError("password", state.errors)}
+                    error={getError("password")}
                     onBlur={(event) =>
                         validateField("password", event.target.value)
                     }

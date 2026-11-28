@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import NavbarDash from "@/commons/navbar/NavbarDash";
 import Sidebar from "@/commons/navbar/Sidebar";
+import useSession from "@/hooks/useSession";
 
-const DashboardLayout = ({
-    children,
-}: {
-    children: ReactNode;
-}) => {
+const DashboardLayout = ({ children }: { children: ReactNode }) => {
     const pathname = usePathname();
+    const router = useRouter();
+    const { isUnauthenticated } = useSession();
     const [menuOpen, setMenuOpen] = useState(false);
     const drawerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         setMenuOpen(false);
     }, [pathname]);
+
+    useEffect(() => {
+        if (isUnauthenticated) router.replace("/login");
+    }, [isUnauthenticated, router]);
 
     useEffect(() => {
         const desktop = window.matchMedia("(min-width: 900px)");
@@ -96,7 +99,8 @@ const DashboardLayout = ({
                 ].join(" ")}
                 aria-hidden={!menuOpen}
                 onMouseDown={(event) => {
-                    if (event.target === event.currentTarget) setMenuOpen(false);
+                    if (event.target === event.currentTarget)
+                        setMenuOpen(false);
                 }}
             >
                 <div
@@ -126,6 +130,6 @@ const DashboardLayout = ({
             </div>
         </div>
     );
-}
+};
 
 export default DashboardLayout;

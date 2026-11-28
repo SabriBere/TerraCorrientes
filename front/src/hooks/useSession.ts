@@ -1,24 +1,34 @@
 "use client";
 
-export type SessionUser = {
+import { useQuery } from "@tanstack/react-query";
+import { AuthClientError, getSession } from "@/lib/auth/client";
+import { useLogout } from "@/hooks/useAuth";
+
+export type SessionUser = Awaited<ReturnType<typeof getSession>>["user"] & {
     name: string;
-    email: string;
 };
 
 type Session = {
     user: SessionUser | null;
     logout: () => Promise<void>;
+    isUnauthenticated: boolean;
 };
 
 export default function useSession(): Session {
-    // TODO: reemplazar esta sesión provisoria por el contexto de auth/backend.
+    const session = useQuery({
+        queryKey: ["session"],
+        queryFn: getSession,
+        retry: false,
+        staleTime: 5 * 60 * 1000,
+    });
+    const logoutMutation = useLogout();
+    const user = session.data?.user;
+
     return {
-        user: {
-            name: "Ana Gómez",
-            email: "ana@campo.com.ar",
-        },
-        logout: async () => {
-            // TODO: invalidar la sesión en el backend cuando esté conectado.
-        },
+        user: user ? { ...user, name: user.fullName } : null,
+        logout: logoutMutation.mutateAsync,
+        isUnauthenticated:
+            session.error instanceof AuthClientError &&
+            session.error.status === 401,
     };
 }
