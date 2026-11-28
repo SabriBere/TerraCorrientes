@@ -56,6 +56,18 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
+    /// Cierra la sesión asociada al refresh token indicado.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout([FromBody] RefreshRequestDto dto)
+    {
+        await _authService.LogoutAsync(dto);
+        return NoContent();
+    }
+
+    /// <summary>
     /// Obtiene el perfil del usuario autenticado actual.
     /// </summary>
     [Authorize]

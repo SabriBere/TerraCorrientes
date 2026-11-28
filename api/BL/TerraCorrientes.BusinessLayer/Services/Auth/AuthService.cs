@@ -156,6 +156,21 @@ public class AuthService : IAuthService
         return BuildAuthResponse(storedToken.User, rawReplacementToken, replacementToken.ExpiresAt);
     }
 
+    public async Task LogoutAsync(RefreshRequestDto dto)
+    {
+        var storedToken = await _dbContext.RefreshTokens.SingleOrDefaultAsync(token =>
+            token.TokenHash == HashToken(dto.RefreshToken)
+        );
+
+        if (storedToken == null || storedToken.RevokedAt.HasValue)
+        {
+            return;
+        }
+
+        RevokeToken(storedToken, DateTime.UtcNow);
+        await _dbContext.SaveChangesAsync();
+    }
+
     public async Task<UserDto> GetUserProfileAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);

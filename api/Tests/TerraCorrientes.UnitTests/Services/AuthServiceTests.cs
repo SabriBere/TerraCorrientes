@@ -371,6 +371,38 @@ public class AuthServiceTests
     }
 
     [Fact]
+    public async Task Logout_RevokesOnlyProvidedSession()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var firstSession = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Logout",
+                Email = "logout@campo.com",
+                Password = "Password123",
+            }
+        );
+        var secondSession = await authService.LoginAsync(
+            new LoginDto { Email = "logout@campo.com", Password = "Password123" }
+        );
+
+        await authService.LogoutAsync(
+            new RefreshRequestDto { RefreshToken = firstSession.RefreshToken }
+        );
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            authService.RefreshAsync(
+                new RefreshRequestDto { RefreshToken = firstSession.RefreshToken }
+            )
+        );
+        var refreshedSecondSession = await authService.RefreshAsync(
+            new RefreshRequestDto { RefreshToken = secondSession.RefreshToken }
+        );
+        Assert.False(string.IsNullOrWhiteSpace(refreshedSecondSession.RefreshToken));
+    }
+
+    [Fact]
     public async Task Refresh_UnknownToken_ThrowsUnauthorizedAccessException()
     {
         await using var provider = CreateProvider();
