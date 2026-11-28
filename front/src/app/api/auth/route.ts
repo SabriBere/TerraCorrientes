@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clearAuthCookies, setAuthCookies } from "@/lib/auth/cookies";
+import {
+    ACCESS_TOKEN_COOKIE_NAME,
+    REFRESH_TOKEN_COOKIE_NAME,
+} from "@/lib/auth/constants";
 import {
     getCurrentUser,
     login,
@@ -6,46 +11,55 @@ import {
     refresh,
     register,
     type AuthServiceResult,
+    type LoginInput,
     type RegisterInput,
 } from "@/services/auth.service";
 
-type AuthAction = "login" | "register" | "refresh";
-
 type AuthRequestBody = Partial<RegisterInput> & {
-    action?: AuthAction;
-    refreshToken?: string;
+    action?: "login" | "register" | "refresh";
 };
 
-const invalidRequest = (message = "Solicitud inválida.") =>
-    NextResponse.json({ message }, { status: 400 });
+const errorResponse = (message: string, status: number) =>
+    NextResponse.json({ message }, { status });
 
 const serviceResponse = <T>(result: AuthServiceResult<T>) =>
     "error" in result
-        ? NextResponse.json(
-              { message: result.error },
-              { status: result.status }
-          )
+        ? errorResponse(result.error, result.status)
         : NextResponse.json(result.data, { status: result.status });
+
+const sessionResponse = (result: Awaited<ReturnType<typeof login>>) => {
+    if ("error" in result) return serviceResponse(result);
+
+    const response = NextResponse.json({ user: result.data.user });
+    setAuthCookies(response, result.data);
+    return response;
+};
 
 export async function POST(request: NextRequest) {
     const body = (await request
         .json()
         .catch(() => null)) as AuthRequestBody | null;
 
-    if (!body?.action) return invalidRequest();
+    if (!body?.action) return errorResponse("Solicitud inválida.", 400);
 
     switch (body.action) {
-        case "login":
-            if (!body.email || !body.password) return invalidRequest();
-            return serviceResponse(
-                await login({ email: body.email, password: body.password })
-            );
+        case "login": {
+            if (!body.email || !body.password) {
+                return errorResponse("Solicitud inválida.", 400);
+            }
+
+            const input: LoginInput = {
+                email: body.email,
+                password: body.password,
+            };
+            return sessionResponse(await login(input));
+        }
 
         case "register":
             if (!body.fullName || !body.email || !body.password) {
-                return invalidRequest();
+                return errorResponse("Solicitud inválida.", 400);
             }
-            return serviceResponse(
+            return sessionResponse(
                 await register({
                     fullName: body.fullName,
                     email: body.email,
@@ -55,44 +69,38 @@ export async function POST(request: NextRequest) {
                 })
             );
 
-        case "refresh":
-            if (!body.refreshToken) {
-                return invalidRequest("El refresh token es requerido.");
+        case "refresh": {
+            const refreshToken = request.cookies.get(
+                REFRESH_TOKEN_COOKIE_NAME
+            )?.value;
+            if (!refreshToken) {
+                return errorResponse("No hay una sesión renovable.", 401);
             }
-            return serviceResponse(await refresh(body.refreshToken));
+            return sessionResponse(await refresh(refreshToken));
+        }
     }
 }
 
 export async function GET(request: NextRequest) {
-    const authorization = request.headers.get("authorization");
+    const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE_NAME)?.value;
 
-    if (!authorization?.startsWith("Bearer ")) {
-        return NextResponse.json(
-            { message: "El access token es requerido." },
-            { status: 401 }
-        );
+    if (!accessToken) {
+        return errorResponse("No hay una sesión activa.", 401);
     }
 
-    return serviceResponse(
-        await getCurrentUser(authorization.slice("Bearer ".length))
-    );
+    const result = await getCurrentUser(accessToken);
+
+    return "error" in result
+        ? serviceResponse(result)
+        : NextResponse.json({ user: result.data });
 }
 
 export async function DELETE(request: NextRequest) {
-    const body = (await request.json().catch(() => null)) as {
-        refreshToken?: string;
-    } | null;
+    const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 
-    if (!body?.refreshToken) {
-        return invalidRequest("El refresh token es requerido.");
-    }
+    if (refreshToken) await logout(refreshToken);
 
-    const result = await logout(body.refreshToken);
-
-    return "error" in result
-        ? NextResponse.json(
-              { message: result.error },
-              { status: result.status }
-          )
-        : new NextResponse(null, { status: 204 });
+    const response = new NextResponse(null, { status: 204 });
+    clearAuthCookies(response);
+    return response;
 }

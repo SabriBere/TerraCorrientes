@@ -15,7 +15,7 @@ export type AuthActionState = {
     errors?: Partial<Record<AuthField, string>>;
 };
 
-type AuthApiResponse = {
+export type AuthApiResponse = {
     accessToken: string;
     accessTokenExpiration: string;
     refreshToken: string;
