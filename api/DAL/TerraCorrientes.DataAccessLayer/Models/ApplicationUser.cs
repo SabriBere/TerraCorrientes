@@ -10,4 +10,5 @@ public class ApplicationUser : IdentityUser
 
     // Navegación
     public ICollection<Parcel> Parcels { get; set; } = new List<Parcel>();
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }
