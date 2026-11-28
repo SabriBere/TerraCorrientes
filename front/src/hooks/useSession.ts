@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getSession } from "@/lib/auth/client";
+import { AuthClientError, getSession } from "@/lib/auth/client";
 import { useLogout } from "@/hooks/useAuth";
 
 export type SessionUser = Awaited<ReturnType<typeof getSession>>["user"] & {
@@ -11,6 +11,7 @@ export type SessionUser = Awaited<ReturnType<typeof getSession>>["user"] & {
 type Session = {
     user: SessionUser | null;
     logout: () => Promise<void>;
+    isUnauthenticated: boolean;
 };
 
 export default function useSession(): Session {
@@ -26,5 +27,8 @@ export default function useSession(): Session {
     return {
         user: user ? { ...user, name: user.fullName } : null,
         logout: logoutMutation.mutateAsync,
+        isUnauthenticated:
+            session.error instanceof AuthClientError &&
+            session.error.status === 401,
     };
 }

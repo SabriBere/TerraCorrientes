@@ -1,8 +1,13 @@
+"use client";
+
 import Button from "@/commons/buttons/Button";
+import useSession from "@/hooks/useSession";
 import { ExternalLink } from "@/styles/icons";
 import CtaLayers from "../../ilustrations/CtaLayers";
 
 const CardBanner = () => {
+    const { user } = useSession();
+
     return (
         <section
             aria-labelledby="card-banner-title"
@@ -33,21 +38,23 @@ const CardBanner = () => {
 
                 <div className="flex flex-wrap gap-[12px] max-[480px]:flex-col">
                     <Button
-                        href="/login"
+                        href={user ? "/dashboard" : "/login"}
                         size="lg"
                         icon={<ExternalLink />}
                         className="max-[480px]:w-full"
                     >
-                        Ingresar a la app
+                        {user ? "Ir a mi panel" : "Ingresar a la app"}
                     </Button>
-                    <Button
-                        href="/register"
-                        variant="glass"
-                        size="lg"
-                        className="max-[480px]:w-full"
-                    >
-                        Crear cuenta
-                    </Button>
+                    {!user && (
+                        <Button
+                            href="/register"
+                            variant="glass"
+                            size="lg"
+                            className="max-[480px]:w-full"
+                        >
+                            Crear cuenta
+                        </Button>
+                    )}
                 </div>
             </div>
         </section>

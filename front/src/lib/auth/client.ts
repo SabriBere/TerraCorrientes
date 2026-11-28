@@ -6,6 +6,16 @@ import type {
 
 export type SessionResponse = { user: AuthUser };
 
+export class AuthClientError extends Error {
+    constructor(
+        message: string,
+        public readonly status: number
+    ) {
+        super(message);
+        this.name = "AuthClientError";
+    }
+}
+
 const authRequest = async <T>(init: RequestInit): Promise<T> => {
     const response = await fetch("/api/auth", {
         ...init,
@@ -21,9 +31,10 @@ const authRequest = async <T>(init: RequestInit): Promise<T> => {
     if (!response.ok) {
         const message =
             data && typeof data === "object" && "message" in data
-                ? data.message
+                ? (data.message ??
+                  "No pudimos completar la operación. Intentá nuevamente.")
                 : "No pudimos completar la operación. Intentá nuevamente.";
-        throw new Error(message);
+        throw new AuthClientError(message, response.status);
     }
 
     return data as T;
