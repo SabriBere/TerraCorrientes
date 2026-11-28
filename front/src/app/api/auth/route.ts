@@ -22,6 +22,12 @@ type AuthRequestBody = Partial<RegisterInput> & {
 const errorResponse = (message: string, status: number) =>
     NextResponse.json({ message }, { status });
 
+const isSameOrigin = (request: NextRequest) =>
+    request.headers.get("origin") === request.nextUrl.origin;
+
+const csrfErrorResponse = () =>
+    errorResponse("El origen de la solicitud no está permitido.", 403);
+
 const serviceResponse = <T>(result: AuthServiceResult<T>) =>
     "error" in result
         ? errorResponse(result.error, result.status)
@@ -41,11 +47,13 @@ const refreshSession = async (refreshToken: string) => {
     if (!("error" in result)) return sessionResponse(result);
 
     const response = serviceResponse(result);
-    clearAuthCookies(response);
+    if (result.status === 401) clearAuthCookies(response);
     return response;
 };
 
 export async function POST(request: NextRequest) {
+    if (!isSameOrigin(request)) return csrfErrorResponse();
+
     const body = (await request
         .json()
         .catch(() => null)) as AuthRequestBody | null;
@@ -113,6 +121,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+    if (!isSameOrigin(request)) return csrfErrorResponse();
+
     const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 
     if (refreshToken) await logout(refreshToken);
