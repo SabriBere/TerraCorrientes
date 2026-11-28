@@ -35,6 +35,16 @@ const sessionResponse = (result: Awaited<ReturnType<typeof login>>) => {
     return response;
 };
 
+const refreshSession = async (refreshToken: string) => {
+    const result = await refresh(refreshToken);
+
+    if (!("error" in result)) return sessionResponse(result);
+
+    const response = serviceResponse(result);
+    clearAuthCookies(response);
+    return response;
+};
+
 export async function POST(request: NextRequest) {
     const body = (await request
         .json()
@@ -76,23 +86,30 @@ export async function POST(request: NextRequest) {
             if (!refreshToken) {
                 return errorResponse("No hay una sesión renovable.", 401);
             }
-            return sessionResponse(await refresh(refreshToken));
+            return refreshSession(refreshToken);
         }
     }
 }
 
 export async function GET(request: NextRequest) {
     const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE_NAME)?.value;
+    const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 
-    if (!accessToken) {
-        return errorResponse("No hay una sesión activa.", 401);
+    if (accessToken) {
+        const result = await getCurrentUser(accessToken);
+
+        if (!("error" in result)) {
+            return NextResponse.json({ user: result.data });
+        }
+
+        if (result.status !== 401) return serviceResponse(result);
     }
 
-    const result = await getCurrentUser(accessToken);
+    if (refreshToken) return refreshSession(refreshToken);
 
-    return "error" in result
-        ? serviceResponse(result)
-        : NextResponse.json({ user: result.data });
+    const response = errorResponse("No hay una sesión activa.", 401);
+    clearAuthCookies(response);
+    return response;
 }
 
 export async function DELETE(request: NextRequest) {
