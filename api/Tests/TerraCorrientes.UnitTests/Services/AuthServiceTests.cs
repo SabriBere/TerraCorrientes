@@ -175,7 +175,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task Refresh_ValidToken_IssuesNewAccessToken()
+    public async Task Refresh_ValidToken_RotatesTokenWithinSameFamily()
     {
         await using var provider = CreateProvider();
         var authService = provider.GetRequiredService<IAuthService>();
@@ -193,12 +193,43 @@ public class AuthServiceTests
         );
 
         Assert.NotEqual(registered.AccessToken, refreshed.AccessToken);
-        Assert.Equal(registered.RefreshToken, refreshed.RefreshToken);
-        Assert.Equal(registered.RefreshTokenExpiration, refreshed.RefreshTokenExpiration);
+        Assert.NotEqual(registered.RefreshToken, refreshed.RefreshToken);
 
         var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
-        var storedToken = await dbContext.RefreshTokens.SingleAsync();
-        Assert.NotNull(storedToken.LastUsedAt);
+        var tokens = await dbContext.RefreshTokens.ToListAsync();
+        var originalToken = Assert.Single(tokens, token => token.RevokedAt.HasValue);
+        var replacementToken = Assert.Single(tokens, token => !token.RevokedAt.HasValue);
+
+        Assert.NotNull(originalToken.LastUsedAt);
+        Assert.Equal(replacementToken.Id, originalToken.ReplacedByTokenId);
+        Assert.Equal(originalToken.TokenFamilyId, replacementToken.TokenFamilyId);
+        Assert.Equal(originalToken.AbsoluteExpiresAt, replacementToken.AbsoluteExpiresAt);
+        Assert.Equal(refreshed.RefreshTokenExpiration, replacementToken.ExpiresAt);
+    }
+
+    [Fact]
+    public async Task Refresh_RotatedToken_CannotBeUsedAgain()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var registered = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Reutilización",
+                Email = "reuse@campo.com",
+                Password = "Password123",
+            }
+        );
+
+        await authService.RefreshAsync(
+            new RefreshRequestDto { RefreshToken = registered.RefreshToken }
+        );
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            authService.RefreshAsync(
+                new RefreshRequestDto { RefreshToken = registered.RefreshToken }
+            )
+        );
     }
 
     [Fact]

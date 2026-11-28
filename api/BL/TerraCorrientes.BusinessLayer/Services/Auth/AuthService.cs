@@ -102,10 +102,22 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("El refresh token expiró.");
         }
 
+        var rawReplacementToken = GenerateOpaqueToken();
+        var replacementToken = CreateRefreshToken(
+            storedToken.UserId,
+            rawReplacementToken,
+            now,
+            storedToken.TokenFamilyId,
+            storedToken.AbsoluteExpiresAt
+        );
+
+        storedToken.RevokedAt = now;
         storedToken.LastUsedAt = now;
+        storedToken.ReplacedByTokenId = replacementToken.Id;
+        _dbContext.RefreshTokens.Add(replacementToken);
         await _dbContext.SaveChangesAsync();
 
-        return BuildAuthResponse(storedToken.User, dto.RefreshToken, storedToken.ExpiresAt);
+        return BuildAuthResponse(storedToken.User, rawReplacementToken, replacementToken.ExpiresAt);
     }
 
     public async Task<UserDto> GetUserProfileAsync(string userId)
@@ -123,34 +135,53 @@ public class AuthService : IAuthService
     {
         var now = DateTime.UtcNow;
         var rawRefreshToken = GenerateOpaqueToken();
-        var absoluteDuration =
-            _settings.AbsoluteSessionDurationInMinutes > 0
-                ? _settings.AbsoluteSessionDurationInMinutes
-                : 30 * 24 * 60;
-        var refreshDuration =
-            _settings.RefreshTokenDurationInMinutes > 0
-                ? _settings.RefreshTokenDurationInMinutes
-                : 7 * 24 * 60;
-        var absoluteExpiration = now.AddMinutes(absoluteDuration);
-        var rollingExpiration = now.AddMinutes(refreshDuration);
+        var absoluteExpiration = now.AddMinutes(GetAbsoluteSessionDuration());
+        var refreshToken = CreateRefreshToken(
+            user.Id,
+            rawRefreshToken,
+            now,
+            Guid.NewGuid(),
+            absoluteExpiration
+        );
+
+        _dbContext.RefreshTokens.Add(refreshToken);
+        await _dbContext.SaveChangesAsync();
+
+        return BuildAuthResponse(user, rawRefreshToken, refreshToken.ExpiresAt);
+    }
+
+    private RefreshToken CreateRefreshToken(
+        string userId,
+        string rawToken,
+        DateTime createdAt,
+        Guid tokenFamilyId,
+        DateTime absoluteExpiration
+    )
+    {
+        var rollingExpiration = createdAt.AddMinutes(GetRefreshTokenDuration());
         var refreshExpiration =
             rollingExpiration < absoluteExpiration ? rollingExpiration : absoluteExpiration;
 
-        _dbContext.RefreshTokens.Add(
-            new RefreshToken
-            {
-                UserId = user.Id,
-                TokenHash = HashToken(rawRefreshToken),
-                CreatedAt = now,
-                ExpiresAt = refreshExpiration,
-                AbsoluteExpiresAt = absoluteExpiration,
-                TokenFamilyId = Guid.NewGuid(),
-            }
-        );
-        await _dbContext.SaveChangesAsync();
-
-        return BuildAuthResponse(user, rawRefreshToken, refreshExpiration);
+        return new RefreshToken
+        {
+            UserId = userId,
+            TokenHash = HashToken(rawToken),
+            CreatedAt = createdAt,
+            ExpiresAt = refreshExpiration,
+            AbsoluteExpiresAt = absoluteExpiration,
+            TokenFamilyId = tokenFamilyId,
+        };
     }
+
+    private int GetRefreshTokenDuration() =>
+        _settings.RefreshTokenDurationInMinutes > 0
+            ? _settings.RefreshTokenDurationInMinutes
+            : 7 * 24 * 60;
+
+    private int GetAbsoluteSessionDuration() =>
+        _settings.AbsoluteSessionDurationInMinutes > 0
+            ? _settings.AbsoluteSessionDurationInMinutes
+            : 30 * 24 * 60;
 
     private AuthResponseDto BuildAuthResponse(
         ApplicationUser user,
