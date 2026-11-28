@@ -317,6 +317,60 @@ namespace TerraCorrientes.DataAccessLayer.Migrations
                     b.ToTable("ParcelAssessments", (string)null);
                 });
 
+            modelBuilder.Entity("TerraCorrientes.DataAccessLayer.Models.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AbsoluteExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReplacedByTokenId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TokenFamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.HasIndex("ReplacedByTokenId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "TokenFamilyId");
+
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
             modelBuilder.Entity("TerraCorrientes.DataAccessLayer.Models.SoilUnit", b =>
                 {
                     b.Property<Guid>("Id")
@@ -512,9 +566,29 @@ namespace TerraCorrientes.DataAccessLayer.Migrations
                     b.Navigation("Parcel");
                 });
 
+            modelBuilder.Entity("TerraCorrientes.DataAccessLayer.Models.RefreshToken", b =>
+                {
+                    b.HasOne("TerraCorrientes.DataAccessLayer.Models.RefreshToken", "ReplacedByToken")
+                        .WithMany()
+                        .HasForeignKey("ReplacedByTokenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TerraCorrientes.DataAccessLayer.Models.ApplicationUser", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReplacedByToken");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TerraCorrientes.DataAccessLayer.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Parcels");
+
+                    b.Navigation("RefreshTokens");
                 });
 
             modelBuilder.Entity("TerraCorrientes.DataAccessLayer.Models.Parcel", b =>
