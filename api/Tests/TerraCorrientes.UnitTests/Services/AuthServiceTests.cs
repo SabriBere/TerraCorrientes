@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TerraCorrientes.BusinessLayer.DTOs.Auth;
+using TerraCorrientes.BusinessLayer.Exceptions;
 using TerraCorrientes.BusinessLayer.Options;
 using TerraCorrientes.BusinessLayer.Services.Auth;
 using TerraCorrientes.BusinessLayer.Services.Interfaces;
@@ -41,6 +42,7 @@ public class AuthServiceTests
             options.Issuer = "TestIssuer";
             options.Audience = "TestAudience";
             options.AccessTokenDurationInMinutes = 60;
+            options.RefreshTokenReuseGracePeriodInSeconds = 10;
         });
 
         services.AddScoped<IJwtService, JwtService>();
@@ -225,13 +227,19 @@ public class AuthServiceTests
             new RefreshRequestDto { RefreshToken = registered.RefreshToken }
         );
 
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var originalToken = await dbContext.RefreshTokens.SingleAsync(token =>
+            token.ReplacedByTokenId.HasValue
+        );
+        originalToken.LastUsedAt = DateTime.UtcNow.AddMinutes(-1);
+        await dbContext.SaveChangesAsync();
+
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             authService.RefreshAsync(
                 new RefreshRequestDto { RefreshToken = registered.RefreshToken }
             )
         );
 
-        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
         var familyTokens = await dbContext.RefreshTokens.ToListAsync();
 
         Assert.Equal(2, familyTokens.Count);
@@ -263,6 +271,18 @@ public class AuthServiceTests
         await authService.RefreshAsync(
             new RefreshRequestDto { RefreshToken = firstSession.RefreshToken }
         );
+
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var firstFamilyOriginalToken = await dbContext.RefreshTokens.SingleAsync(token =>
+            token.ReplacedByTokenId.HasValue
+            && token.TokenHash
+                == Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes(firstSession.RefreshToken))
+                )
+        );
+        firstFamilyOriginalToken.LastUsedAt = DateTime.UtcNow.AddMinutes(-1);
+        await dbContext.SaveChangesAsync();
+
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             authService.RefreshAsync(
                 new RefreshRequestDto { RefreshToken = firstSession.RefreshToken }
@@ -274,6 +294,80 @@ public class AuthServiceTests
         );
 
         Assert.False(string.IsNullOrWhiteSpace(refreshedSecondSession.RefreshToken));
+    }
+
+    [Fact]
+    public async Task Refresh_RecentlyRotatedToken_ReturnsConcurrencyConflictWithoutRevokingFamily()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var registered = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Concurrente",
+                Email = "concurrent@campo.com",
+                Password = "Password123",
+            }
+        );
+        var refreshed = await authService.RefreshAsync(
+            new RefreshRequestDto { RefreshToken = registered.RefreshToken }
+        );
+
+        await Assert.ThrowsAsync<RefreshTokenConcurrencyException>(() =>
+            authService.RefreshAsync(
+                new RefreshRequestDto { RefreshToken = registered.RefreshToken }
+            )
+        );
+
+        var nextRotation = await authService.RefreshAsync(
+            new RefreshRequestDto { RefreshToken = refreshed.RefreshToken }
+        );
+
+        Assert.NotEqual(refreshed.RefreshToken, nextRotation.RefreshToken);
+    }
+
+    [Fact]
+    public async Task Refresh_ConcurrentRequests_AllowOnlyOneRotation()
+    {
+        await using var provider = CreateProvider();
+        string refreshToken;
+
+        using (var setupScope = provider.CreateScope())
+        {
+            var registered = await setupScope
+                .ServiceProvider.GetRequiredService<IAuthService>()
+                .RegisterAsync(
+                    new RegisterDto
+                    {
+                        FullName = "Usuario Paralelo",
+                        Email = "parallel@campo.com",
+                        Password = "Password123",
+                    }
+                );
+            refreshToken = registered.RefreshToken;
+        }
+
+        async Task<Exception?> RotateAsync()
+        {
+            using var scope = provider.CreateScope();
+
+            try
+            {
+                await scope
+                    .ServiceProvider.GetRequiredService<IAuthService>()
+                    .RefreshAsync(new RefreshRequestDto { RefreshToken = refreshToken });
+                return null;
+            }
+            catch (Exception exception)
+            {
+                return exception;
+            }
+        }
+
+        var results = await Task.WhenAll(RotateAsync(), RotateAsync());
+
+        Assert.Single(results, result => result == null);
+        Assert.Single(results, result => result is RefreshTokenConcurrencyException);
     }
 
     [Fact]

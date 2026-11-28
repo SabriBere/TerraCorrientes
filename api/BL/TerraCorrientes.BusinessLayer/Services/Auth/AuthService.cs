@@ -2,9 +2,11 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using TerraCorrientes.BusinessLayer.DTOs.Auth;
+using TerraCorrientes.BusinessLayer.Exceptions;
 using TerraCorrientes.BusinessLayer.Options;
 using TerraCorrientes.BusinessLayer.Services.Interfaces;
 using TerraCorrientes.DataAccessLayer.Data;
@@ -83,6 +85,7 @@ public class AuthService : IAuthService
     {
         var now = DateTime.UtcNow;
         var tokenHash = HashToken(dto.RefreshToken);
+        await using var transaction = await BeginTransactionIfSupportedAsync();
         var storedToken = await _dbContext
             .RefreshTokens.Include(token => token.User)
             .SingleOrDefaultAsync(token => token.TokenHash == tokenHash);
@@ -94,8 +97,20 @@ public class AuthService : IAuthService
 
         if (storedToken.RevokedAt.HasValue)
         {
+            var isConcurrentRotation =
+                storedToken.ReplacedByTokenId.HasValue
+                && storedToken.LastUsedAt.HasValue
+                && now - storedToken.LastUsedAt.Value
+                    <= TimeSpan.FromSeconds(GetReuseGracePeriodSeconds());
+
+            if (isConcurrentRotation)
+            {
+                throw new RefreshTokenConcurrencyException();
+            }
+
             await RevokeTokenFamilyAsync(storedToken.TokenFamilyId, now);
             await _dbContext.SaveChangesAsync();
+            await CommitIfPresentAsync(transaction);
 
             throw new UnauthorizedAccessException(
                 "Se detectó la reutilización de un refresh token. La sesión fue revocada."
@@ -104,6 +119,9 @@ public class AuthService : IAuthService
 
         if (storedToken.ExpiresAt <= now || storedToken.AbsoluteExpiresAt <= now)
         {
+            RevokeToken(storedToken, now);
+            await _dbContext.SaveChangesAsync();
+            await CommitIfPresentAsync(transaction);
             throw new UnauthorizedAccessException("El refresh token expiró.");
         }
 
@@ -116,11 +134,24 @@ public class AuthService : IAuthService
             storedToken.AbsoluteExpiresAt
         );
 
-        storedToken.RevokedAt = now;
-        storedToken.LastUsedAt = now;
+        RevokeToken(storedToken, now);
         storedToken.ReplacedByTokenId = replacementToken.Id;
         _dbContext.RefreshTokens.Add(replacementToken);
-        await _dbContext.SaveChangesAsync();
+
+        try
+        {
+            await _dbContext.SaveChangesAsync();
+            await CommitIfPresentAsync(transaction);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (transaction != null)
+            {
+                await transaction.RollbackAsync();
+            }
+
+            throw new RefreshTokenConcurrencyException();
+        }
 
         return BuildAuthResponse(storedToken.User, rawReplacementToken, replacementToken.ExpiresAt);
     }
@@ -188,6 +219,11 @@ public class AuthService : IAuthService
             ? _settings.AbsoluteSessionDurationInMinutes
             : 30 * 24 * 60;
 
+    private int GetReuseGracePeriodSeconds() =>
+        _settings.RefreshTokenReuseGracePeriodInSeconds >= 0
+            ? _settings.RefreshTokenReuseGracePeriodInSeconds
+            : 10;
+
     private async Task RevokeTokenFamilyAsync(Guid tokenFamilyId, DateTime revokedAt)
     {
         var activeTokens = await _dbContext
@@ -198,9 +234,24 @@ public class AuthService : IAuthService
 
         foreach (var token in activeTokens)
         {
-            token.RevokedAt = revokedAt;
+            RevokeToken(token, revokedAt);
         }
     }
+
+    private static void RevokeToken(RefreshToken token, DateTime revokedAt)
+    {
+        token.RevokedAt = revokedAt;
+        token.LastUsedAt = revokedAt;
+        token.ConcurrencyStamp = Guid.NewGuid();
+    }
+
+    private async Task<IDbContextTransaction?> BeginTransactionIfSupportedAsync() =>
+        _dbContext.Database.IsRelational()
+            ? await _dbContext.Database.BeginTransactionAsync()
+            : null;
+
+    private static Task CommitIfPresentAsync(IDbContextTransaction? transaction) =>
+        transaction?.CommitAsync() ?? Task.CompletedTask;
 
     private AuthResponseDto BuildAuthResponse(
         ApplicationUser user,

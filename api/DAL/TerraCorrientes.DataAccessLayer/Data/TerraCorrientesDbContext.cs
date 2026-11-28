@@ -80,6 +80,7 @@ namespace TerraCorrientes.DataAccessLayer.Data
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.UserId).IsRequired();
                 entity.Property(e => e.TokenHash).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ConcurrencyStamp).IsConcurrencyToken();
 
                 entity.HasIndex(e => e.TokenHash).IsUnique();
                 entity.HasIndex(e => new { e.UserId, e.TokenFamilyId });

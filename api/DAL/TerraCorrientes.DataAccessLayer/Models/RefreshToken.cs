@@ -12,6 +12,7 @@ public class RefreshToken
     public Guid? ReplacedByTokenId { get; set; }
     public Guid TokenFamilyId { get; set; }
     public DateTime? LastUsedAt { get; set; }
+    public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
 
     public ApplicationUser User { get; set; } = null!;
     public RefreshToken? ReplacedByToken { get; set; }

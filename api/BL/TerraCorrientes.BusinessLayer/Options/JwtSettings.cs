@@ -10,4 +10,5 @@ public class JwtSettings
     public int AccessTokenDurationInMinutes { get; set; } = 15;
     public int RefreshTokenDurationInMinutes { get; set; } = 7 * 24 * 60;
     public int AbsoluteSessionDurationInMinutes { get; set; } = 30 * 24 * 60;
+    public int RefreshTokenReuseGracePeriodInSeconds { get; set; } = 10;
 }
