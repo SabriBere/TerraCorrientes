@@ -1,22 +1,14 @@
 "use client";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import Input from "../inputs/Input";
 import Button from "../buttons/Button";
 import { toast } from "@/commons/toast/Toast";
-import {
-    loginAction,
-    type AuthActionState,
-} from "@/services/auth.service";
 import useInputValidations from "@/hooks/inputValidations";
-
-const initialAuthState: AuthActionState = {};
+import { useLogin } from "@/hooks/useAuth";
 
 const SingIn = () => {
-    const [state, formAction, isPending] = useActionState(
-        loginAction,
-        initialAuthState
-    );
+    const { mutate: login, isPending, error } = useLogin();
     const {
         validateField,
         validateFieldOnChange,
@@ -27,13 +19,13 @@ const SingIn = () => {
     } = useInputValidations("signIn");
 
     useEffect(() => {
-        if (!state.message) return;
+        if (!error) return;
 
         toast.error({
             title: "No pudimos iniciar sesión",
-            message: state.message,
+            message: error.message,
         });
-    }, [state]);
+    }, [error]);
 
     return (
         <div
@@ -53,15 +45,21 @@ const SingIn = () => {
             </header>
 
             <form
-                action={formAction}
                 onSubmit={(event) => {
+                    event.preventDefault();
                     if (!validateForm(event.currentTarget)) {
-                        event.preventDefault();
+                        return;
                     }
+
+                    const formData = new FormData(event.currentTarget);
+                    login({
+                        email: String(formData.get("email") ?? "")
+                            .trim()
+                            .toLowerCase(),
+                        password: String(formData.get("password") ?? ""),
+                    });
                 }}
-                onInput={(event) =>
-                    updateFormCompleteness(event.currentTarget)
-                }
+                onInput={(event) => updateFormCompleteness(event.currentTarget)}
                 className="flex flex-col gap-[18px]"
                 noValidate
             >
@@ -74,7 +72,7 @@ const SingIn = () => {
                     autoComplete="email"
                     inputMode="email"
                     required
-                    error={getError("email", state.errors)}
+                    error={getError("email")}
                     onBlur={(event) =>
                         validateField("email", event.target.value)
                     }
@@ -91,7 +89,7 @@ const SingIn = () => {
                     placeholder="Ingresar contraseña"
                     autoComplete="current-password"
                     required
-                    error={getError("password", state.errors)}
+                    error={getError("password")}
                     onBlur={(event) =>
                         validateField("password", event.target.value)
                     }

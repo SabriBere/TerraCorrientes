@@ -1,19 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import {
-    readValue,
-    validateAuth,
-    type AuthField,
-} from "@/utils/authValidations";
-
 const API_URL = process.env.API_URL ?? "http://localhost:5088";
-
-export type AuthActionState = {
-    message?: string;
-    errors?: Partial<Record<AuthField, string>>;
-};
 
 export type AuthApiResponse = {
     accessToken: string;
@@ -111,54 +98,3 @@ export const getCurrentUser = async (accessToken: string) =>
         method: "GET",
         headers: { Authorization: `Bearer ${accessToken}` },
     });
-
-const createSession = async (data: AuthApiResponse) => {
-    const cookieStore = await cookies();
-    cookieStore.set("tc_session", data.accessToken, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-    });
-};
-
-export const registerAction = async (
-    _previousState: AuthActionState,
-    formData: FormData
-): Promise<AuthActionState> => {
-    const fullName = readValue(formData, "fullName");
-    const email = readValue(formData, "email").toLowerCase();
-    const password = readValue(formData, "password");
-    const { errors } = validateAuth({ fullName, email, password }, "signUp");
-
-    if (Object.values(errors).some(Boolean)) return { errors };
-
-    const result = await register({
-        fullName,
-        email,
-        password,
-    });
-
-    if ("error" in result) return { message: result.error };
-
-    await createSession(result.data);
-    redirect("/dashboard");
-};
-
-export const loginAction = async (
-    _previousState: AuthActionState,
-    formData: FormData
-): Promise<AuthActionState> => {
-    const email = readValue(formData, "email").toLowerCase();
-    const password = readValue(formData, "password");
-    const { errors } = validateAuth({ email, password }, "signIn");
-
-    if (Object.values(errors).some(Boolean)) return { errors };
-
-    const result = await login({ email, password });
-
-    if ("error" in result) return { message: result.error };
-
-    await createSession(result.data);
-    redirect("/dashboard");
-};
