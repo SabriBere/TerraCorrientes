@@ -18,7 +18,7 @@ public class JwtServiceTests
                 SecretKey = "TestSuperSecretKeyForTerraCorrientes202612345!",
                 Issuer = "TestIssuer",
                 Audience = "TestAudience",
-                DurationInMinutes = 60,
+                AccessTokenDurationInMinutes = 60,
             }
         );
 
@@ -26,7 +26,7 @@ public class JwtServiceTests
     }
 
     [Fact]
-    public void GenerateToken_ValidUser_ReturnsValidJwtWithCleanClaims()
+    public void GenerateAccessToken_ValidUser_ReturnsValidJwtWithCleanClaims()
     {
         var user = new ApplicationUser
         {
@@ -36,10 +36,11 @@ public class JwtServiceTests
             ProducerType = "Agropecuario",
         };
 
-        var token = _jwtService.GenerateToken(user, out var expiration);
+        var issuedAt = DateTime.UtcNow;
+        var token = _jwtService.GenerateAccessToken(user, out var expiration);
 
         Assert.False(string.IsNullOrWhiteSpace(token));
-        Assert.True(expiration > DateTime.UtcNow);
+        Assert.InRange(expiration, issuedAt.AddMinutes(59), issuedAt.AddMinutes(61));
 
         var handler = new JwtSecurityTokenHandler();
         Assert.True(handler.CanReadToken(token));
@@ -58,7 +59,7 @@ public class JwtServiceTests
     }
 
     [Fact]
-    public void GenerateToken_ShortSecretKey_ThrowsInvalidOperationException()
+    public void GenerateAccessToken_ShortSecretKey_ThrowsInvalidOperationException()
     {
         var badSettings = Microsoft.Extensions.Options.Options.Create(
             new JwtSettings { SecretKey = "short" }
@@ -71,6 +72,6 @@ public class JwtServiceTests
             FullName = "Test",
         };
 
-        Assert.Throws<InvalidOperationException>(() => service.GenerateToken(user, out _));
+        Assert.Throws<InvalidOperationException>(() => service.GenerateAccessToken(user, out _));
     }
 }

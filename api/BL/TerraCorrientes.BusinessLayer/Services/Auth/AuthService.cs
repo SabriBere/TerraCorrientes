@@ -43,7 +43,7 @@ public class AuthService : IAuthService
             throw new InvalidOperationException($"Error al crear usuario: {errors}");
         }
 
-        var token = _jwtService.GenerateToken(user, out var expiration);
+        var token = _jwtService.GenerateAccessToken(user, out var expiration);
 
         return new AuthResponseDto
         {
@@ -67,7 +67,7 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("Credenciales inválidas.");
         }
 
-        var token = _jwtService.GenerateToken(user, out var expiration);
+        var token = _jwtService.GenerateAccessToken(user, out var expiration);
 
         return new AuthResponseDto
         {

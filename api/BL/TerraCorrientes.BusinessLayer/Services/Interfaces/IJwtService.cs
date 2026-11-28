@@ -4,6 +4,6 @@ namespace TerraCorrientes.BusinessLayer.Services.Interfaces
 {
     public interface IJwtService
     {
-        string GenerateToken(ApplicationUser user, out DateTime expiration);
+        string GenerateAccessToken(ApplicationUser user, out DateTime expiration);
     }
 }

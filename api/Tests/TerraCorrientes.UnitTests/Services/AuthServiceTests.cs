@@ -37,7 +37,7 @@ public class AuthServiceTests
             options.SecretKey = "TestSuperSecretKeyForTerraCorrientes202612345!";
             options.Issuer = "TestIssuer";
             options.Audience = "TestAudience";
-            options.DurationInMinutes = 60;
+            options.AccessTokenDurationInMinutes = 60;
         });
 
         services.AddScoped<IJwtService, JwtService>();

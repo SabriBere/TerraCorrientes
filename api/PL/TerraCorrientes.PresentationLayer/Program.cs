@@ -93,7 +93,9 @@ builder.Services.Configure<JwtSettings>(options =>
     options.SecretKey = jwtSettings.SecretKey;
     options.Issuer = jwtSettings.Issuer;
     options.Audience = jwtSettings.Audience;
-    options.DurationInMinutes = jwtSettings.DurationInMinutes;
+    options.AccessTokenDurationInMinutes = jwtSettings.AccessTokenDurationInMinutes;
+    options.RefreshTokenDurationInMinutes = jwtSettings.RefreshTokenDurationInMinutes;
+    options.AbsoluteSessionDurationInMinutes = jwtSettings.AbsoluteSessionDurationInMinutes;
 });
 
 builder
