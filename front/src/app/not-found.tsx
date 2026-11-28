@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import useSession from "@/hooks/useSession";
 import {
     NotFoundBackground,
     NotFoundLogo,
@@ -6,6 +9,8 @@ import {
 } from "@/ilustrations/NotFound";
 
 export default function NotFound() {
+    const { user } = useSession();
+
     return (
         <main className="relative isolate grid min-h-svh grid-rows-[auto_minmax(0,1fr)_auto] gap-6 overflow-hidden bg-[linear-gradient(180deg,#0c100f_0%,#151e17_14%,#1a251c_50%,#18221a_80%,#121a14_100%)] p-6 sm:p-10 lg:p-14">
             <NotFoundBackground />
@@ -40,10 +45,10 @@ export default function NotFound() {
                     Volver al inicio
                 </Link>
                 <Link
-                    href="/dashboard"
+                    href={user ? "/dashboard" : "/login"}
                     className="rounded-full border border-white/20 bg-white/5 px-[22px] py-[15px] text-[15px] font-semibold text-paper transition-colors hover:border-sage"
                 >
-                    Ir a mi panel
+                    {user ? "Ir a mi panel" : "Iniciar sesión"}
                 </Link>
             </div>
         </main>
