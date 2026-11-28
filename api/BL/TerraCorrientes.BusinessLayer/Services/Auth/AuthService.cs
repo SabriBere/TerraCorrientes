@@ -94,7 +94,12 @@ public class AuthService : IAuthService
 
         if (storedToken.RevokedAt.HasValue)
         {
-            throw new UnauthorizedAccessException("El refresh token fue revocado.");
+            await RevokeTokenFamilyAsync(storedToken.TokenFamilyId, now);
+            await _dbContext.SaveChangesAsync();
+
+            throw new UnauthorizedAccessException(
+                "Se detectó la reutilización de un refresh token. La sesión fue revocada."
+            );
         }
 
         if (storedToken.ExpiresAt <= now || storedToken.AbsoluteExpiresAt <= now)
@@ -182,6 +187,20 @@ public class AuthService : IAuthService
         _settings.AbsoluteSessionDurationInMinutes > 0
             ? _settings.AbsoluteSessionDurationInMinutes
             : 30 * 24 * 60;
+
+    private async Task RevokeTokenFamilyAsync(Guid tokenFamilyId, DateTime revokedAt)
+    {
+        var activeTokens = await _dbContext
+            .RefreshTokens.Where(token =>
+                token.TokenFamilyId == tokenFamilyId && !token.RevokedAt.HasValue
+            )
+            .ToListAsync();
+
+        foreach (var token in activeTokens)
+        {
+            token.RevokedAt = revokedAt;
+        }
+    }
 
     private AuthResponseDto BuildAuthResponse(
         ApplicationUser user,

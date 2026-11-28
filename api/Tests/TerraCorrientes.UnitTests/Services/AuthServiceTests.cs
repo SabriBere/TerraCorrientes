@@ -208,7 +208,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task Refresh_RotatedToken_CannotBeUsedAgain()
+    public async Task Refresh_ReusedRotatedToken_RevokesEntireTokenFamily()
     {
         await using var provider = CreateProvider();
         var authService = provider.GetRequiredService<IAuthService>();
@@ -221,7 +221,7 @@ public class AuthServiceTests
             }
         );
 
-        await authService.RefreshAsync(
+        var refreshed = await authService.RefreshAsync(
             new RefreshRequestDto { RefreshToken = registered.RefreshToken }
         );
 
@@ -230,6 +230,50 @@ public class AuthServiceTests
                 new RefreshRequestDto { RefreshToken = registered.RefreshToken }
             )
         );
+
+        var dbContext = provider.GetRequiredService<TerraCorrientesDbContext>();
+        var familyTokens = await dbContext.RefreshTokens.ToListAsync();
+
+        Assert.Equal(2, familyTokens.Count);
+        Assert.All(familyTokens, token => Assert.NotNull(token.RevokedAt));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            authService.RefreshAsync(
+                new RefreshRequestDto { RefreshToken = refreshed.RefreshToken }
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Refresh_ReusedRotatedToken_DoesNotRevokeAnotherTokenFamily()
+    {
+        await using var provider = CreateProvider();
+        var authService = provider.GetRequiredService<IAuthService>();
+        var firstSession = await authService.RegisterAsync(
+            new RegisterDto
+            {
+                FullName = "Usuario Multidispositivo",
+                Email = "multidevice@campo.com",
+                Password = "Password123",
+            }
+        );
+        var secondSession = await authService.LoginAsync(
+            new LoginDto { Email = "multidevice@campo.com", Password = "Password123" }
+        );
+
+        await authService.RefreshAsync(
+            new RefreshRequestDto { RefreshToken = firstSession.RefreshToken }
+        );
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            authService.RefreshAsync(
+                new RefreshRequestDto { RefreshToken = firstSession.RefreshToken }
+            )
+        );
+
+        var refreshedSecondSession = await authService.RefreshAsync(
+            new RefreshRequestDto { RefreshToken = secondSession.RefreshToken }
+        );
+
+        Assert.False(string.IsNullOrWhiteSpace(refreshedSecondSession.RefreshToken));
     }
 
     [Fact]
