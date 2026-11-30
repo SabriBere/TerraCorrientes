@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
-import DashboardHero from "@/components/dashboard/DashboardHero";
-import DashboardOverview from "@/components/dashboard/DashboardOverview";
-import DashboardStats from "@/components/dashboard/DashboardStats";
+import DashboardContent from "@/components/dashboard/DashboardContent";
 
 export const metadata: Metadata = { title: "Panel · TerraCorrientes" };
 
 export default function Dashboard() {
-    return (
-        <>
-            <DashboardHero />
-            <DashboardStats />
-            <DashboardOverview />
-        </>
-    );
+    return <DashboardContent />;
 }
