@@ -11,6 +11,7 @@ export type SessionUser = Awaited<ReturnType<typeof getSession>>["user"] & {
 type Session = {
     user: SessionUser | null;
     logout: () => Promise<void>;
+    isLoading: boolean;
     isUnauthenticated: boolean;
 };
 
@@ -27,6 +28,7 @@ export default function useSession(): Session {
     return {
         user: user ? { ...user, name: user.fullName } : null,
         logout: logoutMutation.mutateAsync,
+        isLoading: session.isPending,
         isUnauthenticated:
             session.error instanceof AuthClientError &&
             session.error.status === 401,

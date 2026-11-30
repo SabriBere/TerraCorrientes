@@ -80,7 +80,7 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
     }, [menuOpen]);
 
     return (
-        <div className="relative isolate flex flex-1 flex-col bg-[#172019]">
+        <div className="relative isolate flex min-h-svh flex-1 flex-col bg-[linear-gradient(180deg,var(--tc-app-glow-top)_0%,var(--tc-app)_42%,var(--tc-app-glow-bottom)_100%)]">
             <div className="fixed top-[12px] bottom-[12px] left-[12px] z-[40] hidden nav:flex">
                 <Sidebar className="h-full" />
             </div>
