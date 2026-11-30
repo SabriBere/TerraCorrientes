@@ -1,5 +1,5 @@
 import { Lock } from "@/styles/icons";
-import Cards from "@/commons/cards/Cards";
+import StepCard from "@/commons/cards/StepCard";
 import Reveal from "@/commons/scroll/Reveal";
 import PixelBackground from "../../ilustrations/PixelBackground/PixelBackground";
 
@@ -102,7 +102,7 @@ const HowItWorks = () => {
                                 delay={Math.min(index * 140, 600)}
                                 className="h-full [&>article]:h-[calc(100%-16px)]"
                             >
-                                <Cards
+                                <StepCard
                                     title={step.title}
                                     description={step.description}
                                     status={step.status}
