@@ -295,6 +295,18 @@
     --breakpoint-navigation: 900px;
     --breakpoint-laptop: 1024px;
     --breakpoint-desktop: 1280px;
+    --animate-glass-sweep: glass-sweep 7s 2s ease-in-out infinite;
+}
+
+@keyframes glass-sweep {
+    0% {
+        transform: translateX(-60%);
+    }
+
+    40%,
+    100% {
+        transform: translateX(60%);
+    }
 }
 
 @keyframes hero-background-drift {
