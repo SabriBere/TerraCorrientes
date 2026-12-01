@@ -14,7 +14,10 @@ type StepCardProps = {
     actionLabel?: string;
 };
 
-const statusStyles: Record<StepStatus, { label: string; pill: string; glow: string; hover: string }> = {
+const statusStyles: Record<
+    StepStatus,
+    { label: string; pill: string; glow: string; hover: string }
+> = {
     available: {
         label: "Disponible",
         pill: "border border-[#586950] bg-[#1d2a20] text-[#c3d9a7]",
@@ -29,7 +32,7 @@ const statusStyles: Record<StepStatus, { label: string; pill: string; glow: stri
     },
 };
 
-export default function Cards({
+export default function StepCard({
     title,
     description,
     status,
@@ -53,12 +56,20 @@ export default function Cards({
             ].join(" ")}
         >
             <span className="flex justify-end">
-                <span className={`rounded-full px-[9px] py-[4px] text-[11px] font-semibold ${style.pill}`}>{style.label}</span>
+                <span
+                    className={`rounded-full px-[9px] py-[4px] text-[11px] font-semibold ${style.pill}`}
+                >
+                    {style.label}
+                </span>
             </span>
 
-            <h3 className="m-0 text-[22px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#f2f0e9]">{title}</h3>
+            <h3 className="m-0 text-[22px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#f2f0e9]">
+                {title}
+            </h3>
 
-            <p className="m-0 text-[14px] leading-[1.6] text-[#a9b3a6]">{description}</p>
+            <p className="m-0 text-[14px] leading-[1.6] text-[#a9b3a6]">
+                {description}
+            </p>
 
             {(note || href) && (
                 <footer className="mt-auto flex items-center gap-[6px] pt-[8px] text-[12px] font-bold text-[#dfc59c]">

@@ -13,7 +13,13 @@ const variantClasses: Record<Variant, string> = {
     primary: "border-line-strong bg-lime text-ink hover:bg-lime-hover",
     secondary:
         "border-line-strong bg-raised/72 text-text-strong hover:border-soft hover:bg-raised",
-    glass: "border-line-strong bg-raised/72 text-text-strong hover:border-soft hover:bg-raised",
+    glass: [
+        "border-sage/65",
+        "bg-[linear-gradient(135deg,var(--tc-sk-glass-top)_0%,var(--tc-sk-glass-bottom)_55%,var(--tc-sk-glass-top)_100%)]",
+        "text-text-strong backdrop-blur-[18px] backdrop-saturate-[1.5]",
+        "shadow-[inset_0_1px_0_var(--tc-sk-glass-inset),inset_0_-1px_0_var(--tc-sk-glass-border),0_14px_32px_color-mix(in_srgb,var(--tc-night)_35%,transparent)]",
+        "hover:border-[var(--tc-sk-glass-inset)] hover:bg-raised/45",
+    ].join(" "),
     soft: "bg-raised text-text-strong",
     danger: "bg-error text-ink",
     warn: "bg-straw text-ink",
