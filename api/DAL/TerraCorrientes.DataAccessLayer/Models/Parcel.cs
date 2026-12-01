@@ -1,3 +1,5 @@
+using TerraCorrientes.DataAccessLayer.Enums;
+
 namespace TerraCorrientes.DataAccessLayer.Models
 {
     public class Parcel
@@ -12,7 +14,19 @@ namespace TerraCorrientes.DataAccessLayer.Models
         public double Longitude { get; set; }
         public double AreaHectares { get; set; }
         public string? BoundaryGeoJson { get; set; } // GeoJSON del polígono de la parcela (opcional)
+
+        // Datos del formulario aportados por el usuario
+        public string? Department { get; set; }
+        public LandUseType CurrentUse { get; set; } = LandUseType.Unknown;
+        public LandUseType Purpose { get; set; } = LandUseType.Unknown;
+        public AvailabilityStatus Access { get; set; } = AvailabilityStatus.Unknown;
+        public AvailabilityStatus Water { get; set; } = AvailabilityStatus.Unknown;
+        public AvailabilityStatus Infrastructure { get; set; } = AvailabilityStatus.Unknown;
+        public UserFloodingStatus Flooding { get; set; } = UserFloodingStatus.Unknown;
+        public string? Notes { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? UpdatedAt { get; set; }
 
         // Evaluaciones realizadas
         public ICollection<ParcelAssessment> Assessments { get; set; } =

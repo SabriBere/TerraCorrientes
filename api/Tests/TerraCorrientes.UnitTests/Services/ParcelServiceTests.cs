@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TerraCorrientes.DataAccessLayer.Enums;
 using TerraCorrientes.BusinessLayer.DTOs.Parcels;
 using TerraCorrientes.BusinessLayer.Services.Parcels;
 using TerraCorrientes.BusinessLayer.Services.SoilAnalysis;
@@ -148,5 +149,118 @@ public class ParcelServiceTests
         Assert.Null(otherUserRead);
         Assert.False(otherUserDelete);
         Assert.NotNull(ownerRead);
+    }
+
+    [Fact]
+    public async Task UpdateParcel_UpdatesFieldsEnumsAndUpdatedAt_AndMarksAssessmentOutdated()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+
+        var created = await service.CreateParcelAsync(
+            "user-edit",
+            new CreateParcelDto
+            {
+                Name = "Campo Original",
+                Latitude = -27.4698,
+                Longitude = -58.8306,
+                AreaHectares = 15.0,
+                Access = AvailabilityStatus.Unknown,
+                Water = AvailabilityStatus.None,
+            }
+        );
+
+        var updated = await service.UpdateParcelAsync(
+            created.Id,
+            "user-edit",
+            new UpdateParcelDto
+            {
+                Name = "Campo Editado",
+                CadastralId = "CAD-999",
+                Latitude = -27.4700,
+                Longitude = -58.8310,
+                AreaHectares = 20.0,
+                Department = "Capital",
+                CurrentUse = LandUseType.Livestock,
+                Purpose = LandUseType.Mixed,
+                Access = AvailabilityStatus.Available,
+                Water = AvailabilityStatus.None,
+                Infrastructure = AvailabilityStatus.Unknown,
+                Flooding = UserFloodingStatus.Occasional,
+                Notes = "Acceso por ruta 12",
+            }
+        );
+
+        Assert.NotNull(updated);
+        Assert.Equal("Campo Editado", updated!.Name);
+        Assert.Equal("Capital", updated.Department);
+        Assert.Equal(AvailabilityStatus.Available, updated.Access);
+        Assert.Equal(AvailabilityStatus.None, updated.Water);
+        Assert.Equal(AvailabilityStatus.Unknown, updated.Infrastructure);
+        Assert.Equal(UserFloodingStatus.Occasional, updated.Flooding);
+        Assert.NotNull(updated.UpdatedAt);
+
+        var list = await service.GetUserParcelsAsync("user-edit");
+        Assert.Single(list);
+        Assert.Equal("Desactualizada", list[0].AssessmentStatus);
+    }
+
+    [Fact]
+    public async Task UpdateParcel_ByAnotherUser_ReturnsNull()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+
+        var created = await service.CreateParcelAsync(
+            "user-owner",
+            new CreateParcelDto
+            {
+                Name = "Campo Propio",
+                Latitude = -27.4698,
+                Longitude = -58.8306,
+                AreaHectares = 10.0,
+            }
+        );
+
+        var result = await service.UpdateParcelAsync(
+            created.Id,
+            "user-intruder",
+            new UpdateParcelDto
+            {
+                Name = "Intento Ajeno",
+                Latitude = -27.4698,
+                Longitude = -58.8306,
+                AreaHectares = 10.0,
+            }
+        );
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task CreateParcel_OutsideCoverage_SavesParcelWithoutAssessment()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+
+        // Coordenadas fuera de Corrientes Capital (ej. Goya)
+        var created = await service.CreateParcelAsync(
+            "user-goya",
+            new CreateParcelDto
+            {
+                Name = "Campo Goya",
+                Latitude = -29.14,
+                Longitude = -59.26,
+                AreaHectares = 50.0,
+            }
+        );
+
+        Assert.NotEqual(Guid.Empty, created.Id);
+        Assert.Null(created.LatestAssessment);
+
+        var list = await service.GetUserParcelsAsync("user-goya");
+        Assert.Single(list);
+        Assert.Equal("Sin evaluar", list[0].AssessmentStatus);
+        Assert.Equal("N/D", list[0].DominantSoilSymbol);
     }
 }
