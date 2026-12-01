@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 import { Clock, Close, Home, LogOut, MapFolded, Terrain } from "@/styles/icons";
 import useSession from "@/hooks/useSession";
@@ -44,14 +44,12 @@ const initials = (name: string) =>
 const Sidebar = ({ id, className = "", user, onClose, onNavigate }: SidebarProps) => {
   const pathname = usePathname();
   const label = getSectionLabel(pathname);
-  const router = useRouter();
   const { user: sessionUser, logout } = useSession();
   const currentUser = user ?? sessionUser ?? { name: "Usuario", email: "" };
 
   const handleLogout = async () => {
     await logout();
     onNavigate?.();
-    router.push("/");
   };
 
   return (

@@ -14,6 +14,7 @@ const useAuthenticatedMutation = () => {
     const router = useRouter();
 
     const onSuccess = (session: SessionResponse) => {
+        queryClient.removeQueries({ queryKey: ["parcels"] });
         queryClient.setQueryData(["session"], session);
         router.replace("/dashboard");
         router.refresh();
@@ -37,6 +38,11 @@ export const useLogout = () => {
 
     return useMutation({
         mutationFn: logout,
-        onSuccess: () => queryClient.setQueryData(["session"], null),
+        onSuccess: () => {
+            window.addEventListener("pagehide", () => queryClient.clear(), {
+                once: true,
+            });
+            window.location.replace("/");
+        },
     });
 };

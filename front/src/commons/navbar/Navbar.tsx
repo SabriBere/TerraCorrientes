@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Close, LogOut, Menu } from "@/styles/icons";
 import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
 import ButtonChips from "@/commons/buttons/ButtonChips";
@@ -19,7 +18,6 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const userMenuRef = useRef<HTMLDivElement>(null);
-    const router = useRouter();
     const { user, logout } = useSession();
 
     useEffect(() => {
@@ -63,7 +61,6 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
     const handleLogout = async () => {
         setIsUserMenuOpen(false);
         await logout();
-        router.push("/");
     };
 
     return (
@@ -113,8 +110,15 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
                     />
 
                     {user ? (
-                        <div ref={userMenuRef} className="relative flex items-center gap-[12px]">
-                            <Button href="/dashboard" size="md" variant="primary">
+                        <div
+                            ref={userMenuRef}
+                            className="relative flex items-center gap-[12px]"
+                        >
+                            <Button
+                                href="/dashboard"
+                                size="md"
+                                variant="primary"
+                            >
                                 Ir a mi panel
                             </Button>
                             <button
@@ -122,7 +126,9 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
                                 aria-label={`Abrir menú de ${user.name}`}
                                 aria-expanded={isUserMenuOpen}
                                 aria-controls="navbar-user-menu"
-                                onClick={() => setIsUserMenuOpen((isOpen) => !isOpen)}
+                                onClick={() =>
+                                    setIsUserMenuOpen((isOpen) => !isOpen)
+                                }
                                 className="cursor-pointer rounded-full shadow-[0_0_0_2px_var(--tc-ink),0_0_0_4px_var(--tc-lime)] transition-transform hover:-translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage"
                             >
                                 <Avatar name={user.name} size={44} />
@@ -134,8 +140,12 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
                                     className="absolute top-[calc(100%+14px)] right-0 z-30 w-[248px] overflow-hidden rounded-[22px] border border-line bg-surface-sunken p-[14px] text-left shadow-card"
                                 >
                                     <div className="border-b border-line px-[4px] pb-[14px]">
-                                        <strong className="block truncate text-[14px] text-text-strong">{user.name}</strong>
-                                        <span className="block truncate text-[12px] text-soft">{user.email}</span>
+                                        <strong className="block truncate text-[14px] text-text-strong">
+                                            {user.name}
+                                        </strong>
+                                        <span className="block truncate text-[12px] text-soft">
+                                            {user.email}
+                                        </span>
                                     </div>
                                     <div className="flex flex-col gap-[2px] pt-[8px]">
                                         <button
@@ -230,8 +240,12 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
                         >
                             <Avatar name={user.name} size={40} />
                             <span className="min-w-0">
-                                <strong className="block truncate text-[14px]">{user.name}</strong>
-                                <small className="block truncate text-[12px] font-normal text-soft">{user.email}</small>
+                                <strong className="block truncate text-[14px]">
+                                    {user.name}
+                                </strong>
+                                <small className="block truncate text-[12px] font-normal text-soft">
+                                    {user.email}
+                                </small>
                             </span>
                         </Link>
                     ) : (
