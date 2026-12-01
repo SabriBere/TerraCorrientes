@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clearAuthCookies, setAuthCookies } from "@/lib/auth/cookies";
+import { refreshSessionOnce } from "@/lib/auth/refresh-session";
 import {
     ACCESS_TOKEN_COOKIE_NAME,
     REFRESH_TOKEN_COOKIE_NAME,
 } from "@/lib/auth/constants";
-import { refresh, type AuthApiResponse } from "@/services/auth.service";
+import type { AuthApiResponse } from "@/services/auth.service";
 import { getParcels } from "@/services/parcel.service";
 
 const errorResponse = (message: string, status: number) =>
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
         return response;
     }
 
-    const renewedSession = await refresh(refreshToken);
+    const renewedSession = await refreshSessionOnce(refreshToken);
     if ("error" in renewedSession) {
         const response = errorResponse(
             renewedSession.error,

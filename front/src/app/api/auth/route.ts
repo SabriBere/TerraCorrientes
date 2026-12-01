@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clearAuthCookies, setAuthCookies } from "@/lib/auth/cookies";
+import { refreshSessionOnce } from "@/lib/auth/refresh-session";
 import {
     ACCESS_TOKEN_COOKIE_NAME,
     REFRESH_TOKEN_COOKIE_NAME,
@@ -8,7 +9,6 @@ import {
     getCurrentUser,
     login,
     logout,
-    refresh,
     register,
     type AuthServiceResult,
     type LoginInput,
@@ -42,7 +42,7 @@ const sessionResponse = (result: Awaited<ReturnType<typeof login>>) => {
 };
 
 const refreshSession = async (refreshToken: string) => {
-    const result = await refresh(refreshToken);
+    const result = await refreshSessionOnce(refreshToken);
 
     if (!("error" in result)) return sessionResponse(result);
 

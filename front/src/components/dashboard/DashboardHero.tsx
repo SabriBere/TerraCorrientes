@@ -18,6 +18,7 @@ const DashboardHero = () => {
     const parcels = useQuery({
         queryKey: ["parcels"],
         queryFn: getParcels,
+        enabled: Boolean(user),
         retry: false,
     });
 
@@ -76,7 +77,7 @@ const DashboardHero = () => {
                     </h1>
 
                     <p className="mt-[16px] text-[clamp(15px,1.3vw,17px)] text-text-muted">
-                        {parcels.isLoading
+                        {isLoading || parcels.isLoading
                             ? "Cargando resumen..."
                             : parcels.isError
                               ? "No pudimos cargar el resumen"
