@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Button from "@/commons/buttons/Button";
+import Dropdowns from "@/commons/dropdowns/Dropdowns";
 import Input from "@/commons/inputs/Input";
+import InputNumber from "@/commons/inputs/InputNumber";
 import { useMyLandStore } from "@/store/MyLandSlice";
 import { Close, Info } from "@/styles/icons";
 
@@ -10,6 +12,9 @@ const steps = ["Ubicación", "Características", "Revisión"];
 
 const CreateMyLands = () => {
     const [landName, setLandName] = useState("");
+    const [department, setDepartment] = useState("");
+    const [departmentTouched, setDepartmentTouched] = useState(false);
+    const [areaHectares, setAreaHectares] = useState("");
     const [locationReference, setLocationReference] = useState("");
     const isOpen = useMyLandStore((state) => state.isCreateMyLandModalOpen);
     const closeModal = useMyLandStore((state) => state.closeCreateMyLandModal);
@@ -123,6 +128,46 @@ const CreateMyLands = () => {
                         containerClassName="mt-[28px] max-w-none"
                         autoComplete="off"
                     />
+
+                    <div className="mt-[24px] grid gap-[24px] tablet:grid-cols-2">
+                        <Dropdowns
+                            id="department"
+                            name="department"
+                            label="Departamento"
+                            placeholder="Elegí un departamento"
+                            value={department}
+                            onChange={(event) => {
+                                setDepartment(event.target.value);
+                                setDepartmentTouched(true);
+                            }}
+                            onBlur={() => setDepartmentTouched(true)}
+                            error={
+                                departmentTouched && !department
+                                    ? "Elegí el departamento donde está el terreno."
+                                    : undefined
+                            }
+                            required
+                        />
+
+                        <InputNumber
+                            id="area-hectares"
+                            name="areaHectares"
+                            label="Superficie aproximada"
+                            placeholder="1"
+                            value={areaHectares}
+                            onChange={(event) =>
+                                setAreaHectares(event.target.value)
+                            }
+                            min={1}
+                            suffix="ha"
+                            optional
+                            error={
+                                areaHectares !== "" && Number(areaHectares) < 1
+                                    ? "La superficie debe ser de al menos 1 ha."
+                                    : undefined
+                            }
+                        />
+                    </div>
 
                     <Input
                         id="location-reference"
