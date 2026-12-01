@@ -6,7 +6,12 @@ import Button from "@/commons/buttons/Button";
 import Dropdowns from "@/commons/dropdowns/Dropdowns";
 import Input from "@/commons/inputs/Input";
 import InputNumber from "@/commons/inputs/InputNumber";
-
+import {
+    agroActivities,
+    analysisReasons,
+    accessTypes,
+    floodHistoryOptions
+} from "@/utils/landFormOptions";
 
 const steps = ["Ubicación", "Características", "Revisión"];
 
@@ -18,6 +23,10 @@ const CreateMyLands = () => {
     const [departmentTouched, setDepartmentTouched] = useState(false);
     const [areaHectares, setAreaHectares] = useState("");
     const [locationReference, setLocationReference] = useState("");
+    const [currentUse, setCurrentUse] = useState("");
+    const [analysisReason, setAnalysisReason] = useState("");
+    const [accessType, setAccessType] = useState("");
+    const [floodHistory, setFloodHistory] = useState("");
     const isOpen = useMyLandStore((state) => state.isCreateMyLandModalOpen);
     const closeModal = useMyLandStore((state) => state.closeCreateMyLandModal);
     const areaIsInvalid = areaHectares !== "" && Number(areaHectares) < 1;
@@ -238,6 +247,79 @@ const CreateMyLands = () => {
                                 Completá lo que conozcas. Podés dejar
                                 información pendiente y editarla después.
                             </p>
+
+                            <div className="mt-[28px] grid gap-[22px] laptop:grid-cols-2">
+                                <section className="rounded-[26px] border border-line-strong p-[clamp(20px,3vw,28px)]">
+                                    <h4 className="font-mono text-[12px] tracking-[0.18em] text-sage uppercase">
+                                        Actividad
+                                    </h4>
+
+                                    <Dropdowns
+                                        id="current-use"
+                                        name="currentUse"
+                                        label="Uso actual"
+                                        placeholder="Sin elegir"
+                                        options={agroActivities}
+                                        value={currentUse}
+                                        onChange={(event) =>
+                                            setCurrentUse(event.target.value)
+                                        }
+                                        containerClassName="mt-[20px]"
+                                    />
+
+                                    <Dropdowns
+                                        id="analysis-reason"
+                                        name="analysisReason"
+                                        label="Motivo del análisis"
+                                        placeholder="Sin elegir"
+                                        options={analysisReasons}
+                                        value={analysisReason}
+                                        onChange={(event) =>
+                                            setAnalysisReason(
+                                                event.target.value
+                                            )
+                                        }
+                                        containerClassName="mt-[22px]"
+                                    />
+                                </section>
+
+                                <section className="rounded-[26px] border border-line-strong p-[clamp(20px,3vw,28px)]">
+                                    <h4 className="font-mono text-[12px] tracking-[0.18em] text-sage uppercase">
+                                        Acceso e inundaciones
+                                    </h4>
+
+                                    <Dropdowns
+                                        id="access-type"
+                                        name="accessType"
+                                        label="Tipo de acceso"
+                                        placeholder="Sin elegir"
+                                        options={accessTypes}
+                                        value={accessType}
+                                        onChange={(event) =>
+                                            setAccessType(event.target.value)
+                                        }
+                                        containerClassName="mt-[20px]"
+                                    />
+
+                                    <Dropdowns
+                                        id="flood-history"
+                                        name="floodHistory"
+                                        label="Antecedentes de inundación"
+                                        placeholder="Sin elegir"
+                                        options={floodHistoryOptions}
+                                        value={floodHistory}
+                                        onChange={(event) =>
+                                            setFloodHistory(event.target.value)
+                                        }
+                                        containerClassName="mt-[22px]"
+                                    />
+
+                                    <p className="mt-[10px] text-[12px] leading-[1.5] text-text-muted">
+                                        Es lo que observaste, no una evaluación
+                                        técnica del riesgo hídrico.
+                                    </p>
+                                </section>
+                            </div>
                         </div>
                     )}
 
