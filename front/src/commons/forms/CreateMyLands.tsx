@@ -1,23 +1,37 @@
 "use client";
-
 import { useEffect, useState } from "react";
+import { useMyLandStore } from "@/store/MyLandSlice";
+import { Close, Info } from "@/styles/icons";
 import Button from "@/commons/buttons/Button";
 import Dropdowns from "@/commons/dropdowns/Dropdowns";
 import Input from "@/commons/inputs/Input";
 import InputNumber from "@/commons/inputs/InputNumber";
-import { useMyLandStore } from "@/store/MyLandSlice";
-import { Close, Info } from "@/styles/icons";
+
 
 const steps = ["Ubicación", "Características", "Revisión"];
 
 const CreateMyLands = () => {
+    const [currentStep, setCurrentStep] = useState(0);
     const [landName, setLandName] = useState("");
+    const [landNameTouched, setLandNameTouched] = useState(false);
     const [department, setDepartment] = useState("");
     const [departmentTouched, setDepartmentTouched] = useState(false);
     const [areaHectares, setAreaHectares] = useState("");
     const [locationReference, setLocationReference] = useState("");
     const isOpen = useMyLandStore((state) => state.isCreateMyLandModalOpen);
     const closeModal = useMyLandStore((state) => state.closeCreateMyLandModal);
+    const areaIsInvalid = areaHectares !== "" && Number(areaHectares) < 1;
+
+    const handleContinue = () => {
+        if (currentStep === 0) {
+            setLandNameTouched(true);
+            setDepartmentTouched(true);
+
+            if (!landName.trim() || !department || areaIsInvalid) return;
+        }
+
+        setCurrentStep((step) => Math.min(step + 1, steps.length - 1));
+    };
 
     useEffect(() => {
         if (!isOpen) return;
@@ -75,7 +89,8 @@ const CreateMyLands = () => {
                         className="mt-[28px] grid grid-cols-3 gap-[14px]"
                     >
                         {steps.map((step, index) => {
-                            const isActive = index === 0;
+                            const isActive = index === currentStep;
+                            const isCompleted = index < currentStep;
 
                             return (
                                 <li
@@ -84,13 +99,13 @@ const CreateMyLands = () => {
                                 >
                                     <span
                                         aria-hidden="true"
-                                        className={`block h-[4px] rounded-full ${isActive ? "bg-lime" : "bg-raised"}`}
+                                        className={`block h-[4px] rounded-full ${isActive || isCompleted ? "bg-lime" : "bg-raised"}`}
                                     />
                                     <span
-                                        className={`mt-[12px] flex items-center gap-[10px] text-[15px] font-semibold ${isActive ? "text-text-strong" : "text-soft"}`}
+                                        className={`mt-[12px] flex items-center gap-[10px] text-[15px] font-semibold ${isActive ? "text-text-strong" : isCompleted ? "text-sage" : "text-soft"}`}
                                     >
                                         <strong
-                                            className={`font-mono ${isActive ? "text-lime" : "text-soft"}`}
+                                            className={`font-mono ${isActive || isCompleted ? "text-lime" : "text-soft"}`}
                                         >
                                             {String(index + 1).padStart(2, "0")}
                                         </strong>
@@ -103,99 +118,143 @@ const CreateMyLands = () => {
                 </header>
 
                 <div className="min-h-0 flex-1 overflow-y-auto border-y border-line px-[clamp(24px,4vw,42px)] py-[28px] text-[14px] leading-[1.6] text-text-muted overscroll-contain">
-                    <h3 className="text-[clamp(20px,3vw,38px)] leading-[1.08] font-semibold tracking-[-0.04em] text-text-strong">
-                        Primero, contanos{" "}
-                        <span className="font-serif font-normal tracking-normal text-lime italic">
-                            dónde está.
-                        </span>
-                    </h3>
-                    <p className="mt-[10px] text-[clamp(11px,1.5vw,18px)] leading-[1.4] text-text-muted">
-                        Identificá tu terreno con la información que tengas
-                        disponible.
-                    </p>
+                    {currentStep === 0 && (
+                        <>
+                            <h3 className="text-[clamp(20px,3vw,38px)] leading-[1.08] font-semibold tracking-[-0.04em] text-text-strong">
+                                Primero, contanos{" "}
+                                <span className="font-serif font-normal tracking-normal text-lime italic">
+                                    dónde está.
+                                </span>
+                            </h3>
+                            <p className="mt-[10px] text-[clamp(11px,1.5vw,18px)] leading-[1.4] text-text-muted">
+                                Identificá tu terreno con la información que
+                                tengas disponible.
+                            </p>
 
-                    <Input
-                        id="land-name"
-                        name="name"
-                        type="text"
-                        label="Nombre del terreno"
-                        placeholder="Ej.: Campo El Ceibo"
-                        value={landName}
-                        onChange={(event) => setLandName(event.target.value)}
-                        maxLength={60}
-                        required
-                        labelEnd={`${landName.length}/60`}
-                        containerClassName="mt-[28px] max-w-none"
-                        autoComplete="off"
-                    />
+                            <Input
+                                id="land-name"
+                                name="name"
+                                type="text"
+                                label="Nombre del terreno"
+                                placeholder="Ej.: Campo El Ceibo"
+                                value={landName}
+                                onChange={(event) => {
+                                    setLandName(event.target.value);
+                                    if (landNameTouched)
+                                        setLandNameTouched(true);
+                                }}
+                                maxLength={60}
+                                required
+                                error={
+                                    landNameTouched && !landName.trim()
+                                        ? "Ingresá un nombre para el terreno."
+                                        : undefined
+                                }
+                                labelEnd={`${landName.length}/60`}
+                                containerClassName="mt-[28px] max-w-none"
+                                autoComplete="off"
+                            />
 
-                    <div className="mt-[24px] grid gap-[24px] tablet:grid-cols-2">
-                        <Dropdowns
-                            id="department"
-                            name="department"
-                            label="Departamento"
-                            placeholder="Elegí un departamento"
-                            value={department}
-                            onChange={(event) => {
-                                setDepartment(event.target.value);
-                                setDepartmentTouched(true);
-                            }}
-                            onBlur={() => setDepartmentTouched(true)}
-                            error={
-                                departmentTouched && !department
-                                    ? "Elegí el departamento donde está el terreno."
-                                    : undefined
-                            }
-                            required
-                        />
+                            <div className="mt-[24px] grid gap-[24px] tablet:grid-cols-2">
+                                <Dropdowns
+                                    id="department"
+                                    name="department"
+                                    label="Departamento"
+                                    placeholder="Elegí un departamento"
+                                    value={department}
+                                    onChange={(event) => {
+                                        setDepartment(event.target.value);
+                                        setDepartmentTouched(true);
+                                    }}
+                                    onBlur={() => setDepartmentTouched(true)}
+                                    error={
+                                        departmentTouched && !department
+                                            ? "Elegí el departamento donde está el terreno."
+                                            : undefined
+                                    }
+                                    required
+                                />
 
-                        <InputNumber
-                            id="area-hectares"
-                            name="areaHectares"
-                            label="Superficie aproximada"
-                            placeholder="1"
-                            value={areaHectares}
-                            onChange={(event) =>
-                                setAreaHectares(event.target.value)
-                            }
-                            min={1}
-                            suffix="ha"
-                            optional
-                            error={
-                                areaHectares !== "" && Number(areaHectares) < 1
-                                    ? "La superficie debe ser de al menos 1 ha."
-                                    : undefined
-                            }
-                        />
-                    </div>
+                                <InputNumber
+                                    id="area-hectares"
+                                    name="areaHectares"
+                                    label="Superficie aproximada"
+                                    placeholder="1"
+                                    value={areaHectares}
+                                    onChange={(event) =>
+                                        setAreaHectares(event.target.value)
+                                    }
+                                    min={1}
+                                    suffix="ha"
+                                    optional
+                                    error={
+                                        areaIsInvalid
+                                            ? "La superficie debe ser de al menos 1 ha."
+                                            : undefined
+                                    }
+                                />
+                            </div>
 
-                    <Input
-                        id="location-reference"
-                        name="locationReference"
-                        type="text"
-                        label="Localidad o referencia cercana"
-                        placeholder="Ej.: A 20 km de Mercedes"
-                        value={locationReference}
-                        onChange={(event) =>
-                            setLocationReference(event.target.value)
-                        }
-                        labelEnd="Opcional"
-                        containerClassName="mt-[24px] max-w-none"
-                        autoComplete="off"
-                    />
+                            <Input
+                                id="location-reference"
+                                name="locationReference"
+                                type="text"
+                                label="Localidad o referencia cercana"
+                                placeholder="Ej.: A 20 km de Mercedes"
+                                value={locationReference}
+                                onChange={(event) =>
+                                    setLocationReference(event.target.value)
+                                }
+                                labelEnd="Opcional"
+                                containerClassName="mt-[24px] max-w-none"
+                                autoComplete="off"
+                            />
 
-                    <div
-                        role="note"
-                        className="mt-[28px] flex items-start gap-[14px] rounded-[18px] border border-line-strong px-[20px] py-[18px] text-[14px] leading-[1.5] text-text-muted"
-                    >
-                        <span className="mt-[1px] shrink-0 text-straw">
-                            <Info width={22} height={22} />
-                        </span>
-                        <p>
-                            La superficie y la ubicación son datos que declarás
-                            vos. TerraCorrientes no los verifica.
-                        </p>
-                    </div>
+                            <div
+                                role="note"
+                                className="mt-[28px] flex items-start gap-[14px] rounded-[18px] border border-line-strong px-[20px] py-[18px] text-[14px] leading-[1.5] text-text-muted"
+                            >
+                                <span className="mt-[1px] shrink-0 text-straw">
+                                    <Info width={22} height={22} />
+                                </span>
+                                <p>
+                                    La superficie y la ubicación son datos que
+                                    declarás vos. TerraCorrientes no los
+                                    verifica.
+                                </p>
+                            </div>
+                        </>
+                    )}
+
+                    {currentStep === 1 && (
+                        <div>
+                            <h3 className="text-[clamp(20px,3vw,38px)] leading-[1.08] font-semibold tracking-[-0.04em] text-text-strong">
+                                ¿Qué sabés de{" "}
+                                <span className="font-serif font-normal tracking-normal text-lime italic">
+                                    este terreno?
+                                </span>
+                            </h3>
+                            <p className="mt-[10px] text-[clamp(11px,1.5vw,18px)] leading-[1.4] text-text-muted">
+                                Completá lo que conozcas. Podés dejar
+                                información pendiente y editarla después.
+                            </p>
+                        </div>
+                    )}
+
+                    {currentStep === 2 && (
+                        <div>
+                            <h3 className="text-[clamp(20px,3vw,38px)] leading-[1.08] font-semibold tracking-[-0.04em] text-text-strong">
+                                Revisemos{" "}
+                                <span className="font-serif font-normal tracking-normal text-lime italic">
+                                    tu terreno.
+                                </span>
+                            </h3>
+                            <p className="mt-[10px] text-[clamp(11px,1.5vw,18px)] leading-[1.4] text-text-muted">
+                                Confirmá los datos antes de guardarlos. Podés
+                                modificarlos cuando quieras.
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 <footer className="flex shrink-0 flex-wrap items-center justify-between gap-[18px] px-[clamp(24px,4vw,42px)] py-[22px]">
@@ -204,10 +263,29 @@ const CreateMyLands = () => {
                     </Button>
 
                     <div className="ml-auto flex items-center gap-[20px]">
+                        {currentStep > 0 && (
+                            <Button
+                                variant="secondary"
+                                onClick={() =>
+                                    setCurrentStep((step) => step - 1)
+                                }
+                            >
+                                Anterior
+                            </Button>
+                        )}
                         <span className="font-mono text-[13px] tracking-[0.1em] text-soft">
-                            Paso 1 de 3
+                            Paso {currentStep + 1} de {steps.length}
                         </span>
-                        <Button disabled>Continuar</Button>
+                        <Button
+                            onClick={handleContinue}
+                            disabled={currentStep === steps.length - 1}
+                        >
+                            {currentStep === steps.length - 1
+                                ? "Guardar terreno"
+                                : currentStep === 1
+                                  ? "Continuar a revisión"
+                                  : "Continuar"}
+                        </Button>
                     </div>
                 </footer>
             </section>
