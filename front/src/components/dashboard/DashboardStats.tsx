@@ -1,21 +1,66 @@
-type DashboardStatsProps = {
-    terrainCount?: number;
-    evaluationCount?: number;
-    comparisonCount?: number;
-    savedAreaCount?: number;
-};
+"use client";
+import { useQuery } from "@tanstack/react-query";
+import { getParcels } from "@/lib/parcels/client";
+import { CloudOff } from "@/styles/icons";
+import EmptyState from "@/commons/states/EmptyState";
+import StatCardSkeleton from "@/commons/skeletons/StatCardSkeleton";
 
-const DashboardStats = ({
-    terrainCount = 0,
-    evaluationCount = 0,
-    comparisonCount = 0,
-    savedAreaCount = 0,
-}: DashboardStatsProps) => {
+const DashboardStats = () => {
+    const parcels = useQuery({
+        queryKey: ["parcels"],
+        queryFn: getParcels,
+        retry: false,
+    });
+
+    if (parcels.isLoading) {
+        return (
+            <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
+                <StatCardSkeleton />
+            </section>
+        );
+    }
+
+    if (parcels.isError) {
+        return (
+            <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
+                <EmptyState
+                    eyebrow="Error de carga"
+                    icon={
+                        <CloudOff
+                            color="var(--tc-gold)"
+                            width={40}
+                            height={40}
+                        />
+                    }
+                    title="No pudimos cargar el resumen"
+                    description="Revisá tu conexión e intentá nuevamente. Tus datos siguen guardados."
+                    tone="warm"
+                    actions={[
+                        {
+                            label: "Reintentar",
+                            onClick: () => void parcels.refetch(),
+                            variant: "outline",
+                        },
+                    ]}
+                />
+            </section>
+        );
+    }
+
+    if (!parcels.isSuccess) return null;
+
+    const terrainCount = parcels.data.length;
+    const evaluationCount = parcels.data.filter(
+        (parcel) =>
+            parcel.dominantSoilSymbol !== "N/D" &&
+            parcel.dominantSoilName !== "No evaluado"
+    ).length;
+
     const stats = [
         { label: "Terrenos", value: terrainCount },
         { label: "Evaluaciones", value: evaluationCount },
-        { label: "Comparaciones", value: comparisonCount },
-        { label: "Áreas guardadas", value: savedAreaCount },
+        { label: "Comparaciones", value: 0 },
+        { label: "Áreas guardadas", value: 0 },
     ];
 
     return (
@@ -24,7 +69,7 @@ const DashboardStats = ({
             className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]"
         >
             <dl className="grid grid-cols-1 gap-[14px] mobile:grid-cols-2 laptop:grid-cols-4">
-                {stats.map((stat) => (
+                {stats?.map((stat) => (
                     <div
                         key={stat.label}
                         className="relative min-h-[126px] overflow-hidden rounded-[28px] border border-line-strong bg-[linear-gradient(145deg,color-mix(in_srgb,var(--tc-text-strong)_7%,transparent)_0%,color-mix(in_srgb,var(--tc-deep)_38%,transparent)_100%)] px-[24px] py-[20px] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--tc-text-strong)_18%,transparent),inset_0_-1px_0_color-mix(in_srgb,var(--tc-night)_45%,transparent)] backdrop-blur-[14px] transition-colors duration-200 hover:border-lime motion-reduce:transition-none"

@@ -1,40 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Plus } from "@/styles/icons";
+import { formatDashboardDate, getGreeting } from "@/utils/dashboardDate";
+import { getParcels } from "@/lib/parcels/client";
 import Button from "@/commons/buttons/Button";
 import useSession from "@/hooks/useSession";
 
-type DashboardHeroProps = {
-    terrainCount?: number;
-    evaluationCount?: number;
-};
-
-const getGreeting = (hour: number) => {
-    if (hour < 12) return "Buenos días";
-    if (hour < 20) return "Buenas tardes";
-    return "Buenas noches";
-};
-
-const formatDate = (date: Date) =>
-    new Intl.DateTimeFormat("es-AR", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        timeZone: "America/Argentina/Buenos_Aires",
-    })
-        .format(date)
-        .toLocaleUpperCase("es-AR");
-
-const DashboardHero = ({
-    terrainCount = 0,
-    evaluationCount = 0,
-}: DashboardHeroProps) => {
+const DashboardHero = () => {
     const { user, isLoading } = useSession();
+
+    const parcels = useQuery({
+        queryKey: ["parcels"],
+        queryFn: getParcels,
+        retry: false,
+    });
+
     const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
     useEffect(() => setCurrentDate(new Date()), []);
 
     const firstName = user?.fullName.trim().split(/\s+/)[0] || "Usuario";
+
     const greeting = currentDate
         ? getGreeting(
               Number(
@@ -46,7 +33,15 @@ const DashboardHero = ({
               )
           )
         : "Hola";
+    const terrainCount = parcels.data?.length ?? 0;
+    const evaluationCount =
+        parcels.data?.filter(
+            (parcel) =>
+                parcel.dominantSoilSymbol !== "N/D" &&
+                parcel.dominantSoilName !== "No evaluado"
+        ).length ?? 0;
     const terrainSummary = `${terrainCount} ${terrainCount === 1 ? "terreno registrado" : "terrenos registrados"}`;
+
     const evaluationSummary =
         evaluationCount === 0
             ? "todavía sin evaluaciones"
@@ -56,7 +51,7 @@ const DashboardHero = ({
         <section className="grid w-full gap-[28px] px-[clamp(20px,4vw,52px)] py-[clamp(32px,5vw,54px)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
             <div className="min-w-0">
                 <p className="min-h-[18px] font-mono text-[12px] font-medium tracking-[0.24em] text-sage uppercase tablet:text-[12px]">
-                    {currentDate ? formatDate(currentDate) : "\u00a0"}
+                    {currentDate ? formatDashboardDate(currentDate) : "\u00a0"}
                 </p>
 
                 <h1 className="mt-[16px] text-[clamp(30px,3.5vw,48px)] leading-[1.04] font-semibold tracking-[-0.045em] text-text-strong">
@@ -73,7 +68,11 @@ const DashboardHero = ({
                 </h1>
 
                 <p className="mt-[16px] text-[clamp(15px,1.3vw,17px)] text-text-muted">
-                    {terrainSummary} · {evaluationSummary}
+                    {parcels.isLoading
+                        ? "Cargando resumen..."
+                        : parcels.isError
+                          ? "No pudimos cargar el resumen"
+                          : `${terrainSummary} · ${evaluationSummary}`}
                 </p>
             </div>
 
