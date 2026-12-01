@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "sonner";
 import { useState } from "react";
+import SessionProvider from "@/providers/SessionProvider";
 
 interface Props {
     children: React.ReactNode;
@@ -13,7 +14,7 @@ const Providers = ({ children }: Props) => {
 
     return (
         <QueryClientProvider client={queryClient}>
-            {children}
+            <SessionProvider>{children}</SessionProvider>
             <Toaster />
 
             <ReactQueryDevtools buttonPosition="bottom-right" />
