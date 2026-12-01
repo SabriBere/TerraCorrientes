@@ -62,10 +62,10 @@ const MyLands = () => {
                     className="min-h-[236px] laptop:col-start-1 laptop:row-start-1 laptop:row-span-2"
                 >
                     <ul className="divide-y divide-line">
-                        {terrains.slice(0, 3).map((terrain) => (
+                        {terrains.slice(0, 5).map((terrain, index) => (
                             <li
                                 key={terrain.id}
-                                className="flex items-center gap-[12px] py-[11px] first:pt-0 last:pb-0"
+                                className={`${index >= 3 ? "hidden desktop:flex" : "flex"} items-center gap-[12px] py-[11px] first:pt-0 last:pb-0`}
                             >
                                 <span className="grid size-[42px] shrink-0 place-items-center rounded-[12px] border border-line bg-surface-sunken text-sage">
                                     <Parcel width={20} height={20} />
