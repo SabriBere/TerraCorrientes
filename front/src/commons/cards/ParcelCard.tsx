@@ -28,7 +28,7 @@ const ParcelCard = ({ parcel }: { parcel: ParcelListItem }) => {
     return (
         <Link
             href={`/parcels/${parcel.id}`}
-            className="group grid min-h-[300px] overflow-hidden rounded-[22px] border border-line-strong bg-surface no-underline transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-1 hover:border-sage hover:shadow-[0_22px_48px_color-mix(in_srgb,var(--tc-night)_45%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="group grid min-h-[300px] min-w-0 grid-rows-[170px_minmax(130px,auto)] overflow-hidden rounded-[22px] border border-line-strong bg-surface no-underline transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-1 hover:border-sage hover:shadow-[0_22px_48px_color-mix(in_srgb,var(--tc-night)_45%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
             <div className="relative flex min-h-[170px] flex-col items-center justify-center gap-[8px] bg-[radial-gradient(circle_at_50%_0%,color-mix(in_srgb,var(--tc-sage)_10%,transparent),transparent_62%),var(--tc-deep)] px-[16px] py-[24px] text-center">
                 <span className="absolute top-[14px] left-[14px] rounded-full border border-sage/55 bg-app/55 px-[11px] py-[6px] text-[11px] font-semibold text-text-strong backdrop-blur-sm">
@@ -43,7 +43,7 @@ const ParcelCard = ({ parcel }: { parcel: ParcelListItem }) => {
                 </strong>
             </div>
 
-            <div className="flex min-h-[130px] flex-col px-[18px] py-[16px]">
+            <div className="flex min-h-[130px] min-w-0 flex-col overflow-hidden px-[18px] py-[16px]">
                 <h2 className="truncate text-[18px] font-semibold tracking-[-0.025em] text-text-strong">
                     {parcel.name}
                 </h2>

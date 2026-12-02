@@ -76,7 +76,7 @@ const PacelsList = () => {
             aria-label="Listado de terrenos"
             className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]"
         >
-            <div className="grid gap-[16px] mobile:grid-cols-2 desktop:grid-cols-3">
+            <div className="grid gap-[16px] tablet:grid-cols-2 desktop:grid-cols-3">
                 {parcels.data.map((parcel) => (
                     <ParcelCard key={parcel.id} parcel={parcel} />
                 ))}

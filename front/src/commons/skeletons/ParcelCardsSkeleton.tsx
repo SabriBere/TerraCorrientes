@@ -2,14 +2,14 @@ import Skeleton from "./Skeleton";
 
 const ParcelCardsSkeleton = () => (
     <div
-        className="grid gap-[16px] mobile:grid-cols-2 desktop:grid-cols-3"
+        className="grid gap-[16px] tablet:grid-cols-2 desktop:grid-cols-3"
         role="status"
         aria-label="Cargando terrenos"
     >
         {[0, 1, 2].map((item) => (
             <div
                 key={item}
-                className="min-h-[300px] overflow-hidden rounded-[22px] border border-line-strong bg-surface"
+                className="grid min-h-[300px] min-w-0 grid-rows-[170px_minmax(130px,auto)] overflow-hidden rounded-[22px] border border-line-strong bg-surface"
             >
                 <div className="grid min-h-[170px] place-items-center bg-deep px-[18px]">
                     <Skeleton width="55%" height={22} radius={8} />
