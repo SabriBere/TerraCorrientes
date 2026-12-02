@@ -6,6 +6,7 @@ import EmptyState from "@/commons/states/EmptyState";
 import CloudOff from "@/styles/icons/CloudOff";
 import MapFolded from "@/styles/icons/MapFolded";
 import Parcel from "@/styles/icons/Parcel";
+import useSession from "@/hooks/useSession";
 
 import OverviewPanel from "./OverviewPanel";
 
@@ -17,9 +18,11 @@ type TerrainSummary = {
 };
 
 const MyLands = () => {
+    const { user, isLoading: isSessionLoading } = useSession();
     const parcels = useQuery({
         queryKey: ["parcels"],
         queryFn: getParcels,
+        enabled: Boolean(user),
         retry: false,
     });
     const terrains: TerrainSummary[] =
@@ -31,7 +34,7 @@ const MyLands = () => {
 
     return (
         <>
-            {parcels.isLoading ? (
+            {isSessionLoading || parcels.isLoading ? (
                 <TerrainListSkeleton />
             ) : parcels.isError ? (
                 <EmptyState

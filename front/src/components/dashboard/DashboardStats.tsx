@@ -4,15 +4,18 @@ import { getParcels } from "@/lib/parcels/client";
 import { CloudOff } from "@/styles/icons";
 import EmptyState from "@/commons/states/EmptyState";
 import StatCardSkeleton from "@/commons/skeletons/StatCardSkeleton";
+import useSession from "@/hooks/useSession";
 
 const DashboardStats = () => {
+    const { user, isLoading: isSessionLoading } = useSession();
     const parcels = useQuery({
         queryKey: ["parcels"],
         queryFn: getParcels,
+        enabled: Boolean(user),
         retry: false,
     });
 
-    if (parcels.isLoading) {
+    if (isSessionLoading || parcels.isLoading) {
         return (
             <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
                 <StatCardSkeleton />

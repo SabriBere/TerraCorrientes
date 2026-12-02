@@ -2,6 +2,7 @@
 
 import type {
     ChangeEventHandler,
+    ReactNode,
     TextareaHTMLAttributes,
 } from "react";
 
@@ -12,6 +13,7 @@ type TextAreaProps = Omit<
     id: string;
     label: string;
     hint?: string;
+    labelEnd?: ReactNode;
     error?: string;
     value: string;
     onChange: ChangeEventHandler<HTMLTextAreaElement>;
@@ -22,6 +24,7 @@ const TextArea = ({
     id,
     label,
     hint,
+    labelEnd,
     error,
     required,
     maxLength,
@@ -47,17 +50,24 @@ const TextArea = ({
         <div
             className={`flex w-full min-w-0 flex-col gap-[8px] ${containerClassName}`}
         >
-            <label
-                htmlFor={id}
-                className="mb-2 block text-left text-base font-semibold text-text tablet:text-lg"
-            >
-                {required && (
-                    <span className="mr-1 text-error" aria-hidden="true">
-                        *
+            <div className="mb-2 flex items-center justify-between gap-4">
+                <label
+                    htmlFor={id}
+                    className="block text-left text-[14px] font-semibold text-text tablet:text-[16px]"
+                >
+                    {required && (
+                        <span className="mr-1 text-error" aria-hidden="true">
+                            *
+                        </span>
+                    )}
+                    {label}
+                </label>
+                {labelEnd && (
+                    <span className="shrink-0 text-[14px] font-normal text-soft">
+                        {labelEnd}
                     </span>
                 )}
-                {label}
-            </label>
+            </div>
 
             <textarea
                 {...rest}
@@ -71,12 +81,12 @@ const TextArea = ({
                 aria-invalid={invalid || undefined}
                 aria-describedby={message ? messageId : undefined}
                 className={[
-                    "block min-h-[96px] w-full resize-y rounded-[14px] border bg-[#0c100f] px-[14px] py-[13px]",
-                    "text-[15px] leading-[1.5] text-[#eaece6] outline-none placeholder:text-[#6f7a70]",
+                    "block min-h-[96px] w-full resize-y rounded-[20px] border-2 bg-surface-sunken px-[20px] py-[16px]",
+                    "text-[16px] leading-[1.5] text-text-strong outline-none placeholder:text-soft",
                     "transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none",
                     invalid
-                        ? "border-[#eb9a82] focus:shadow-[0_0_0_3px_#eb9a821f]"
-                        : "border-[#3a463a] focus:border-[#c3d9a7] focus:shadow-[0_0_0_3px_#a8ca801f]",
+                        ? "border-error focus:shadow-[0_0_0_6px_color-mix(in_srgb,var(--tc-error)_16%,transparent)]"
+                        : "border-line-strong hover:border-soft focus:border-sage focus:shadow-[0_0_0_6px_color-mix(in_srgb,var(--tc-sage)_16%,transparent)]",
                     "disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50",
                     className,
                 ]
@@ -87,11 +97,11 @@ const TextArea = ({
             {message && (
                 <p
                     id={messageId}
-                    className={`m-0 flex items-center gap-[6px] text-[12.5px] ${invalid ? "font-medium text-[#eb9a82]" : "text-[#7d887d]"}`}
+                    className={`m-0 flex items-center gap-[6px] text-[12.5px] ${invalid ? "font-medium text-error" : "text-soft"}`}
                 >
                     {invalid && (
                         <span
-                            className="grid size-[14px] place-items-center rounded-full bg-[#eb9a82] text-[10px] font-bold text-[#1d1411]"
+                            className="grid size-[14px] place-items-center rounded-full bg-error text-[10px] font-bold text-ink"
                             aria-hidden="true"
                         >
                             !
