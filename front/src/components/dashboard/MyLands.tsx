@@ -61,7 +61,7 @@ const MyLands = () => {
             ) : terrains.length ? (
                 <OverviewPanel
                     title="Mis terrenos"
-                    href="/dashboard/terrenos"
+                    href="/parcels"
                     className="min-h-[236px] laptop:col-start-1 laptop:row-start-1 laptop:row-span-2"
                 >
                     <ul className="divide-y divide-line">
