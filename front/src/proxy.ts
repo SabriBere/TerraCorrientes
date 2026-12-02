@@ -5,6 +5,11 @@ import {
 } from "@/lib/auth/constants";
 
 const AUTH_ROUTES = new Set(["/login", "/register"]);
+const isProtectedRoute = (pathname: string) =>
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
+    pathname === "/parcels" ||
+    pathname.startsWith("/parcels/");
 
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
@@ -13,7 +18,7 @@ export function proxy(request: NextRequest) {
         request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value
     );
 
-    if (pathname.startsWith("/dashboard") && !hasSession) {
+    if (isProtectedRoute(pathname) && !hasSession) {
         return NextResponse.redirect(new URL("/login", request.url));
     }
 
@@ -25,5 +30,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/dashboard/:path*", "/login", "/register"],
+    matcher: ["/dashboard/:path*", "/parcels/:path*", "/login", "/register"],
 };
