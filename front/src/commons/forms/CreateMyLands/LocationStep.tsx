@@ -76,6 +76,68 @@ const LocationStep = () => {
                 />
             </div>
 
+            <div className="mt-[24px] grid gap-[24px] tablet:grid-cols-2">
+                <InputNumber
+                    id="latitude"
+                    {...register("latitude", {
+                        required: "Ingresá la latitud del terreno.",
+                        validate: (value) => {
+                            const latitude = Number(value);
+                            return (
+                                (Number.isFinite(latitude) &&
+                                    latitude >= -90 &&
+                                    latitude <= 90) ||
+                                "La latitud debe estar entre -90 y 90."
+                            );
+                        },
+                    })}
+                    label="Latitud"
+                    placeholder="Ej.: -27.4692"
+                    min={-90}
+                    max={90}
+                    step="any"
+                    required
+                    error={errors.latitude?.message}
+                />
+
+                <InputNumber
+                    id="longitude"
+                    {...register("longitude", {
+                        required: "Ingresá la longitud del terreno.",
+                        validate: (value) => {
+                            const longitude = Number(value);
+                            return (
+                                (Number.isFinite(longitude) &&
+                                    longitude >= -180 &&
+                                    longitude <= 180) ||
+                                "La longitud debe estar entre -180 y 180."
+                            );
+                        },
+                    })}
+                    label="Longitud"
+                    placeholder="Ej.: -58.8306"
+                    min={-180}
+                    max={180}
+                    step="any"
+                    required
+                    error={errors.longitude?.message}
+                />
+            </div>
+
+            <div
+                role="note"
+                className="mt-[16px] flex items-start gap-[12px] rounded-[16px] border border-line-strong bg-surface px-[16px] py-[14px] text-[13px] leading-[1.5] text-text-muted"
+            >
+                <span className="mt-[1px] shrink-0 text-water">
+                    <Info width={20} height={20} />
+                </span>
+                <p>
+                    La cobertura actual comprende la Ciudad de Corrientes y sus
+                    alrededores: latitud entre -27.75 y -27.38, y longitud entre
+                    -58.90 y -58.55.
+                </p>
+            </div>
+
             <Input
                 id="location-reference"
                 {...register("locationReference")}

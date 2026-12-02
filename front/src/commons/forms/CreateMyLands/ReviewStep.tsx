@@ -100,6 +100,8 @@ const ReviewStep = ({
                                 ? `${values.areaHectares} ha`
                                 : "",
                         },
+                        { label: "Latitud", value: values.latitude },
+                        { label: "Longitud", value: values.longitude },
                     ]}
                 />
                 <ReviewSection

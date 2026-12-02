@@ -19,6 +19,7 @@ const InputNumber = ({
     label,
     suffix,
     optional = false,
+    required = false,
     error,
     onChange,
     containerClassName,
@@ -40,6 +41,11 @@ const InputNumber = ({
                     htmlFor={id}
                     className="text-[14px] font-semibold text-text tablet:text-[16px]"
                 >
+                    {required && (
+                        <span className="mr-1 text-error" aria-hidden="true">
+                            *
+                        </span>
+                    )}
                     {label}
                 </label>
                 {optional && (
@@ -62,6 +68,7 @@ const InputNumber = ({
                     {...inputProps}
                     id={id}
                     type="number"
+                    required={required}
                     min={min}
                     step={step}
                     inputMode="decimal"

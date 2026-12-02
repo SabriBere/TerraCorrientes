@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMyLandStore } from "@/store/MyLandSlice";
 import { Close } from "@/styles/icons";
 import Button from "@/commons/buttons/Button";
+import { toast } from "@/commons/toast/Toast";
+import { createParcel, ParcelClientError } from "@/lib/parcels/client";
 import LocationStep from "@/commons/forms/CreateMyLands/LocationStep";
 import CharacteristicsStep from "@/commons/forms/CreateMyLands/CharacteristicsStep";
 import ReviewStep from "@/commons/forms/CreateMyLands/ReviewStep";
@@ -14,28 +17,76 @@ import {
 
 const steps = ["Ubicación", "Características", "Revisión"];
 
+const getCreateParcelErrorMessage = (error: unknown) => {
+    if (!(error instanceof ParcelClientError)) {
+        return "Ocurrió un error inesperado. Intentá nuevamente.";
+    }
+
+    if (error.message.includes("fuera del área de cobertura")) {
+        return "Las coordenadas están fuera del área de cobertura actual.";
+    }
+
+    if (error.message.length > 120) {
+        return "Revisá los datos ingresados e intentá nuevamente.";
+    }
+
+    return error.message;
+};
+
 const CreateMyLands = () => {
     const [currentStep, setCurrentStep] = useState(0);
     const [highestStepReached, setHighestStepReached] = useState(0);
     const [showDiscardConfirmation, setShowDiscardConfirmation] =
         useState(false);
+
     const form = useForm<LandFormValues>({
         defaultValues: landFormDefaultValues,
         mode: "onTouched",
         shouldUnregister: false,
     });
+
     const {
         formState: { isDirty },
         reset,
         trigger,
+        handleSubmit,
     } = form;
+
+    const queryClient = useQueryClient();
     const isOpen = useMyLandStore((state) => state.isCreateMyLandModalOpen);
     const closeModal = useMyLandStore((state) => state.closeCreateMyLandModal);
+
+    const createParcelMutation = useMutation({
+        mutationFn: createParcel,
+        onSuccess: (parcel) => {
+            void queryClient.invalidateQueries({ queryKey: ["parcels"] });
+            reset(landFormDefaultValues);
+            setCurrentStep(0);
+            setHighestStepReached(0);
+            closeModal();
+            toast.success({
+                title: "Terreno guardado",
+                message: `${parcel.name} se creó correctamente.`,
+            });
+        },
+        onError: (error) => {
+            toast.error({
+                title: "No pudimos guardar el terreno",
+                message: getCreateParcelErrorMessage(error),
+            });
+        },
+    });
 
     const handleContinue = async () => {
         if (currentStep === 0) {
             const isLocationValid = await trigger(
-                ["landName", "department", "areaHectares"],
+                [
+                    "landName",
+                    "department",
+                    "areaHectares",
+                    "latitude",
+                    "longitude",
+                ],
                 { shouldFocus: true }
             );
             if (!isLocationValid) return;
@@ -45,6 +96,17 @@ const CreateMyLands = () => {
         setCurrentStep(nextStep);
         setHighestStepReached((step) => Math.max(step, nextStep));
     };
+
+    const handleSave = handleSubmit((values) => {
+        createParcelMutation.mutate({
+            name: values.landName.trim(),
+            latitude: Number(values.latitude),
+            longitude: Number(values.longitude),
+            ...(values.areaHectares
+                ? { areaHectares: Number(values.areaHectares) }
+                : {}),
+        });
+    });
 
     const handleRequestClose = useCallback(() => {
         if (isDirty) {
@@ -239,7 +301,14 @@ const CreateMyLands = () => {
                                     Paso {currentStep + 1} de {steps.length}
                                 </span>
                                 <Button
-                                    onClick={handleContinue}
+                                    onClick={
+                                        currentStep === steps.length - 1
+                                            ? handleSave
+                                            : handleContinue
+                                    }
+                                    loading={createParcelMutation.isPending}
+                                    loadingLabel="Guardando..."
+                                    disabled={createParcelMutation.isPending}
                                     className="max-mobile:px-[18px] max-mobile:text-[14px]"
                                 >
                                     {currentStep === steps.length - 1

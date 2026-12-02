@@ -2,6 +2,8 @@ export type LandFormValues = {
     landName: string;
     department: string;
     areaHectares: string;
+    latitude: string;
+    longitude: string;
     locationReference: string;
     currentUse: string;
     analysisReason: string;
@@ -16,6 +18,8 @@ export const landFormDefaultValues: LandFormValues = {
     landName: "",
     department: "",
     areaHectares: "",
+    latitude: "",
+    longitude: "",
     locationReference: "",
     currentUse: "",
     analysisReason: "",
