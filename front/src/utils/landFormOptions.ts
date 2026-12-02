@@ -26,3 +26,19 @@ export const floodHistoryOptions = [
     "No se observaron inundaciones",
     "Se desconoce si hubo inundaciones",
 ];
+
+export const waterSourceOptions = [
+    "Arroyo o río",
+    "Laguna o estero",
+    "Pozo o perforación",
+    "Tajamar o reservorio",
+];
+
+export const infrastructureOptions = [
+    "Alambrado",
+    "Electricidad",
+    "Galpón",
+    "Vivienda",
+    "Corrales",
+    "Caminos internos",
+];

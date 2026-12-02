@@ -5,7 +5,7 @@ import { ExternalLink, Plus } from "@/styles/icons";
 import { formatDashboardDate, getGreeting } from "@/utils/dashboardDate";
 import { getParcels } from "@/lib/parcels/client";
 import Button from "@/commons/buttons/Button";
-import CreateMyLands from "@/commons/forms/CreateMyLands";
+import CreateMyLands from "@/commons/forms/CreateMyLands/CreateMyLands";
 import useSession from "@/hooks/useSession";
 import { useMyLandStore } from "@/store/MyLandSlice";
 
