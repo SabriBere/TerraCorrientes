@@ -17,13 +17,13 @@ export const navSections: {
     icon: ComponentType<IconProps>;
 }[] = [
     { key: "panel", label: "Panel", href: "/dashboard", icon: Home },
+    { key: "terrenos", label: "Mis terrenos", href: "/parcels", icon: Terrain },
     {
         key: "explorar",
         label: "Explorador",
         href: "/dashboard/explorar",
         icon: MapFolded,
     },
-    { key: "terrenos", label: "Mis terrenos", href: "/parcels", icon: Terrain },
     {
         key: "analisis",
         label: "Análisis e historial",

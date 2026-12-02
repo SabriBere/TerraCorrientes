@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Close, LogOut, Menu } from "@/styles/icons";
 import TerraCorrientesLogo from "@/ilustrations/TerraCorrientesLogo";
-import ButtonChips from "@/commons/buttons/ButtonChips";
+// import ButtonChips from "@/commons/buttons/ButtonChips";
 import ButtonIcon from "@/commons/buttons/ButtonIcon";
 import Button from "@/commons/buttons/Button";
 import Link from "next/link";
@@ -14,7 +14,7 @@ type NavbarProps = {
 };
 
 export default function Navbar({ showLandingLinks = false }: NavbarProps) {
-    const [language, setLanguage] = useState<string>("ES");
+    // const [language, setLanguage] = useState<string>("ES");
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const userMenuRef = useRef<HTMLDivElement>(null);
@@ -47,14 +47,14 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
         { name: "FAQ", href: "#faq" },
     ];
 
-    const languageOptions = [
-        { label: "ES", value: "ES" },
-        { label: "EN", value: "EN" },
-    ];
+    // const languageOptions = [
+    //     { label: "ES", value: "ES" },
+    //     { label: "EN", value: "EN" },
+    // ];
 
-    const handleLanguageChange = (language: string) => {
-        setLanguage(language);
-    };
+    // const handleLanguageChange = (language: string) => {
+    //     setLanguage(language);
+    // };
 
     const closeMenu = () => setIsMenuOpen(false);
 
@@ -102,12 +102,12 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
                 </div>
 
                 <div className="flex items-center gap-9 max-desktop:hidden">
-                    <ButtonChips
+                    {/* <ButtonChips
                         options={languageOptions}
                         value={language}
                         onChange={handleLanguageChange}
                         ariaLabel="Seleccionar idioma"
-                    />
+                    /> */}
 
                     {user ? (
                         <div
@@ -224,13 +224,13 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
                         showLandingLinks ? "border-t border-line pt-5" : "",
                     ].join(" ")}
                 >
-                    <ButtonChips
+                    {/* <ButtonChips
                         options={languageOptions}
                         value={language}
                         onChange={handleLanguageChange}
                         ariaLabel="Seleccionar idioma"
                         className="self-start"
-                    />
+                    /> */}
 
                     {user ? (
                         <Link
