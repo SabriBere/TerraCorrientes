@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -145,7 +146,11 @@ builder.Services.AddScoped<IParcelService, ParcelService>();
 builder.Services.AddScoped<IPdfReportService, PdfReportService>();
 
 // 5. Configuración de Controladores
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 // 6. Configuración de OpenAPI + Esquema Bearer JWT para Swagger UI
 builder.Services.AddOpenApi(options =>

@@ -81,6 +81,26 @@ public class ParcelsController : ControllerBase
     }
 
     /// <summary>
+    /// Actualiza los datos de una parcela existente del usuario autenticado.
+    /// </summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(ParcelDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateParcel(Guid id, [FromBody] UpdateParcelDto dto)
+    {
+        var userId = GetUserId();
+        var parcel = await _parcelService.UpdateParcelAsync(id, userId, dto);
+
+        if (parcel == null)
+        {
+            return NotFound(new { message = "Parcela no encontrada o no pertenece al usuario." });
+        }
+
+        return Ok(parcel);
+    }
+
+    /// <summary>
     /// Genera y descarga el informe técnico oficial de la parcela en formato PDF.
     /// </summary>
     [HttpGet("{id:guid}/report")]

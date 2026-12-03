@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using TerraCorrientes.BusinessLayer.DTOs.Soils;
+using TerraCorrientes.DataAccessLayer.Enums;
 
 namespace TerraCorrientes.BusinessLayer.DTOs.Parcels;
 
@@ -25,6 +26,77 @@ public class CreateParcelDto
     public double AreaHectares { get; set; } = 1.0;
 
     public string? BoundaryGeoJson { get; set; }
+
+    [StringLength(100)]
+    public string? Department { get; set; }
+
+    [EnumDataType(typeof(LandUseType))]
+    public LandUseType CurrentUse { get; set; } = LandUseType.Unknown;
+
+    [EnumDataType(typeof(LandUseType))]
+    public LandUseType Purpose { get; set; } = LandUseType.Unknown;
+
+    [EnumDataType(typeof(AvailabilityStatus))]
+    public AvailabilityStatus Access { get; set; } = AvailabilityStatus.Unknown;
+
+    [EnumDataType(typeof(AvailabilityStatus))]
+    public AvailabilityStatus Water { get; set; } = AvailabilityStatus.Unknown;
+
+    [EnumDataType(typeof(AvailabilityStatus))]
+    public AvailabilityStatus Infrastructure { get; set; } = AvailabilityStatus.Unknown;
+
+    [EnumDataType(typeof(UserFloodingStatus))]
+    public UserFloodingStatus Flooding { get; set; } = UserFloodingStatus.Unknown;
+
+    [StringLength(1000)]
+    public string? Notes { get; set; }
+}
+
+public class UpdateParcelDto
+{
+    [Required(ErrorMessage = "El nombre de la parcela es requerido")]
+    [StringLength(100, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [StringLength(50)]
+    public string? CadastralId { get; set; }
+
+    [Required(ErrorMessage = "La latitud es requerida")]
+    [Range(-90.0, 90.0, ErrorMessage = "Latitud inválida")]
+    public double? Latitude { get; set; }
+
+    [Required(ErrorMessage = "La longitud es requerida")]
+    [Range(-180.0, 180.0, ErrorMessage = "Longitud inválida")]
+    public double? Longitude { get; set; }
+
+    [Range(0.01, 1_000_000.0, ErrorMessage = "La superficie debe ser mayor a 0 hectáreas")]
+    public double AreaHectares { get; set; } = 1.0;
+
+    public string? BoundaryGeoJson { get; set; }
+
+    [StringLength(100)]
+    public string? Department { get; set; }
+
+    [EnumDataType(typeof(LandUseType))]
+    public LandUseType CurrentUse { get; set; } = LandUseType.Unknown;
+
+    [EnumDataType(typeof(LandUseType))]
+    public LandUseType Purpose { get; set; } = LandUseType.Unknown;
+
+    [EnumDataType(typeof(AvailabilityStatus))]
+    public AvailabilityStatus Access { get; set; } = AvailabilityStatus.Unknown;
+
+    [EnumDataType(typeof(AvailabilityStatus))]
+    public AvailabilityStatus Water { get; set; } = AvailabilityStatus.Unknown;
+
+    [EnumDataType(typeof(AvailabilityStatus))]
+    public AvailabilityStatus Infrastructure { get; set; } = AvailabilityStatus.Unknown;
+
+    [EnumDataType(typeof(UserFloodingStatus))]
+    public UserFloodingStatus Flooding { get; set; } = UserFloodingStatus.Unknown;
+
+    [StringLength(1000)]
+    public string? Notes { get; set; }
 }
 
 public class ParcelListDto
@@ -39,7 +111,9 @@ public class ParcelListDto
     public string DominantSoilName { get; set; } = string.Empty;
     public int AgriculturalScore { get; set; }
     public int LivestockScore { get; set; }
+    public string AssessmentStatus { get; set; } = "Sin evaluar";
     public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 }
 
 public class ParcelDetailDto
@@ -51,7 +125,16 @@ public class ParcelDetailDto
     public double Longitude { get; set; }
     public double AreaHectares { get; set; }
     public string? BoundaryGeoJson { get; set; }
+    public string? Department { get; set; }
+    public LandUseType CurrentUse { get; set; }
+    public LandUseType Purpose { get; set; }
+    public AvailabilityStatus Access { get; set; }
+    public AvailabilityStatus Water { get; set; }
+    public AvailabilityStatus Infrastructure { get; set; }
+    public UserFloodingStatus Flooding { get; set; }
+    public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     public SoilAnalysisResultDto? LatestAssessment { get; set; }
 
     [JsonIgnore]

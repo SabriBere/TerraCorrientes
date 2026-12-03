@@ -23,7 +23,7 @@ public class ParcelService : IParcelService
 
     public async Task<ParcelDetailDto> CreateParcelAsync(string userId, CreateParcelDto dto)
     {
-        SoilAnalysisResultDto assessmentResult;
+        SoilAnalysisResultDto? assessmentResult = null;
         double effectiveLatitude;
         double effectiveLongitude;
         double effectiveAreaHectares;
@@ -40,18 +40,28 @@ public class ParcelService : IParcelService
                 );
             }
 
-            assessmentResult = await _soilAnalysisService.AnalyzePolygonAsync(
-                new AnalyzePolygonRequestDto
-                {
-                    Coordinates = coordinates,
-                    ParcelName = dto.Name,
-                    CadastralId = dto.CadastralId,
-                }
-            );
+            try
+            {
+                assessmentResult = await _soilAnalysisService.AnalyzePolygonAsync(
+                    new AnalyzePolygonRequestDto
+                    {
+                        Coordinates = coordinates,
+                        ParcelName = dto.Name,
+                        CadastralId = dto.CadastralId,
+                    }
+                );
 
-            effectiveLatitude = assessmentResult.Latitude;
-            effectiveLongitude = assessmentResult.Longitude;
-            effectiveAreaHectares = assessmentResult.AreaHectares;
+                effectiveLatitude = assessmentResult.Latitude;
+                effectiveLongitude = assessmentResult.Longitude;
+                effectiveAreaHectares = assessmentResult.AreaHectares;
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                // Fuera de cobertura: guardar el terreno igual sin evaluación inicial
+                effectiveLatitude = dto.Latitude ?? coordinates[0].Latitude!.Value;
+                effectiveLongitude = dto.Longitude ?? coordinates[0].Longitude!.Value;
+                effectiveAreaHectares = dto.AreaHectares;
+            }
         }
         else
         {
@@ -60,15 +70,22 @@ public class ParcelService : IParcelService
                 throw new ArgumentException("La latitud y longitud son requeridas.");
             }
 
-            assessmentResult = await _soilAnalysisService.AnalyzePointAsync(
-                new AnalyzePointRequestDto
-                {
-                    Latitude = dto.Latitude,
-                    Longitude = dto.Longitude,
-                    ParcelName = dto.Name,
-                    EstimatedAreaHectares = dto.AreaHectares,
-                }
-            );
+            try
+            {
+                assessmentResult = await _soilAnalysisService.AnalyzePointAsync(
+                    new AnalyzePointRequestDto
+                    {
+                        Latitude = dto.Latitude,
+                        Longitude = dto.Longitude,
+                        ParcelName = dto.Name,
+                        EstimatedAreaHectares = dto.AreaHectares,
+                    }
+                );
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                // Fuera de cobertura: guardar el terreno igual sin evaluación inicial
+            }
 
             effectiveLatitude = dto.Latitude.Value;
             effectiveLongitude = dto.Longitude.Value;
@@ -84,40 +101,40 @@ public class ParcelService : IParcelService
             Longitude = effectiveLongitude,
             AreaHectares = effectiveAreaHectares,
             BoundaryGeoJson = dto.BoundaryGeoJson,
+            Department = dto.Department?.Trim(),
+            CurrentUse = dto.CurrentUse,
+            Purpose = dto.Purpose,
+            Access = dto.Access,
+            Water = dto.Water,
+            Infrastructure = dto.Infrastructure,
+            Flooding = dto.Flooding,
+            Notes = dto.Notes?.Trim(),
             CreatedAt = DateTime.UtcNow,
         };
 
-        var assessment = new ParcelAssessment
+        if (assessmentResult != null)
         {
-            Parcel = parcel,
-            DominantSoilUnitId = assessmentResult.DominantSoilUnit.Id,
-            AgriculturalScore = assessmentResult.AgriculturalScore,
-            LivestockScore = assessmentResult.LivestockScore,
-            ForestryScore = assessmentResult.ForestryScore,
-            CarryingCapacity = assessmentResult.CarryingCapacity,
-            ExecutiveSummary = assessmentResult.ExecutiveSummary,
-            LimitingFactors = assessmentResult.LimitingFactors,
-            RecommendedActions = assessmentResult.RecommendedActions,
-            EvaluatedAt = DateTime.UtcNow,
-        };
+            var assessment = new ParcelAssessment
+            {
+                Parcel = parcel,
+                DominantSoilUnitId = assessmentResult.DominantSoilUnit.Id,
+                AgriculturalScore = assessmentResult.AgriculturalScore,
+                LivestockScore = assessmentResult.LivestockScore,
+                ForestryScore = assessmentResult.ForestryScore,
+                CarryingCapacity = assessmentResult.CarryingCapacity,
+                ExecutiveSummary = assessmentResult.ExecutiveSummary,
+                LimitingFactors = assessmentResult.LimitingFactors,
+                RecommendedActions = assessmentResult.RecommendedActions,
+                EvaluatedAt = DateTime.UtcNow,
+            };
 
-        parcel.Assessments.Add(assessment);
+            parcel.Assessments.Add(assessment);
+        }
 
         await _parcelRepository.AddAsync(parcel);
         await _parcelRepository.SaveChangesAsync();
 
-        return new ParcelDetailDto
-        {
-            Id = parcel.Id,
-            Name = parcel.Name,
-            CadastralId = parcel.CadastralId,
-            Latitude = parcel.Latitude,
-            Longitude = parcel.Longitude,
-            AreaHectares = parcel.AreaHectares,
-            BoundaryGeoJson = parcel.BoundaryGeoJson,
-            CreatedAt = parcel.CreatedAt,
-            LatestAssessment = assessmentResult,
-        };
+        return MapToDetailDto(parcel, assessmentResult);
     }
 
     public async Task<IReadOnlyList<ParcelListDto>> GetUserParcelsAsync(string userId)
@@ -130,6 +147,13 @@ public class ParcelService : IParcelService
                 var latestAssessment = p
                     .Assessments.OrderByDescending(a => a.EvaluatedAt)
                     .FirstOrDefault();
+
+                var assessmentStatus = latestAssessment == null
+                    ? "Sin evaluar"
+                    : (p.UpdatedAt.HasValue && p.UpdatedAt.Value > latestAssessment.EvaluatedAt
+                        ? "Desactualizada"
+                        : "Vigente");
+
                 return new ParcelListDto
                 {
                     Id = p.Id,
@@ -142,7 +166,9 @@ public class ParcelService : IParcelService
                     DominantSoilName = latestAssessment?.DominantSoilUnit?.Name ?? "No evaluado",
                     AgriculturalScore = latestAssessment?.AgriculturalScore ?? 0,
                     LivestockScore = latestAssessment?.LivestockScore ?? 0,
+                    AssessmentStatus = assessmentStatus,
                     CreatedAt = p.CreatedAt,
+                    UpdatedAt = p.UpdatedAt,
                 };
             })
             .ToList();
@@ -195,6 +221,97 @@ public class ParcelService : IParcelService
             BoundaryGeoJson = parcel.BoundaryGeoJson,
             CreatedAt = parcel.CreatedAt,
             LatestAssessment = assessmentDto,
+            OwnerName = parcel.User?.FullName,
+            OwnerEmail = parcel.User?.Email,
+        };
+    }
+
+    public async Task<ParcelDetailDto?> UpdateParcelAsync(Guid id, string userId, UpdateParcelDto dto)
+    {
+        var parcel = await _parcelRepository.GetWithAssessmentAsync(id);
+
+        if (parcel == null || parcel.UserId != userId)
+        {
+            return null;
+        }
+
+        parcel.Name = dto.Name.Trim();
+        parcel.CadastralId = dto.CadastralId?.Trim();
+        parcel.Latitude = dto.Latitude!.Value;
+        parcel.Longitude = dto.Longitude!.Value;
+        parcel.AreaHectares = dto.AreaHectares;
+        parcel.BoundaryGeoJson = dto.BoundaryGeoJson;
+        parcel.Department = dto.Department?.Trim();
+        parcel.CurrentUse = dto.CurrentUse;
+        parcel.Purpose = dto.Purpose;
+        parcel.Access = dto.Access;
+        parcel.Water = dto.Water;
+        parcel.Infrastructure = dto.Infrastructure;
+        parcel.Flooding = dto.Flooding;
+        parcel.Notes = dto.Notes?.Trim();
+        parcel.UpdatedAt = DateTime.UtcNow;
+
+        _parcelRepository.Update(parcel);
+        await _parcelRepository.SaveChangesAsync();
+
+        var latestAssessment = parcel
+            .Assessments.OrderByDescending(a => a.EvaluatedAt)
+            .FirstOrDefault();
+
+        SoilAnalysisResultDto? latestAssessmentDto = null;
+        if (latestAssessment != null)
+        {
+            latestAssessmentDto = new SoilAnalysisResultDto
+            {
+                Latitude = parcel.Latitude,
+                Longitude = parcel.Longitude,
+                AreaHectares = parcel.AreaHectares,
+                DominantSoilUnit = SoilAnalysisService.MapToDto(latestAssessment.DominantSoilUnit!),
+                AgriculturalScore = latestAssessment.AgriculturalScore,
+                LivestockScore = latestAssessment.LivestockScore,
+                ForestryScore = latestAssessment.ForestryScore,
+                CarryingCapacity = latestAssessment.CarryingCapacity,
+                ExecutiveSummary = latestAssessment.ExecutiveSummary,
+                LimitingFactors = latestAssessment.LimitingFactors,
+                RecommendedActions = latestAssessment.RecommendedActions,
+                RecommendedCropList = SoilAnalysisService.SplitItems(
+                    latestAssessment.DominantSoilUnit!.RecommendedCrops
+                ),
+                RecommendedPastureList = SoilAnalysisService.SplitItems(
+                    latestAssessment.DominantSoilUnit.RecommendedPastures
+                ),
+                EvaluatedAt = latestAssessment.EvaluatedAt,
+            };
+        }
+
+        return MapToDetailDto(parcel, latestAssessmentDto);
+    }
+
+    private static ParcelDetailDto MapToDetailDto(
+        Parcel parcel,
+        SoilAnalysisResultDto? latestAssessment
+    )
+    {
+        return new ParcelDetailDto
+        {
+            Id = parcel.Id,
+            Name = parcel.Name,
+            CadastralId = parcel.CadastralId,
+            Latitude = parcel.Latitude,
+            Longitude = parcel.Longitude,
+            AreaHectares = parcel.AreaHectares,
+            BoundaryGeoJson = parcel.BoundaryGeoJson,
+            Department = parcel.Department,
+            CurrentUse = parcel.CurrentUse,
+            Purpose = parcel.Purpose,
+            Access = parcel.Access,
+            Water = parcel.Water,
+            Infrastructure = parcel.Infrastructure,
+            Flooding = parcel.Flooding,
+            Notes = parcel.Notes,
+            CreatedAt = parcel.CreatedAt,
+            UpdatedAt = parcel.UpdatedAt,
+            LatestAssessment = latestAssessment,
             OwnerName = parcel.User?.FullName,
             OwnerEmail = parcel.User?.Email,
         };
