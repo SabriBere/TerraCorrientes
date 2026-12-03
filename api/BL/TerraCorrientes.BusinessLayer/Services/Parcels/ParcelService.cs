@@ -1,5 +1,6 @@
 using TerraCorrientes.BusinessLayer.DTOs.Parcels;
 using TerraCorrientes.BusinessLayer.DTOs.Soils;
+using TerraCorrientes.BusinessLayer.Mappers.Parcels;
 using TerraCorrientes.BusinessLayer.Services.Interfaces;
 using TerraCorrientes.BusinessLayer.Services.SoilAnalysis;
 using TerraCorrientes.DataAccessLayer.Models;
@@ -102,12 +103,13 @@ public class ParcelService : IParcelService
             AreaHectares = effectiveAreaHectares,
             BoundaryGeoJson = dto.BoundaryGeoJson,
             Department = dto.Department?.Trim(),
+            NearbyReference = dto.NearbyReference?.Trim(),
             CurrentUse = dto.CurrentUse,
-            Purpose = dto.Purpose,
-            Access = dto.Access,
-            Water = dto.Water,
-            Infrastructure = dto.Infrastructure,
-            Flooding = dto.Flooding,
+            AnalysisReason = dto.AnalysisReason,
+            AccessType = dto.AccessType,
+            FloodHistory = dto.FloodHistory,
+            WaterSources = dto.WaterSources?.ToList() ?? [],
+            ExistingInfrastructure = dto.ExistingInfrastructure?.ToList() ?? [],
             Notes = dto.Notes?.Trim(),
             CreatedAt = DateTime.UtcNow,
         };
@@ -137,11 +139,19 @@ public class ParcelService : IParcelService
         return MapToDetailDto(parcel, assessmentResult);
     }
 
-    public async Task<IReadOnlyList<ParcelListDto>> GetUserParcelsAsync(string userId)
+    public async Task<PagedResultDto<ParcelListDto>> GetUserParcelsAsync(
+        string userId,
+        ParcelQueryDto query
+    )
     {
-        var parcels = await _parcelRepository.GetByUserIdAsync(userId);
+        var (parcels, totalCount) = await _parcelRepository.GetPagedByUserIdAsync(
+            userId,
+            query.Page,
+            query.PageSize,
+            query.Search
+        );
 
-        return parcels
+        var items = parcels
             .Select(p =>
             {
                 var latestAssessment = p
@@ -172,6 +182,15 @@ public class ParcelService : IParcelService
                 };
             })
             .ToList();
+
+        return new PagedResultDto<ParcelListDto>
+        {
+            Items = items,
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)query.PageSize),
+        };
     }
 
     public async Task<ParcelDetailDto?> GetParcelByIdAsync(Guid id, string userId)
@@ -210,48 +229,21 @@ public class ParcelService : IParcelService
             };
         }
 
-        return new ParcelDetailDto
-        {
-            Id = parcel.Id,
-            Name = parcel.Name,
-            CadastralId = parcel.CadastralId,
-            Latitude = parcel.Latitude,
-            Longitude = parcel.Longitude,
-            AreaHectares = parcel.AreaHectares,
-            BoundaryGeoJson = parcel.BoundaryGeoJson,
-            CreatedAt = parcel.CreatedAt,
-            LatestAssessment = assessmentDto,
-            OwnerName = parcel.User?.FullName,
-            OwnerEmail = parcel.User?.Email,
-        };
+        return MapToDetailDto(parcel, assessmentDto);
     }
 
-    public async Task<ParcelDetailDto?> UpdateParcelAsync(Guid id, string userId, UpdateParcelDto dto)
+    public async Task<ParcelDetailDto?> PatchParcelAsync(Guid id, string userId, PatchParcelDto dto)
     {
-        var parcel = await _parcelRepository.GetWithAssessmentAsync(id);
+        var parcel = await _parcelRepository.GetTrackedWithAssessmentAsync(id);
 
         if (parcel == null || parcel.UserId != userId)
         {
             return null;
         }
 
-        parcel.Name = dto.Name.Trim();
-        parcel.CadastralId = dto.CadastralId?.Trim();
-        parcel.Latitude = dto.Latitude!.Value;
-        parcel.Longitude = dto.Longitude!.Value;
-        parcel.AreaHectares = dto.AreaHectares;
-        parcel.BoundaryGeoJson = dto.BoundaryGeoJson;
-        parcel.Department = dto.Department?.Trim();
-        parcel.CurrentUse = dto.CurrentUse;
-        parcel.Purpose = dto.Purpose;
-        parcel.Access = dto.Access;
-        parcel.Water = dto.Water;
-        parcel.Infrastructure = dto.Infrastructure;
-        parcel.Flooding = dto.Flooding;
-        parcel.Notes = dto.Notes?.Trim();
+        ParcelPatchMapper.Apply(parcel, dto);
         parcel.UpdatedAt = DateTime.UtcNow;
 
-        _parcelRepository.Update(parcel);
         await _parcelRepository.SaveChangesAsync();
 
         var latestAssessment = parcel
@@ -302,12 +294,13 @@ public class ParcelService : IParcelService
             AreaHectares = parcel.AreaHectares,
             BoundaryGeoJson = parcel.BoundaryGeoJson,
             Department = parcel.Department,
+            NearbyReference = parcel.NearbyReference,
             CurrentUse = parcel.CurrentUse,
-            Purpose = parcel.Purpose,
-            Access = parcel.Access,
-            Water = parcel.Water,
-            Infrastructure = parcel.Infrastructure,
-            Flooding = parcel.Flooding,
+            AnalysisReason = parcel.AnalysisReason,
+            AccessType = parcel.AccessType,
+            FloodHistory = parcel.FloodHistory,
+            WaterSources = parcel.WaterSources.ToList(),
+            ExistingInfrastructure = parcel.ExistingInfrastructure.ToList(),
             Notes = parcel.Notes,
             CreatedAt = parcel.CreatedAt,
             UpdatedAt = parcel.UpdatedAt,

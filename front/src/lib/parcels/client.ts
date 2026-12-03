@@ -1,7 +1,7 @@
 import type {
     CreateParcelInput,
     ParcelDetail,
-    ParcelListItem,
+    PagedParcels,
 } from "@/services/parcel.service";
 
 export class ParcelClientError extends Error {
@@ -14,21 +14,40 @@ export class ParcelClientError extends Error {
     }
 }
 
-export const getParcels = async (): Promise<ParcelListItem[]> => {
-    const response = await fetch("/api/parcels", { cache: "no-store" });
+type GetParcelsParams = {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+};
+
+export const getParcelsByQuery = async (
+    params: GetParcelsParams = {}
+): Promise<PagedParcels> => {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.pageSize) query.set("pageSize", String(params.pageSize));
+    if (params.search?.trim()) query.set("search", params.search.trim());
+
+    const queryString = query.toString();
+    const response = await fetch(
+        `/api/parcels${queryString ? `?${queryString}` : ""}`,
+        { cache: "no-store" }
+    );
     const data = (await response.json().catch(() => null)) as
-        ParcelListItem[] | { message?: string } | null;
+        PagedParcels | { message?: string } | null;
 
     if (!response.ok) {
         const message =
-            data && !Array.isArray(data) && data.message
+            data && "message" in data && data.message
                 ? data.message
                 : "No pudimos cargar tus terrenos.";
         throw new ParcelClientError(message, response.status);
     }
 
-    return data as ParcelListItem[];
+    return data as PagedParcels;
 };
+
+export const getParcels = (): Promise<PagedParcels> => getParcelsByQuery();
 
 export const createParcel = async (
     input: CreateParcelInput

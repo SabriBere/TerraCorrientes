@@ -12,6 +12,10 @@
         <InternalsVisibleTo Include="TerraCorrientes.UnitTests" />
     </ItemGroup>
 
+    <ItemGroup>
+        <EmbeddedResource Include="Assets/Reports/*" />
+    </ItemGroup>
+
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>

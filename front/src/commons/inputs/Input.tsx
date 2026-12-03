@@ -45,24 +45,26 @@ const Input = ({
                 .filter(Boolean)
                 .join(" ")}
         >
-            <div className="mb-2 flex items-center justify-between gap-4">
-                <label
-                    htmlFor={id}
-                    className="block text-left text-[14px] font-semibold text-text tablet:text-[16px]"
-                >
-                    {required && (
-                        <span className="mr-1 text-error" aria-hidden="true">
-                            *
+            {(label || labelEnd) && (
+                <div className="mb-2 flex items-center justify-between gap-4">
+                    <label
+                        htmlFor={id}
+                        className="block text-left text-[14px] font-semibold text-text tablet:text-[16px]"
+                    >
+                        {required && (
+                            <span className="mr-1 text-error" aria-hidden="true">
+                                *
+                            </span>
+                        )}
+                        {label}
+                    </label>
+                    {labelEnd && (
+                        <span className="shrink-0 text-[14px] font-normal text-soft">
+                            {labelEnd}
                         </span>
                     )}
-                    {label}
-                </label>
-                {labelEnd && (
-                    <span className="shrink-0 text-[14px] font-normal text-soft">
-                        {labelEnd}
-                    </span>
-                )}
-            </div>
+                </div>
+            )}
             <div
                 className={[
                     "flex min-h-[58px] w-full items-center gap-[12px]",

@@ -52,8 +52,8 @@ const DashboardStats = () => {
 
     if (!parcels.isSuccess) return null;
 
-    const terrainCount = parcels.data.length;
-    const evaluationCount = parcels.data.filter(
+    const terrainCount = parcels.data.totalCount;
+    const evaluationCount = parcels.data.items.filter(
         (parcel) =>
             parcel.dominantSoilSymbol !== "N/D" &&
             parcel.dominantSoilName !== "No evaluado"

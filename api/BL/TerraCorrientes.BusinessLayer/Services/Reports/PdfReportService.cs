@@ -1,3 +1,4 @@
+using System.Reflection;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -24,6 +25,8 @@ public class PdfReportService : IPdfReportService
     {
         var assessment = parcel.LatestAssessment;
         var soil = assessment?.DominantSoilUnit;
+        var logo = LoadResourceBytes("terracorrientes-logo.png");
+        var soilLayers = LoadResourceText("terracorrientes-suelo-capas.svg");
         var emittedAtArgentina = TimeZoneInfo.ConvertTimeFromUtc(
             DateTime.UtcNow,
             ArgentinaTimeZone
@@ -41,6 +44,7 @@ public class PdfReportService : IPdfReportService
                 page.Margin(25, Unit.Point);
                 page.PageColor(Colors.White);
                 page.DefaultTextStyle(x => x.FontFamily("Lato").FontSize(10).FontColor("#142016"));
+                page.Background().Svg(soilLayers).FitArea();
 
                 // Encabezado
                 page.Header()
@@ -49,6 +53,8 @@ public class PdfReportService : IPdfReportService
                         col.Item()
                             .Row(row =>
                             {
+                                row.ConstantItem(42).Height(42).Image(logo).FitArea();
+                                row.ConstantItem(10);
                                 row.RelativeItem()
                                     .Column(headerCol =>
                                     {
@@ -473,6 +479,32 @@ public class PdfReportService : IPdfReportService
         });
 
         return document.GeneratePdf();
+    }
+
+    private static byte[] LoadResourceBytes(string fileName)
+    {
+        using var stream = OpenResource(fileName);
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
+    }
+
+    private static string LoadResourceText(string fileName)
+    {
+        using var stream = OpenResource(fileName);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private static Stream OpenResource(string fileName)
+    {
+        var assembly = typeof(PdfReportService).Assembly;
+        var resourceName = assembly
+            .GetManifestResourceNames()
+            .Single(name => name.EndsWith(fileName, StringComparison.Ordinal));
+
+        return assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"No se encontró el recurso {fileName}.");
     }
 
     private static TimeZoneInfo ResolveArgentinaTimeZone()

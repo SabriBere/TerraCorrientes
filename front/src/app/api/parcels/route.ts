@@ -17,9 +17,10 @@ const errorResponse = (message: string, status: number) =>
 
 const loadParcels = async (
     accessToken: string,
+    query: string,
     renewedSession?: AuthApiResponse
 ) => {
-    const result = await getParcels(accessToken);
+    const result = await getParcels(accessToken, query);
     const response =
         "error" in result
             ? errorResponse(result.error, result.status)
@@ -45,11 +46,12 @@ const saveParcel = async (
 };
 
 export async function GET(request: NextRequest) {
+    const query = request.nextUrl.searchParams.toString();
     const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE_NAME)?.value;
     const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 
     if (accessToken) {
-        const result = await loadParcels(accessToken);
+        const result = await loadParcels(accessToken, query);
         if (result.status !== 401) return result.response;
     }
 
@@ -71,6 +73,7 @@ export async function GET(request: NextRequest) {
 
     const result = await loadParcels(
         renewedSession.data.accessToken,
+        query,
         renewedSession.data
     );
     if (result.status === 401) clearAuthCookies(result.response);

@@ -46,6 +46,11 @@ namespace TerraCorrientes.DataAccessLayer.Data
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Name).HasMaxLength(150).IsRequired();
                 entity.Property(e => e.CadastralId).HasMaxLength(50);
+                entity.Property(e => e.Department).HasMaxLength(100);
+                entity.Property(e => e.NearbyReference).HasMaxLength(200);
+                entity.Property(e => e.Notes).HasMaxLength(1000);
+                entity.Property(e => e.WaterSources).HasColumnType("integer[]");
+                entity.Property(e => e.ExistingInfrastructure).HasColumnType("integer[]");
 
                 entity
                     .HasOne(p => p.User)

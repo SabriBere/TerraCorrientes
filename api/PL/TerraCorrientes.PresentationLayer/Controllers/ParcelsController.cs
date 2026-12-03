@@ -53,11 +53,11 @@ public class ParcelsController : ControllerBase
     /// Obtiene todas las parcelas guardadas por el usuario actual.
     /// </summary>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<ParcelListDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetUserParcels()
+    [ProducesResponseType(typeof(PagedResultDto<ParcelListDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUserParcels([FromQuery] ParcelQueryDto query)
     {
         var userId = GetUserId();
-        var parcels = await _parcelService.GetUserParcelsAsync(userId);
+        var parcels = await _parcelService.GetUserParcelsAsync(userId, query);
         return Ok(parcels);
     }
 
@@ -83,14 +83,14 @@ public class ParcelsController : ControllerBase
     /// <summary>
     /// Actualiza los datos de una parcela existente del usuario autenticado.
     /// </summary>
-    [HttpPut("{id:guid}")]
+    [HttpPatch("{id:guid}")]
     [ProducesResponseType(typeof(ParcelDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateParcel(Guid id, [FromBody] UpdateParcelDto dto)
+    public async Task<IActionResult> PatchParcel(Guid id, [FromBody] PatchParcelDto dto)
     {
         var userId = GetUserId();
-        var parcel = await _parcelService.UpdateParcelAsync(id, userId, dto);
+        var parcel = await _parcelService.PatchParcelAsync(id, userId, dto);
 
         if (parcel == null)
         {

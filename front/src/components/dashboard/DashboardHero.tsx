@@ -39,9 +39,9 @@ const DashboardHero = () => {
               )
           )
         : "Hola";
-    const terrainCount = parcels.data?.length ?? 0;
+    const terrainCount = parcels.data?.totalCount ?? 0;
     const evaluationCount =
-        parcels.data?.filter(
+        parcels.data?.items.filter(
             (parcel) =>
                 parcel.dominantSoilSymbol !== "N/D" &&
                 parcel.dominantSoilName !== "No evaluado"

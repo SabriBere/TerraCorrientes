@@ -56,6 +56,23 @@ public class ParcelServiceTests
                 Latitude = -27.45,
                 Longitude = -58.65,
                 AreaHectares = 12.5,
+                Department = "Bella Vista",
+                NearbyReference = "Ruta Provincial 27",
+                CurrentUse = LandUseType.Livestock,
+                AnalysisReason = AnalysisReasonType.KnowLandCharacteristics,
+                AccessType = ParcelAccessType.GravelRoad,
+                FloodHistory = FloodHistoryType.NotObserved,
+                WaterSources =
+                [
+                    WaterSourceType.RiverOrStream,
+                    WaterSourceType.WellOrBorehole,
+                ],
+                ExistingInfrastructure =
+                [
+                    InfrastructureType.Fencing,
+                    InfrastructureType.InternalRoads,
+                ],
+                Notes = "El acceso se complica con lluvias intensas",
             }
         );
 
@@ -71,6 +88,21 @@ public class ParcelServiceTests
         Assert.False(
             string.IsNullOrWhiteSpace(fetched.LatestAssessment.DominantSoilUnit.Permeability)
         );
+        Assert.Equal("Bella Vista", fetched.Department);
+        Assert.Equal("Ruta Provincial 27", fetched.NearbyReference);
+        Assert.Equal(LandUseType.Livestock, fetched.CurrentUse);
+        Assert.Equal(AnalysisReasonType.KnowLandCharacteristics, fetched.AnalysisReason);
+        Assert.Equal(ParcelAccessType.GravelRoad, fetched.AccessType);
+        Assert.Equal(FloodHistoryType.NotObserved, fetched.FloodHistory);
+        Assert.Equal(
+            [WaterSourceType.RiverOrStream, WaterSourceType.WellOrBorehole],
+            fetched.WaterSources
+        );
+        Assert.Equal(
+            [InfrastructureType.Fencing, InfrastructureType.InternalRoads],
+            fetched.ExistingInfrastructure
+        );
+        Assert.Equal("El acceso se complica con lluvias intensas", fetched.Notes);
         Assert.Equal("usera@corrientes.com", fetched.OwnerEmail);
     }
 
@@ -152,7 +184,7 @@ public class ParcelServiceTests
     }
 
     [Fact]
-    public async Task UpdateParcel_UpdatesFieldsEnumsAndUpdatedAt_AndMarksAssessmentOutdated()
+    public async Task PatchParcel_UpdatesFieldsEnumsAndUpdatedAt_AndMarksAssessmentOutdated()
     {
         var (context, service) = await CreateServiceAsync();
         await using var _ = context;
@@ -165,15 +197,13 @@ public class ParcelServiceTests
                 Latitude = -27.4698,
                 Longitude = -58.8306,
                 AreaHectares = 15.0,
-                Access = AvailabilityStatus.Unknown,
-                Water = AvailabilityStatus.None,
             }
         );
 
-        var updated = await service.UpdateParcelAsync(
+        var updated = await service.PatchParcelAsync(
             created.Id,
             "user-edit",
-            new UpdateParcelDto
+            new PatchParcelDto
             {
                 Name = "Campo Editado",
                 CadastralId = "CAD-999",
@@ -181,12 +211,17 @@ public class ParcelServiceTests
                 Longitude = -58.8310,
                 AreaHectares = 20.0,
                 Department = "Capital",
+                NearbyReference = "Ruta Nacional 12",
                 CurrentUse = LandUseType.Livestock,
-                Purpose = LandUseType.Mixed,
-                Access = AvailabilityStatus.Available,
-                Water = AvailabilityStatus.None,
-                Infrastructure = AvailabilityStatus.Unknown,
-                Flooding = UserFloodingStatus.Occasional,
+                AnalysisReason = AnalysisReasonType.EvaluateProductiveUse,
+                AccessType = ParcelAccessType.PavedRoad,
+                FloodHistory = FloodHistoryType.Observed,
+                WaterSources = [WaterSourceType.LagoonOrWetland],
+                ExistingInfrastructure =
+                [
+                    InfrastructureType.Electricity,
+                    InfrastructureType.Corrals,
+                ],
                 Notes = "Acceso por ruta 12",
             }
         );
@@ -194,19 +229,24 @@ public class ParcelServiceTests
         Assert.NotNull(updated);
         Assert.Equal("Campo Editado", updated!.Name);
         Assert.Equal("Capital", updated.Department);
-        Assert.Equal(AvailabilityStatus.Available, updated.Access);
-        Assert.Equal(AvailabilityStatus.None, updated.Water);
-        Assert.Equal(AvailabilityStatus.Unknown, updated.Infrastructure);
-        Assert.Equal(UserFloodingStatus.Occasional, updated.Flooding);
+        Assert.Equal("Ruta Nacional 12", updated.NearbyReference);
+        Assert.Equal(AnalysisReasonType.EvaluateProductiveUse, updated.AnalysisReason);
+        Assert.Equal(ParcelAccessType.PavedRoad, updated.AccessType);
+        Assert.Equal(FloodHistoryType.Observed, updated.FloodHistory);
+        Assert.Equal([WaterSourceType.LagoonOrWetland], updated.WaterSources);
+        Assert.Equal(
+            [InfrastructureType.Electricity, InfrastructureType.Corrals],
+            updated.ExistingInfrastructure
+        );
         Assert.NotNull(updated.UpdatedAt);
 
-        var list = await service.GetUserParcelsAsync("user-edit");
-        Assert.Single(list);
-        Assert.Equal("Desactualizada", list[0].AssessmentStatus);
+        var list = await service.GetUserParcelsAsync("user-edit", new ParcelQueryDto());
+        Assert.Single(list.Items);
+        Assert.Equal("Desactualizada", list.Items[0].AssessmentStatus);
     }
 
     [Fact]
-    public async Task UpdateParcel_ByAnotherUser_ReturnsNull()
+    public async Task PatchParcel_ByAnotherUser_ReturnsNull()
     {
         var (context, service) = await CreateServiceAsync();
         await using var _ = context;
@@ -222,10 +262,10 @@ public class ParcelServiceTests
             }
         );
 
-        var result = await service.UpdateParcelAsync(
+        var result = await service.PatchParcelAsync(
             created.Id,
             "user-intruder",
-            new UpdateParcelDto
+            new PatchParcelDto
             {
                 Name = "Intento Ajeno",
                 Latitude = -27.4698,
@@ -235,6 +275,42 @@ public class ParcelServiceTests
         );
 
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task PatchParcel_WithPartialPayload_PreservesOmittedFields()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+
+        var created = await service.CreateParcelAsync(
+            "user-partial-edit",
+            new CreateParcelDto
+            {
+                Name = "Campo Original",
+                Latitude = -27.4698,
+                Longitude = -58.8306,
+                AreaHectares = 25.0,
+                Department = "Capital",
+                AccessType = ParcelAccessType.DirtRoad,
+                WaterSources = [WaterSourceType.WellOrBorehole],
+            }
+        );
+
+        var updated = await service.PatchParcelAsync(
+            created.Id,
+            "user-partial-edit",
+            new PatchParcelDto { Name = "Campo Renombrado" }
+        );
+
+        Assert.NotNull(updated);
+        Assert.Equal("Campo Renombrado", updated!.Name);
+        Assert.Equal(-27.4698, updated.Latitude);
+        Assert.Equal(-58.8306, updated.Longitude);
+        Assert.Equal(25.0, updated.AreaHectares);
+        Assert.Equal("Capital", updated.Department);
+        Assert.Equal(ParcelAccessType.DirtRoad, updated.AccessType);
+        Assert.Equal([WaterSourceType.WellOrBorehole], updated.WaterSources);
     }
 
     [Fact]
@@ -258,9 +334,66 @@ public class ParcelServiceTests
         Assert.NotEqual(Guid.Empty, created.Id);
         Assert.Null(created.LatestAssessment);
 
-        var list = await service.GetUserParcelsAsync("user-goya");
-        Assert.Single(list);
-        Assert.Equal("Sin evaluar", list[0].AssessmentStatus);
-        Assert.Equal("N/D", list[0].DominantSoilSymbol);
+        var list = await service.GetUserParcelsAsync("user-goya", new ParcelQueryDto());
+        Assert.Single(list.Items);
+        Assert.Equal("Sin evaluar", list.Items[0].AssessmentStatus);
+        Assert.Equal("N/D", list.Items[0].DominantSoilSymbol);
+    }
+
+    [Fact]
+    public async Task GetUserParcels_PaginatesSearchesAndKeepsUserIsolation()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+
+        context.Parcels.AddRange(
+            new Parcel
+            {
+                UserId = "user-list",
+                Name = "Estancia Santa Lucía",
+                Department = "Bella Vista",
+                CreatedAt = new DateTime(2026, 1, 3, 0, 0, 0, DateTimeKind.Utc),
+            },
+            new Parcel
+            {
+                UserId = "user-list",
+                Name = "Campo Norte",
+                CadastralId = "SANTA-002",
+                CreatedAt = new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc),
+            },
+            new Parcel
+            {
+                UserId = "user-list",
+                Name = "Lote Sur",
+                NearbyReference = "Acceso por Santa Ana",
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            },
+            new Parcel
+            {
+                UserId = "other-user",
+                Name = "Santa Lucía ajena",
+                CreatedAt = new DateTime(2026, 1, 4, 0, 0, 0, DateTimeKind.Utc),
+            }
+        );
+        await context.SaveChangesAsync();
+
+        var secondPage = await service.GetUserParcelsAsync(
+            "user-list",
+            new ParcelQueryDto { Page = 2, PageSize = 2 }
+        );
+
+        Assert.Single(secondPage.Items);
+        Assert.Equal("Lote Sur", secondPage.Items[0].Name);
+        Assert.Equal(3, secondPage.TotalCount);
+        Assert.Equal(2, secondPage.TotalPages);
+
+        var searchResult = await service.GetUserParcelsAsync(
+            "user-list",
+            new ParcelQueryDto { Search = "santa" }
+        );
+
+        Assert.Equal(3, searchResult.Items.Count);
+        Assert.Equal(3, searchResult.TotalCount);
+        Assert.DoesNotContain(searchResult.Items, parcel => parcel.Name == "Santa Lucía ajena");
     }
 }
