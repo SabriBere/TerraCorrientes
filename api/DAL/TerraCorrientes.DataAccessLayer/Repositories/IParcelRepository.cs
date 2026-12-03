@@ -6,5 +6,6 @@ namespace TerraCorrientes.DataAccessLayer.Repositories
     {
         Task<IReadOnlyList<Parcel>> GetByUserIdAsync(string userId);
         Task<Parcel?> GetWithAssessmentAsync(Guid id);
+        Task<Parcel?> GetTrackedWithAssessmentAsync(Guid id);
     }
 }

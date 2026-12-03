@@ -7,7 +7,7 @@ namespace TerraCorrientes.BusinessLayer.Services.Interfaces
         Task<ParcelDetailDto> CreateParcelAsync(string userId, CreateParcelDto dto);
         Task<IReadOnlyList<ParcelListDto>> GetUserParcelsAsync(string userId);
         Task<ParcelDetailDto?> GetParcelByIdAsync(Guid id, string userId);
-        Task<ParcelDetailDto?> UpdateParcelAsync(Guid id, string userId, UpdateParcelDto dto);
+        Task<ParcelDetailDto?> PatchParcelAsync(Guid id, string userId, PatchParcelDto dto);
         Task<bool> DeleteParcelAsync(Guid id, string userId);
     }
 }

@@ -106,4 +106,13 @@ public class ParcelRepository : Repository<Parcel>, IParcelRepository
             .Include(p => p.User)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
+
+    public async Task<Parcel?> GetTrackedWithAssessmentAsync(Guid id)
+    {
+        return await _dbSet
+            .Include(p => p.Assessments)
+                .ThenInclude(a => a.DominantSoilUnit)
+            .Include(p => p.User)
+            .FirstOrDefaultAsync(p => p.Id == id);
+    }
 }

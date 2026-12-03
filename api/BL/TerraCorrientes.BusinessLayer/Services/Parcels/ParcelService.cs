@@ -1,5 +1,6 @@
 using TerraCorrientes.BusinessLayer.DTOs.Parcels;
 using TerraCorrientes.BusinessLayer.DTOs.Soils;
+using TerraCorrientes.BusinessLayer.Mappers.Parcels;
 using TerraCorrientes.BusinessLayer.Services.Interfaces;
 using TerraCorrientes.BusinessLayer.Services.SoilAnalysis;
 using TerraCorrientes.DataAccessLayer.Models;
@@ -219,38 +220,18 @@ public class ParcelService : IParcelService
         return MapToDetailDto(parcel, assessmentDto);
     }
 
-    public async Task<ParcelDetailDto?> UpdateParcelAsync(Guid id, string userId, UpdateParcelDto dto)
+    public async Task<ParcelDetailDto?> PatchParcelAsync(Guid id, string userId, PatchParcelDto dto)
     {
-        var parcel = await _parcelRepository.GetWithAssessmentAsync(id);
+        var parcel = await _parcelRepository.GetTrackedWithAssessmentAsync(id);
 
         if (parcel == null || parcel.UserId != userId)
         {
             return null;
         }
 
-        parcel.Name = dto.Name.Trim();
-        parcel.CadastralId = dto.CadastralId?.Trim();
-        parcel.Latitude = dto.Latitude!.Value;
-        parcel.Longitude = dto.Longitude!.Value;
-        parcel.AreaHectares = dto.AreaHectares;
-        parcel.BoundaryGeoJson = dto.BoundaryGeoJson;
-        parcel.Department = dto.Department?.Trim();
-        parcel.NearbyReference = dto.NearbyReference?.Trim();
-        parcel.CurrentUse = dto.CurrentUse;
-        parcel.AnalysisReason = dto.AnalysisReason;
-        parcel.AccessType = dto.AccessType;
-        parcel.FloodHistory = dto.FloodHistory;
-        parcel.WaterSources = dto.WaterSources?.ToList() ?? [];
-        parcel.ExistingInfrastructure = dto.ExistingInfrastructure?.ToList() ?? [];
-        parcel.Purpose = dto.Purpose;
-        parcel.Access = dto.Access;
-        parcel.Water = dto.Water;
-        parcel.Infrastructure = dto.Infrastructure;
-        parcel.Flooding = dto.Flooding;
-        parcel.Notes = dto.Notes?.Trim();
+        ParcelPatchMapper.Apply(parcel, dto);
         parcel.UpdatedAt = DateTime.UtcNow;
 
-        _parcelRepository.Update(parcel);
         await _parcelRepository.SaveChangesAsync();
 
         var latestAssessment = parcel

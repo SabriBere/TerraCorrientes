@@ -184,7 +184,7 @@ public class ParcelServiceTests
     }
 
     [Fact]
-    public async Task UpdateParcel_UpdatesFieldsEnumsAndUpdatedAt_AndMarksAssessmentOutdated()
+    public async Task PatchParcel_UpdatesFieldsEnumsAndUpdatedAt_AndMarksAssessmentOutdated()
     {
         var (context, service) = await CreateServiceAsync();
         await using var _ = context;
@@ -202,10 +202,10 @@ public class ParcelServiceTests
             }
         );
 
-        var updated = await service.UpdateParcelAsync(
+        var updated = await service.PatchParcelAsync(
             created.Id,
             "user-edit",
-            new UpdateParcelDto
+            new PatchParcelDto
             {
                 Name = "Campo Editado",
                 CadastralId = "CAD-999",
@@ -213,7 +213,17 @@ public class ParcelServiceTests
                 Longitude = -58.8310,
                 AreaHectares = 20.0,
                 Department = "Capital",
+                NearbyReference = "Ruta Nacional 12",
                 CurrentUse = LandUseType.Livestock,
+                AnalysisReason = AnalysisReasonType.EvaluateProductiveUse,
+                AccessType = ParcelAccessType.PavedRoad,
+                FloodHistory = FloodHistoryType.Observed,
+                WaterSources = [WaterSourceType.LagoonOrWetland],
+                ExistingInfrastructure =
+                [
+                    InfrastructureType.Electricity,
+                    InfrastructureType.Corrals,
+                ],
                 Purpose = LandUseType.Mixed,
                 Access = AvailabilityStatus.Available,
                 Water = AvailabilityStatus.None,
@@ -226,6 +236,15 @@ public class ParcelServiceTests
         Assert.NotNull(updated);
         Assert.Equal("Campo Editado", updated!.Name);
         Assert.Equal("Capital", updated.Department);
+        Assert.Equal("Ruta Nacional 12", updated.NearbyReference);
+        Assert.Equal(AnalysisReasonType.EvaluateProductiveUse, updated.AnalysisReason);
+        Assert.Equal(ParcelAccessType.PavedRoad, updated.AccessType);
+        Assert.Equal(FloodHistoryType.Observed, updated.FloodHistory);
+        Assert.Equal([WaterSourceType.LagoonOrWetland], updated.WaterSources);
+        Assert.Equal(
+            [InfrastructureType.Electricity, InfrastructureType.Corrals],
+            updated.ExistingInfrastructure
+        );
         Assert.Equal(AvailabilityStatus.Available, updated.Access);
         Assert.Equal(AvailabilityStatus.None, updated.Water);
         Assert.Equal(AvailabilityStatus.Unknown, updated.Infrastructure);
@@ -238,7 +257,7 @@ public class ParcelServiceTests
     }
 
     [Fact]
-    public async Task UpdateParcel_ByAnotherUser_ReturnsNull()
+    public async Task PatchParcel_ByAnotherUser_ReturnsNull()
     {
         var (context, service) = await CreateServiceAsync();
         await using var _ = context;
@@ -254,10 +273,10 @@ public class ParcelServiceTests
             }
         );
 
-        var result = await service.UpdateParcelAsync(
+        var result = await service.PatchParcelAsync(
             created.Id,
             "user-intruder",
-            new UpdateParcelDto
+            new PatchParcelDto
             {
                 Name = "Intento Ajeno",
                 Latitude = -27.4698,
@@ -267,6 +286,42 @@ public class ParcelServiceTests
         );
 
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task PatchParcel_WithPartialPayload_PreservesOmittedFields()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+
+        var created = await service.CreateParcelAsync(
+            "user-partial-edit",
+            new CreateParcelDto
+            {
+                Name = "Campo Original",
+                Latitude = -27.4698,
+                Longitude = -58.8306,
+                AreaHectares = 25.0,
+                Department = "Capital",
+                AccessType = ParcelAccessType.DirtRoad,
+                WaterSources = [WaterSourceType.WellOrBorehole],
+            }
+        );
+
+        var updated = await service.PatchParcelAsync(
+            created.Id,
+            "user-partial-edit",
+            new PatchParcelDto { Name = "Campo Renombrado" }
+        );
+
+        Assert.NotNull(updated);
+        Assert.Equal("Campo Renombrado", updated!.Name);
+        Assert.Equal(-27.4698, updated.Latitude);
+        Assert.Equal(-58.8306, updated.Longitude);
+        Assert.Equal(25.0, updated.AreaHectares);
+        Assert.Equal("Capital", updated.Department);
+        Assert.Equal(ParcelAccessType.DirtRoad, updated.AccessType);
+        Assert.Equal([WaterSourceType.WellOrBorehole], updated.WaterSources);
     }
 
     [Fact]

@@ -68,25 +68,22 @@ public class CreateParcelDto
     public List<InfrastructureType> ExistingInfrastructure { get; set; } = [];
 }
 
-public class UpdateParcelDto
+public class PatchParcelDto
 {
-    [Required(ErrorMessage = "El nombre de la parcela es requerido")]
     [StringLength(100, MinimumLength = 2)]
-    public string Name { get; set; } = string.Empty;
+    public string? Name { get; set; }
 
     [StringLength(50)]
     public string? CadastralId { get; set; }
 
-    [Required(ErrorMessage = "La latitud es requerida")]
     [Range(-90.0, 90.0, ErrorMessage = "Latitud inválida")]
     public double? Latitude { get; set; }
 
-    [Required(ErrorMessage = "La longitud es requerida")]
     [Range(-180.0, 180.0, ErrorMessage = "Longitud inválida")]
     public double? Longitude { get; set; }
 
     [Range(0.01, 1_000_000.0, ErrorMessage = "La superficie debe ser mayor a 0 hectáreas")]
-    public double AreaHectares { get; set; } = 1.0;
+    public double? AreaHectares { get; set; }
 
     public string? BoundaryGeoJson { get; set; }
 
@@ -94,22 +91,22 @@ public class UpdateParcelDto
     public string? Department { get; set; }
 
     [EnumDataType(typeof(LandUseType))]
-    public LandUseType CurrentUse { get; set; } = LandUseType.Unknown;
+    public LandUseType? CurrentUse { get; set; }
 
     [EnumDataType(typeof(LandUseType))]
-    public LandUseType Purpose { get; set; } = LandUseType.Unknown;
+    public LandUseType? Purpose { get; set; }
 
     [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus Access { get; set; } = AvailabilityStatus.Unknown;
+    public AvailabilityStatus? Access { get; set; }
 
     [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus Water { get; set; } = AvailabilityStatus.Unknown;
+    public AvailabilityStatus? Water { get; set; }
 
     [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus Infrastructure { get; set; } = AvailabilityStatus.Unknown;
+    public AvailabilityStatus? Infrastructure { get; set; }
 
     [EnumDataType(typeof(UserFloodingStatus))]
-    public UserFloodingStatus Flooding { get; set; } = UserFloodingStatus.Unknown;
+    public UserFloodingStatus? Flooding { get; set; }
 
     [StringLength(1000)]
     public string? Notes { get; set; }
@@ -118,17 +115,17 @@ public class UpdateParcelDto
     public string? NearbyReference { get; set; }
 
     [EnumDataType(typeof(AnalysisReasonType))]
-    public AnalysisReasonType AnalysisReason { get; set; } = AnalysisReasonType.Unknown;
+    public AnalysisReasonType? AnalysisReason { get; set; }
 
     [EnumDataType(typeof(ParcelAccessType))]
-    public ParcelAccessType AccessType { get; set; } = ParcelAccessType.Unknown;
+    public ParcelAccessType? AccessType { get; set; }
 
     [EnumDataType(typeof(FloodHistoryType))]
-    public FloodHistoryType FloodHistory { get; set; } = FloodHistoryType.Unknown;
+    public FloodHistoryType? FloodHistory { get; set; }
 
-    public List<WaterSourceType> WaterSources { get; set; } = [];
+    public List<WaterSourceType>? WaterSources { get; set; }
 
-    public List<InfrastructureType> ExistingInfrastructure { get; set; } = [];
+    public List<InfrastructureType>? ExistingInfrastructure { get; set; }
 }
 
 public class ParcelListDto
