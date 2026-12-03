@@ -14,8 +14,25 @@ export class ParcelClientError extends Error {
     }
 }
 
-export const getParcels = async (): Promise<PagedParcels> => {
-    const response = await fetch("/api/parcels", { cache: "no-store" });
+type GetParcelsParams = {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+};
+
+export const getParcelsByQuery = async (
+    params: GetParcelsParams = {}
+): Promise<PagedParcels> => {
+    const query = new URLSearchParams();
+    if (params.page) query.set("page", String(params.page));
+    if (params.pageSize) query.set("pageSize", String(params.pageSize));
+    if (params.search?.trim()) query.set("search", params.search.trim());
+
+    const queryString = query.toString();
+    const response = await fetch(
+        `/api/parcels${queryString ? `?${queryString}` : ""}`,
+        { cache: "no-store" }
+    );
     const data = (await response.json().catch(() => null)) as
         PagedParcels | { message?: string } | null;
 
@@ -29,6 +46,8 @@ export const getParcels = async (): Promise<PagedParcels> => {
 
     return data as PagedParcels;
 };
+
+export const getParcels = (): Promise<PagedParcels> => getParcelsByQuery();
 
 export const createParcel = async (
     input: CreateParcelInput

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import ParcelsHero from "@/components/parcels/ParcelsHero";
-import PacelsList from "@/components/parcels/PacelsList";
+import ParcelsList from "@/components/parcels/ParcelsList";
 
 export const metadata: Metadata = { title: "Mis terrenos · TerraCorrientes" };
 
 export default function TerrainsPage() {
     return (
         <main className="min-h-svh">
-            <ParcelsHero />
-            <PacelsList />
+            <Suspense fallback={null}>
+                <ParcelsHero />
+                <ParcelsList />
+            </Suspense>
         </main>
     );
 }

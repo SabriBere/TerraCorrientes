@@ -1,17 +1,19 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { getParcels } from "@/lib/parcels/client";
+import { useSearchParams } from "next/navigation";
+import { getParcelsByQuery } from "@/lib/parcels/client";
 import { CloudOff, MapFolded } from "@/styles/icons";
 import ParcelCard from "@/commons/cards/ParcelCard";
 import EmptyState from "@/commons/states/EmptyState";
 import ParcelCardsSkeleton from "@/commons/skeletons/ParcelCardsSkeleton";
 import useSession from "@/hooks/useSession";
 
-const PacelsList = () => {
+const ParcelsList = () => {
+    const search = useSearchParams().get("search")?.trim() ?? "";
     const { user, isLoading: isSessionLoading } = useSession();
     const parcels = useQuery({
-        queryKey: ["parcels"],
-        queryFn: getParcels,
+        queryKey: ["parcels", { search }],
+        queryFn: () => getParcelsByQuery({ search }),
         enabled: Boolean(user),
         retry: false,
     });
@@ -63,8 +65,16 @@ const PacelsList = () => {
                             color="var(--tc-gold)"
                         />
                     }
-                    title="Todavía no registraste terrenos"
-                    description="Creá tu primer terreno para reunir sus datos y comenzar a evaluarlo."
+                    title={
+                        search
+                            ? "No encontramos terrenos"
+                            : "Todavía no registraste terrenos"
+                    }
+                    description={
+                        search
+                            ? "Probá con otro nombre, departamento o referencia."
+                            : "Creá tu primer terreno para reunir sus datos y comenzar a evaluarlo."
+                    }
                     tone="amber"
                 />
             </section>
@@ -85,4 +95,4 @@ const PacelsList = () => {
     );
 };
 
-export default PacelsList;
+export default ParcelsList;
