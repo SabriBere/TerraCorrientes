@@ -234,6 +234,12 @@ namespace TerraCorrientes.DataAccessLayer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("AccessType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AnalysisReason")
+                        .HasColumnType("integer");
+
                     b.Property<double>("AreaHectares")
                         .HasColumnType("double precision");
 
@@ -247,6 +253,20 @@ namespace TerraCorrientes.DataAccessLayer.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("CurrentUse")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Department")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.PrimitiveCollection<int[]>("ExistingInfrastructure")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<int>("FloodHistory")
+                        .HasColumnType("integer");
+
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
 
@@ -258,8 +278,23 @@ namespace TerraCorrientes.DataAccessLayer.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("NearbyReference")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("UserId")
                         .HasColumnType("text");
+
+                    b.PrimitiveCollection<int[]>("WaterSources")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
 
                     b.HasKey("Id");
 
