@@ -53,11 +53,11 @@ public class ParcelsController : ControllerBase
     /// Obtiene todas las parcelas guardadas por el usuario actual.
     /// </summary>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<ParcelListDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetUserParcels()
+    [ProducesResponseType(typeof(PagedResultDto<ParcelListDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUserParcels([FromQuery] ParcelQueryDto query)
     {
         var userId = GetUserId();
-        var parcels = await _parcelService.GetUserParcelsAsync(userId);
+        var parcels = await _parcelService.GetUserParcelsAsync(userId, query);
         return Ok(parcels);
     }
 

@@ -26,12 +26,6 @@ namespace TerraCorrientes.DataAccessLayer.Models
         public List<WaterSourceType> WaterSources { get; set; } = [];
         public List<InfrastructureType> ExistingInfrastructure { get; set; } = [];
 
-        // Compatibilidad temporal con los contratos actuales de la API.
-        public LandUseType Purpose { get; set; } = LandUseType.Unknown;
-        public AvailabilityStatus Access { get; set; } = AvailabilityStatus.Unknown;
-        public AvailabilityStatus Water { get; set; } = AvailabilityStatus.Unknown;
-        public AvailabilityStatus Infrastructure { get; set; } = AvailabilityStatus.Unknown;
-        public UserFloodingStatus Flooding { get; set; } = UserFloodingStatus.Unknown;
         public string? Notes { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

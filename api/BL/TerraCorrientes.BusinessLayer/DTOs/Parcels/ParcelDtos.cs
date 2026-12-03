@@ -5,6 +5,27 @@ using TerraCorrientes.DataAccessLayer.Enums;
 
 namespace TerraCorrientes.BusinessLayer.DTOs.Parcels;
 
+public class ParcelQueryDto
+{
+    [Range(1, int.MaxValue, ErrorMessage = "La página debe ser mayor o igual a 1")]
+    public int Page { get; set; } = 1;
+
+    [Range(1, 100, ErrorMessage = "El tamaño de página debe estar entre 1 y 100")]
+    public int PageSize { get; set; } = 12;
+
+    [StringLength(100)]
+    public string? Search { get; set; }
+}
+
+public class PagedResultDto<T>
+{
+    public IReadOnlyList<T> Items { get; set; } = [];
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int TotalCount { get; set; }
+    public int TotalPages { get; set; }
+}
+
 public class CreateParcelDto
 {
     [Required(ErrorMessage = "El nombre de la parcela es requerido")]
@@ -32,21 +53,6 @@ public class CreateParcelDto
 
     [EnumDataType(typeof(LandUseType))]
     public LandUseType CurrentUse { get; set; } = LandUseType.Unknown;
-
-    [EnumDataType(typeof(LandUseType))]
-    public LandUseType Purpose { get; set; } = LandUseType.Unknown;
-
-    [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus Access { get; set; } = AvailabilityStatus.Unknown;
-
-    [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus Water { get; set; } = AvailabilityStatus.Unknown;
-
-    [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus Infrastructure { get; set; } = AvailabilityStatus.Unknown;
-
-    [EnumDataType(typeof(UserFloodingStatus))]
-    public UserFloodingStatus Flooding { get; set; } = UserFloodingStatus.Unknown;
 
     [StringLength(1000)]
     public string? Notes { get; set; }
@@ -92,21 +98,6 @@ public class PatchParcelDto
 
     [EnumDataType(typeof(LandUseType))]
     public LandUseType? CurrentUse { get; set; }
-
-    [EnumDataType(typeof(LandUseType))]
-    public LandUseType? Purpose { get; set; }
-
-    [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus? Access { get; set; }
-
-    [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus? Water { get; set; }
-
-    [EnumDataType(typeof(AvailabilityStatus))]
-    public AvailabilityStatus? Infrastructure { get; set; }
-
-    [EnumDataType(typeof(UserFloodingStatus))]
-    public UserFloodingStatus? Flooding { get; set; }
 
     [StringLength(1000)]
     public string? Notes { get; set; }
@@ -156,11 +147,6 @@ public class ParcelDetailDto
     public string? BoundaryGeoJson { get; set; }
     public string? Department { get; set; }
     public LandUseType CurrentUse { get; set; }
-    public LandUseType Purpose { get; set; }
-    public AvailabilityStatus Access { get; set; }
-    public AvailabilityStatus Water { get; set; }
-    public AvailabilityStatus Infrastructure { get; set; }
-    public UserFloodingStatus Flooding { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

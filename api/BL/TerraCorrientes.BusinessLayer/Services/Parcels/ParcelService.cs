@@ -110,11 +110,6 @@ public class ParcelService : IParcelService
             FloodHistory = dto.FloodHistory,
             WaterSources = dto.WaterSources?.ToList() ?? [],
             ExistingInfrastructure = dto.ExistingInfrastructure?.ToList() ?? [],
-            Purpose = dto.Purpose,
-            Access = dto.Access,
-            Water = dto.Water,
-            Infrastructure = dto.Infrastructure,
-            Flooding = dto.Flooding,
             Notes = dto.Notes?.Trim(),
             CreatedAt = DateTime.UtcNow,
         };
@@ -144,11 +139,19 @@ public class ParcelService : IParcelService
         return MapToDetailDto(parcel, assessmentResult);
     }
 
-    public async Task<IReadOnlyList<ParcelListDto>> GetUserParcelsAsync(string userId)
+    public async Task<PagedResultDto<ParcelListDto>> GetUserParcelsAsync(
+        string userId,
+        ParcelQueryDto query
+    )
     {
-        var parcels = await _parcelRepository.GetByUserIdAsync(userId);
+        var (parcels, totalCount) = await _parcelRepository.GetPagedByUserIdAsync(
+            userId,
+            query.Page,
+            query.PageSize,
+            query.Search
+        );
 
-        return parcels
+        var items = parcels
             .Select(p =>
             {
                 var latestAssessment = p
@@ -179,6 +182,15 @@ public class ParcelService : IParcelService
                 };
             })
             .ToList();
+
+        return new PagedResultDto<ParcelListDto>
+        {
+            Items = items,
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)query.PageSize),
+        };
     }
 
     public async Task<ParcelDetailDto?> GetParcelByIdAsync(Guid id, string userId)
@@ -289,11 +301,6 @@ public class ParcelService : IParcelService
             FloodHistory = parcel.FloodHistory,
             WaterSources = parcel.WaterSources.ToList(),
             ExistingInfrastructure = parcel.ExistingInfrastructure.ToList(),
-            Purpose = parcel.Purpose,
-            Access = parcel.Access,
-            Water = parcel.Water,
-            Infrastructure = parcel.Infrastructure,
-            Flooding = parcel.Flooding,
             Notes = parcel.Notes,
             CreatedAt = parcel.CreatedAt,
             UpdatedAt = parcel.UpdatedAt,

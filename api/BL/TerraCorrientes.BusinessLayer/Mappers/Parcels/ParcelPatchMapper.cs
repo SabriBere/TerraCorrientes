@@ -63,26 +63,6 @@ public static class ParcelPatchMapper
         {
             parcel.ExistingInfrastructure = dto.ExistingInfrastructure.ToList();
         }
-        if (dto.Purpose.HasValue)
-        {
-            parcel.Purpose = dto.Purpose.Value;
-        }
-        if (dto.Access.HasValue)
-        {
-            parcel.Access = dto.Access.Value;
-        }
-        if (dto.Water.HasValue)
-        {
-            parcel.Water = dto.Water.Value;
-        }
-        if (dto.Infrastructure.HasValue)
-        {
-            parcel.Infrastructure = dto.Infrastructure.Value;
-        }
-        if (dto.Flooding.HasValue)
-        {
-            parcel.Flooding = dto.Flooding.Value;
-        }
         if (dto.Notes is not null)
         {
             parcel.Notes = dto.Notes.Trim();

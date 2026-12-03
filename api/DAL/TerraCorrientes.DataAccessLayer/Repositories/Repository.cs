@@ -86,15 +86,42 @@ public class ParcelRepository : Repository<Parcel>, IParcelRepository
     public ParcelRepository(TerraCorrientesDbContext context)
         : base(context) { }
 
-    public async Task<IReadOnlyList<Parcel>> GetByUserIdAsync(string userId)
+    public async Task<(IReadOnlyList<Parcel> Items, int TotalCount)> GetPagedByUserIdAsync(
+        string userId,
+        int page,
+        int pageSize,
+        string? search
+    )
     {
-        return await _dbSet
+        var query = _dbSet
             .AsNoTracking()
-            .Where(p => p.UserId == userId)
+            .Where(p => p.UserId == userId);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var normalizedSearch = search.Trim().ToLower();
+            query = query.Where(p =>
+                p.Name.ToLower().Contains(normalizedSearch)
+                || (p.Department != null && p.Department.ToLower().Contains(normalizedSearch))
+                || (p.CadastralId != null && p.CadastralId.ToLower().Contains(normalizedSearch))
+                || (
+                    p.NearbyReference != null
+                    && p.NearbyReference.ToLower().Contains(normalizedSearch)
+                )
+            );
+        }
+
+        var totalCount = await query.CountAsync();
+        var items = await query
             .Include(p => p.Assessments)
                 .ThenInclude(a => a.DominantSoilUnit)
             .OrderByDescending(p => p.CreatedAt)
+            .ThenBy(p => p.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
+
+        return (items, totalCount);
     }
 
     public async Task<Parcel?> GetWithAssessmentAsync(Guid id)
