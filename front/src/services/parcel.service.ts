@@ -18,6 +18,14 @@ export type ParcelListItem = {
     createdAt: string;
 };
 
+export type PagedParcels = {
+    items: ParcelListItem[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+};
+
 export type CreateParcelInput = {
     name: string;
     cadastralId?: string;
@@ -88,10 +96,13 @@ export const createParcel = async (
 };
 
 export const getParcels = async (
-    accessToken: string
-): Promise<AuthServiceResult<ParcelListItem[]>> => {
+    accessToken: string,
+    query = ""
+): Promise<AuthServiceResult<PagedParcels>> => {
     try {
-        const response = await fetch(new URL("/api/Parcels", API_URL), {
+        const url = new URL("/api/Parcels", API_URL);
+        url.search = query;
+        const response = await fetch(url, {
             headers: {
                 Accept: "application/json",
                 Authorization: `Bearer ${accessToken}`,
@@ -117,7 +128,7 @@ export const getParcels = async (
             };
         }
 
-        return { data: data as ParcelListItem[], status: response.status };
+        return { data: data as PagedParcels, status: response.status };
     } catch {
         return {
             error: "No pudimos conectarnos con el servidor. Intentá nuevamente.",

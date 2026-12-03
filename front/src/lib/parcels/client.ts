@@ -1,7 +1,7 @@
 import type {
     CreateParcelInput,
     ParcelDetail,
-    ParcelListItem,
+    PagedParcels,
 } from "@/services/parcel.service";
 
 export class ParcelClientError extends Error {
@@ -14,20 +14,20 @@ export class ParcelClientError extends Error {
     }
 }
 
-export const getParcels = async (): Promise<ParcelListItem[]> => {
+export const getParcels = async (): Promise<PagedParcels> => {
     const response = await fetch("/api/parcels", { cache: "no-store" });
     const data = (await response.json().catch(() => null)) as
-        ParcelListItem[] | { message?: string } | null;
+        PagedParcels | { message?: string } | null;
 
     if (!response.ok) {
         const message =
-            data && !Array.isArray(data) && data.message
+            data && "message" in data && data.message
                 ? data.message
                 : "No pudimos cargar tus terrenos.";
         throw new ParcelClientError(message, response.status);
     }
 
-    return data as ParcelListItem[];
+    return data as PagedParcels;
 };
 
 export const createParcel = async (

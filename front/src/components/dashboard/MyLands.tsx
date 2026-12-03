@@ -26,7 +26,7 @@ const MyLands = () => {
         retry: false,
     });
     const terrains: TerrainSummary[] =
-        parcels.data?.map((parcel) => ({
+        parcels.data?.items.map((parcel) => ({
             id: parcel.id,
             name: parcel.name,
             details: `${parcel.areaHectares.toLocaleString("es-AR")} ha · ${parcel.dominantSoilName}`,
