@@ -60,7 +60,7 @@ const ParcelsHero = () => {
                         id="parcel-search"
                         type="search"
                         label=""
-                        placeholder="Buscar por nombre, departamento o referencia"
+                        placeholder="Buscar por nombre"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         autoComplete="off"

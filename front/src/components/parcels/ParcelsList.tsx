@@ -1,5 +1,6 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { getParcelsByQuery } from "@/lib/parcels/client";
 import { CloudOff, MapFolded } from "@/styles/icons";
@@ -9,14 +10,41 @@ import ParcelCardsSkeleton from "@/commons/skeletons/ParcelCardsSkeleton";
 import useSession from "@/hooks/useSession";
 
 const ParcelsList = () => {
+    const loadMoreRef = useRef<HTMLDivElement>(null);
     const search = useSearchParams().get("search")?.trim() ?? "";
     const { user, isLoading: isSessionLoading } = useSession();
-    const parcels = useQuery({
+    const parcels = useInfiniteQuery({
         queryKey: ["parcels", { search }],
-        queryFn: () => getParcelsByQuery({ search }),
+        queryFn: ({ pageParam }) =>
+            getParcelsByQuery({ page: pageParam, pageSize: 9, search }),
+        initialPageParam: 1,
+        getNextPageParam: (lastPage) =>
+            lastPage.page < lastPage.totalPages
+                ? lastPage.page + 1
+                : undefined,
         enabled: Boolean(user),
         retry: false,
     });
+    const parcelItems =
+        parcels.data?.pages.flatMap((page) => page.items) ?? [];
+    const { fetchNextPage, hasNextPage, isFetchingNextPage } = parcels;
+
+    useEffect(() => {
+        const target = loadMoreRef.current;
+        if (!target || !hasNextPage) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting && !isFetchingNextPage) {
+                    void fetchNextPage();
+                }
+            },
+            { rootMargin: "300px 0px" }
+        );
+
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
     if (isSessionLoading || parcels.isLoading) {
         return (
@@ -26,7 +54,7 @@ const ParcelsList = () => {
         );
     }
 
-    if (parcels.isError) {
+    if (parcels.isError && !parcels.data) {
         return (
             <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
                 <EmptyState
@@ -53,7 +81,7 @@ const ParcelsList = () => {
         );
     }
 
-    if (!parcels.data?.items.length) {
+    if (!parcelItems.length) {
         return (
             <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
                 <EmptyState
@@ -87,10 +115,22 @@ const ParcelsList = () => {
             className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]"
         >
             <div className="grid gap-[16px] tablet:grid-cols-2 desktop:grid-cols-3">
-                {parcels.data.items.map((parcel) => (
+                {parcelItems.map((parcel) => (
                     <ParcelCard key={parcel.id} parcel={parcel} />
                 ))}
             </div>
+
+            {parcels.isFetchingNextPage && (
+                <div className="mt-[16px]">
+                    <ParcelCardsSkeleton />
+                </div>
+            )}
+
+            <div
+                ref={loadMoreRef}
+                className="h-px w-full"
+                aria-hidden="true"
+            />
         </section>
     );
 };
