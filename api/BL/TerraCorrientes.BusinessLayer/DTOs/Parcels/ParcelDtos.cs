@@ -50,6 +50,22 @@ public class CreateParcelDto
 
     [StringLength(1000)]
     public string? Notes { get; set; }
+
+    [StringLength(200)]
+    public string? NearbyReference { get; set; }
+
+    [EnumDataType(typeof(AnalysisReasonType))]
+    public AnalysisReasonType AnalysisReason { get; set; } = AnalysisReasonType.Unknown;
+
+    [EnumDataType(typeof(ParcelAccessType))]
+    public ParcelAccessType AccessType { get; set; } = ParcelAccessType.Unknown;
+
+    [EnumDataType(typeof(FloodHistoryType))]
+    public FloodHistoryType FloodHistory { get; set; } = FloodHistoryType.Unknown;
+
+    public List<WaterSourceType> WaterSources { get; set; } = [];
+
+    public List<InfrastructureType> ExistingInfrastructure { get; set; } = [];
 }
 
 public class UpdateParcelDto
@@ -97,6 +113,22 @@ public class UpdateParcelDto
 
     [StringLength(1000)]
     public string? Notes { get; set; }
+
+    [StringLength(200)]
+    public string? NearbyReference { get; set; }
+
+    [EnumDataType(typeof(AnalysisReasonType))]
+    public AnalysisReasonType AnalysisReason { get; set; } = AnalysisReasonType.Unknown;
+
+    [EnumDataType(typeof(ParcelAccessType))]
+    public ParcelAccessType AccessType { get; set; } = ParcelAccessType.Unknown;
+
+    [EnumDataType(typeof(FloodHistoryType))]
+    public FloodHistoryType FloodHistory { get; set; } = FloodHistoryType.Unknown;
+
+    public List<WaterSourceType> WaterSources { get; set; } = [];
+
+    public List<InfrastructureType> ExistingInfrastructure { get; set; } = [];
 }
 
 public class ParcelListDto
@@ -142,4 +174,11 @@ public class ParcelDetailDto
 
     [JsonIgnore]
     public string? OwnerEmail { get; set; }
+
+    public string? NearbyReference { get; set; }
+    public AnalysisReasonType AnalysisReason { get; set; }
+    public ParcelAccessType AccessType { get; set; }
+    public FloodHistoryType FloodHistory { get; set; }
+    public IReadOnlyList<WaterSourceType> WaterSources { get; set; } = [];
+    public IReadOnlyList<InfrastructureType> ExistingInfrastructure { get; set; } = [];
 }

@@ -56,6 +56,23 @@ public class ParcelServiceTests
                 Latitude = -27.45,
                 Longitude = -58.65,
                 AreaHectares = 12.5,
+                Department = "Bella Vista",
+                NearbyReference = "Ruta Provincial 27",
+                CurrentUse = LandUseType.Livestock,
+                AnalysisReason = AnalysisReasonType.KnowLandCharacteristics,
+                AccessType = ParcelAccessType.GravelRoad,
+                FloodHistory = FloodHistoryType.NotObserved,
+                WaterSources =
+                [
+                    WaterSourceType.RiverOrStream,
+                    WaterSourceType.WellOrBorehole,
+                ],
+                ExistingInfrastructure =
+                [
+                    InfrastructureType.Fencing,
+                    InfrastructureType.InternalRoads,
+                ],
+                Notes = "El acceso se complica con lluvias intensas",
             }
         );
 
@@ -71,6 +88,21 @@ public class ParcelServiceTests
         Assert.False(
             string.IsNullOrWhiteSpace(fetched.LatestAssessment.DominantSoilUnit.Permeability)
         );
+        Assert.Equal("Bella Vista", fetched.Department);
+        Assert.Equal("Ruta Provincial 27", fetched.NearbyReference);
+        Assert.Equal(LandUseType.Livestock, fetched.CurrentUse);
+        Assert.Equal(AnalysisReasonType.KnowLandCharacteristics, fetched.AnalysisReason);
+        Assert.Equal(ParcelAccessType.GravelRoad, fetched.AccessType);
+        Assert.Equal(FloodHistoryType.NotObserved, fetched.FloodHistory);
+        Assert.Equal(
+            [WaterSourceType.RiverOrStream, WaterSourceType.WellOrBorehole],
+            fetched.WaterSources
+        );
+        Assert.Equal(
+            [InfrastructureType.Fencing, InfrastructureType.InternalRoads],
+            fetched.ExistingInfrastructure
+        );
+        Assert.Equal("El acceso se complica con lluvias intensas", fetched.Notes);
         Assert.Equal("usera@corrientes.com", fetched.OwnerEmail);
     }
 

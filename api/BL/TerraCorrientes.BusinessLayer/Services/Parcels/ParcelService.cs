@@ -102,7 +102,13 @@ public class ParcelService : IParcelService
             AreaHectares = effectiveAreaHectares,
             BoundaryGeoJson = dto.BoundaryGeoJson,
             Department = dto.Department?.Trim(),
+            NearbyReference = dto.NearbyReference?.Trim(),
             CurrentUse = dto.CurrentUse,
+            AnalysisReason = dto.AnalysisReason,
+            AccessType = dto.AccessType,
+            FloodHistory = dto.FloodHistory,
+            WaterSources = dto.WaterSources?.ToList() ?? [],
+            ExistingInfrastructure = dto.ExistingInfrastructure?.ToList() ?? [],
             Purpose = dto.Purpose,
             Access = dto.Access,
             Water = dto.Water,
@@ -210,20 +216,7 @@ public class ParcelService : IParcelService
             };
         }
 
-        return new ParcelDetailDto
-        {
-            Id = parcel.Id,
-            Name = parcel.Name,
-            CadastralId = parcel.CadastralId,
-            Latitude = parcel.Latitude,
-            Longitude = parcel.Longitude,
-            AreaHectares = parcel.AreaHectares,
-            BoundaryGeoJson = parcel.BoundaryGeoJson,
-            CreatedAt = parcel.CreatedAt,
-            LatestAssessment = assessmentDto,
-            OwnerName = parcel.User?.FullName,
-            OwnerEmail = parcel.User?.Email,
-        };
+        return MapToDetailDto(parcel, assessmentDto);
     }
 
     public async Task<ParcelDetailDto?> UpdateParcelAsync(Guid id, string userId, UpdateParcelDto dto)
@@ -242,7 +235,13 @@ public class ParcelService : IParcelService
         parcel.AreaHectares = dto.AreaHectares;
         parcel.BoundaryGeoJson = dto.BoundaryGeoJson;
         parcel.Department = dto.Department?.Trim();
+        parcel.NearbyReference = dto.NearbyReference?.Trim();
         parcel.CurrentUse = dto.CurrentUse;
+        parcel.AnalysisReason = dto.AnalysisReason;
+        parcel.AccessType = dto.AccessType;
+        parcel.FloodHistory = dto.FloodHistory;
+        parcel.WaterSources = dto.WaterSources?.ToList() ?? [];
+        parcel.ExistingInfrastructure = dto.ExistingInfrastructure?.ToList() ?? [];
         parcel.Purpose = dto.Purpose;
         parcel.Access = dto.Access;
         parcel.Water = dto.Water;
@@ -302,7 +301,13 @@ public class ParcelService : IParcelService
             AreaHectares = parcel.AreaHectares,
             BoundaryGeoJson = parcel.BoundaryGeoJson,
             Department = parcel.Department,
+            NearbyReference = parcel.NearbyReference,
             CurrentUse = parcel.CurrentUse,
+            AnalysisReason = parcel.AnalysisReason,
+            AccessType = parcel.AccessType,
+            FloodHistory = parcel.FloodHistory,
+            WaterSources = parcel.WaterSources.ToList(),
+            ExistingInfrastructure = parcel.ExistingInfrastructure.ToList(),
             Purpose = parcel.Purpose,
             Access = parcel.Access,
             Water = parcel.Water,
