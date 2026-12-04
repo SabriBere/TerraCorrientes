@@ -8,6 +8,7 @@
   - [Versionado semántico](#versionado-semántico)
   - [Restaurar y compilar](#restaurar-y-compilar)
   - [Formatear la API](#formatear-la-api)
+  - [Despliegue en contenedor (Vercel / Docker)](#despliegue-en-contenedor-vercel--docker)
 - [Frontend](#frontend)
   - [Arquitectura BFF](#arquitectura-bff)
   - [Instalar dependencias](#instalar-dependencias)
@@ -168,6 +169,18 @@ dotnet csharpier format api
 ```
 
 Las carpetas `Migrations` se excluyen mediante `api/.csharpierignore`.
+
+### Despliegue en contenedor (Vercel / Docker)
+
+La API incluye un `Dockerfile` multi-stage y un `.dockerignore` en `api/` basados en `.NET 10.0`.
+
+- **Root Directory en Vercel:** `api`
+- **Puerto:** lee la variable de entorno `PORT` (por defecto `80`) sin `UseHttpsRedirection` para funcionar detrás del proxy SSL de Vercel.
+- **Variables de entorno requeridas (fuera de `Development`):**
+  - `ConnectionStrings__DefaultConnection`: cadena de conexión a PostgreSQL / Supabase.
+  - `JwtSettings__SecretKey`: clave secreta de al menos 32 caracteres.
+  - `Cors__AllowedOrigins__0` (opcional inicialmente): URL del frontend desplegado.
+- **Verificación:** `GET /api/health` debe responder `200 OK` con `{ status, version }`.
 
 ## Frontend
 

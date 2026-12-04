@@ -189,6 +189,10 @@ builder.Services.AddCors(options =>
     );
 });
 
+// Configurar puerto dinámico (necesario para contenedores en Vercel/cloud)
+var port = Environment.GetEnvironmentVariable("PORT") ?? "80";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 var app = builder.Build();
 
 if (usedDevFallbackSecret)
@@ -225,10 +229,8 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/openapi/v1.json", $"TerraCorrientes API {ApiVersion.Current}");
     });
 }
-else
-{
-    app.UseHttpsRedirection();
-}
+// En producción detrás de reverse proxy (ej. Vercel), SSL se termina fuera del contenedor.
+// Mantener UseHttpsRedirection() activo con tráfico HTTP interno provoca bucles de redirección.
 
 app.UseCors("AllowFrontendApp");
 
