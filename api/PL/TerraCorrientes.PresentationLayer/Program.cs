@@ -189,6 +189,14 @@ builder.Services.AddCors(options =>
     );
 });
 
+// Configurar el puerto dinámico solo cuando lo provee el entorno de despliegue.
+// En desarrollo local, launchSettings.json conserva el puerto configurado.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 var app = builder.Build();
 
 if (usedDevFallbackSecret)
@@ -225,10 +233,8 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/openapi/v1.json", $"TerraCorrientes API {ApiVersion.Current}");
     });
 }
-else
-{
-    app.UseHttpsRedirection();
-}
+// En producción detrás de reverse proxy (ej. Vercel), SSL se termina fuera del contenedor.
+// Mantener UseHttpsRedirection() activo con tráfico HTTP interno provoca bucles de redirección.
 
 app.UseCors("AllowFrontendApp");
 
