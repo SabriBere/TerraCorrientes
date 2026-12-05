@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import {
-    ACCESS_TOKEN_COOKIE_NAME,
-    REFRESH_TOKEN_COOKIE_NAME,
-} from "@/lib/auth/constants";
-import { refreshSessionOnce } from "@/lib/auth/refresh-session";
+import { ACCESS_TOKEN_COOKIE_NAME } from "@/lib/auth/constants";
 import { getParcels, type PagedParcels } from "@/services/parcel.service";
 import MyLands from "@/components/dashboard/MyLands";
 
@@ -21,23 +17,14 @@ const requestFirstPage = (accessToken: string) =>
         }).toString()
     );
 
+// La sesión se renueva en proxy.ts: acá solo se lee el access token vigente.
 const getInitialParcels = async (): Promise<PagedParcels> => {
     const cookieStore = await cookies();
     const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE_NAME)?.value;
-    const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 
-    if (accessToken) {
-        const result = await requestFirstPage(accessToken);
-        if (!("error" in result)) return result.data;
-        if (result.status !== 401) throw new Error(result.error);
-    }
+    if (!accessToken) throw new Error("No hay una sesión activa.");
 
-    if (!refreshToken) throw new Error("No hay una sesión activa.");
-
-    const renewedSession = await refreshSessionOnce(refreshToken);
-    if ("error" in renewedSession) throw new Error(renewedSession.error);
-
-    const result = await requestFirstPage(renewedSession.data.accessToken);
+    const result = await requestFirstPage(accessToken);
     if ("error" in result) throw new Error(result.error);
 
     return result.data;
