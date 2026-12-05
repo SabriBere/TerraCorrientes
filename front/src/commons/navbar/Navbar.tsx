@@ -64,7 +64,7 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
     };
 
     return (
-        <header className="sticky top-0 z-20 -mb-[86px] px-[14px] py-2 max-mobile:-mb-[76px] max-mobile:p-1.5">
+        <header className="fixed top-0 right-0 left-0 z-50 px-[14px] py-2 max-mobile:p-1.5">
             <nav
                 className="grid min-h-[70px] grid-cols-[auto_1fr_auto] items-center gap-10 rounded-full border-2 border-line bg-ink py-2.5 pr-[14px] pl-6 max-desktop:grid-cols-[1fr_auto] max-desktop:gap-4 max-mobile:min-h-16 max-mobile:gap-2 max-mobile:py-[7px] max-mobile:pr-2 max-mobile:pl-3"
                 aria-label="Navegación principal"
