@@ -1,8 +1,4 @@
-import type {
-    AuthUser,
-    LoginInput,
-    RegisterInput,
-} from "@/services/auth.service";
+import type { AuthUser } from "@/services/auth.service";
 
 export type SessionResponse = { user: AuthUser };
 
@@ -39,18 +35,6 @@ const authRequest = async <T>(init: RequestInit): Promise<T> => {
 
     return data as T;
 };
-
-export const login = (input: LoginInput) =>
-    authRequest<SessionResponse>({
-        method: "POST",
-        body: JSON.stringify({ action: "login", ...input }),
-    });
-
-export const register = (input: RegisterInput) =>
-    authRequest<SessionResponse>({
-        method: "POST",
-        body: JSON.stringify({ action: "register", ...input }),
-    });
 
 export const getSession = () => authRequest<SessionResponse>({ method: "GET" });
 

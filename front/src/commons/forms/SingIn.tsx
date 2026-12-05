@@ -1,14 +1,18 @@
 "use client";
-import { useEffect } from "react";
+import { useActionState, useEffect } from "react";
 import Link from "next/link";
+import { loginAction } from "@/actions/auth.actions";
+import { initialAuthActionState } from "@/lib/auth/action-state";
 import Input from "../inputs/Input";
 import Button from "../buttons/Button";
 import { toast } from "@/commons/toast/Toast";
 import useInputValidations from "@/hooks/inputValidations";
-import { useLogin } from "@/hooks/useAuth";
 
 const SingIn = () => {
-    const { mutate: login, isPending, error } = useLogin();
+    const [state, formAction, isPending] = useActionState(
+        loginAction,
+        initialAuthActionState
+    );
     const {
         validateField,
         validateFieldOnChange,
@@ -19,13 +23,13 @@ const SingIn = () => {
     } = useInputValidations("signIn");
 
     useEffect(() => {
-        if (!error) return;
+        if (!state.error) return;
 
         toast.error({
             title: "No pudimos iniciar sesión",
-            message: error.message,
+            message: state.error,
         });
-    }, [error]);
+    }, [state]);
 
     return (
         <div
@@ -45,19 +49,12 @@ const SingIn = () => {
             </header>
 
             <form
+                action={formAction}
                 onSubmit={(event) => {
-                    event.preventDefault();
                     if (!validateForm(event.currentTarget)) {
+                        event.preventDefault();
                         return;
                     }
-
-                    const formData = new FormData(event.currentTarget);
-                    login({
-                        email: String(formData.get("email") ?? "")
-                            .trim()
-                            .toLowerCase(),
-                        password: String(formData.get("password") ?? ""),
-                    });
                 }}
                 onInput={(event) => updateFormCompleteness(event.currentTarget)}
                 className="flex flex-col gap-[18px]"
@@ -109,6 +106,12 @@ const SingIn = () => {
                 >
                     Ingresar
                 </Button>
+
+                {state.error && (
+                    <p role="alert" className="text-sm text-error">
+                        {state.error}
+                    </p>
+                )}
             </form>
 
             <p className="m-0 mt-[24px] text-center text-[16px] text-soft">
