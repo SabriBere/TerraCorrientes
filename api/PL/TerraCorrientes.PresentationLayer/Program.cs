@@ -189,9 +189,13 @@ builder.Services.AddCors(options =>
     );
 });
 
-// Configurar puerto dinámico (necesario para contenedores en Vercel/cloud)
-var port = Environment.GetEnvironmentVariable("PORT") ?? "80";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+// Configurar el puerto dinámico solo cuando lo provee el entorno de despliegue.
+// En desarrollo local, launchSettings.json conserva el puerto configurado.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 var app = builder.Build();
 

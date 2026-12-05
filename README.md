@@ -175,7 +175,7 @@ Las carpetas `Migrations` se excluyen mediante `api/.csharpierignore`.
 La API incluye un `Dockerfile` multi-stage y un `.dockerignore` en `api/` basados en `.NET 10.0`.
 
 - **Root Directory en Vercel:** `api`
-- **Puerto:** lee la variable de entorno `PORT` (por defecto `80`) sin `UseHttpsRedirection` para funcionar detrás del proxy SSL de Vercel.
+- **Puerto:** usa la variable de entorno `PORT` cuando está definida; en desarrollo local respeta `launchSettings.json`. No usa `UseHttpsRedirection` para funcionar detrás del proxy SSL de Vercel.
 - **Variables de entorno requeridas (fuera de `Development`):**
   - `ConnectionStrings__DefaultConnection`: cadena de conexión a PostgreSQL / Supabase.
   - `JwtSettings__SecretKey`: clave secreta de al menos 32 caracteres.
