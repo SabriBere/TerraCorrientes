@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.vs/
+.vs/
+.vscode/
+Tests/
+.git/
+**/*.user
+**/*.suo
+*.md
