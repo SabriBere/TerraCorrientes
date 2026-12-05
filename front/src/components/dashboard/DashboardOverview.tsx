@@ -1,14 +1,18 @@
+import type { ReactNode } from "react";
 import { Clock, Target } from "@/styles/icons";
 import EmptyState from "@/commons/states/EmptyState";
-import MyLands from "./MyLands";
 
-const DashboardOverview = () => {
+type DashboardOverviewProps = {
+    children: ReactNode;
+};
+
+const DashboardOverview = ({ children }: DashboardOverviewProps) => {
     return (
         <section
             aria-label="Actividad del panel"
             className="grid gap-[18px] px-[clamp(20px,4vw,52px)] pb-[clamp(40px,6vw,72px)] laptop:grid-cols-2"
         >
-            <MyLands />
+            {children}
 
             <EmptyState
                 eyebrow="Evaluación de un terreno"
