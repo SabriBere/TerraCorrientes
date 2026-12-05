@@ -1,0 +1,53 @@
+name: Branch policy
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+      - ready_for_review
+
+permissions:
+  pull-requests: read
+
+jobs:
+  release-only-to-main:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a release branch for main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            release/*)
+              echo "Release branch accepted: $HEAD_REF"
+              ;;
+            *)
+              echo "::error::Only release/* branches may target main (source: $HEAD_REF)."
+              exit 1
+              ;;
+          esac
+
+  changes-only-to-develop:
+    if: github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a feature, fix, or chore branch for develop
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            feature/*|fix/*|chore/*)
+              echo "Branch accepted: $HEAD_REF"
+              ;;
+            *)
+              echo "::error::Only feature/*, fix/*, or chore/* branches may target develop (source: $HEAD_REF)."
+              exit 1
+              ;;
+          esac

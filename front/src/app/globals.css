@@ -1,0 +1,414 @@
+@import "tailwindcss";
+
+/* TerraCorrientes · tokens de marca */
+:root {
+    --background: #0c100f;
+    --foreground: #f2f0e9;
+
+    /* fondos y superficies */
+    --tc-night: #050706; /* sidebar, hero */
+    --tc-base: #0c100f; /* landing */
+    --tc-app: #172019; /* área de trabajo de la app */
+    --tc-app-glow-top: #2c3b2e;
+    --tc-app-glow-bottom: #1f2a21;
+    --tc-surface: #111613; /* tarjetas, modales */
+    --tc-surface-sunken: #0e1311; /* grupos dentro de una tarjeta */
+    --tc-pixel-base: #0f1712; /* base del fondo pixelado */
+    --tc-raised: #1a221c; /* menús, círculos de íconos */
+    --tc-auth-panel-top: #151c17ee;
+    --tc-auth-panel-bottom: #0b0f0ddd;
+    --tc-line: #2c352d; /* bordes de tarjetas */
+    --tc-line-strong: #3a463a; /* bordes de inputs */
+    --tc-paper: #f1f2ec;
+
+    /* verdes de marca */
+    --tc-lime: #c8f06a; /* solo acción principal */
+    --tc-lime-hover: #d9f78f;
+    --tc-sage: #a8ca80; /* logo, éxito, foco */
+    --tc-sprout: #c3d9a7; /* enlaces */
+    --tc-sprout-hover: #e4f4ca;
+    --tc-grass: #cfe6a8;
+    --tc-forest: #5b9d76;
+    --tc-deep: #2c4231;
+    --tc-ink: #142016; /* texto sobre lima */
+
+    /* tierras y agua (capas del mapa) */
+    --tc-straw: #d5b76c;
+    --tc-gold: #e2c27a;
+    --tc-clay: #c9a57a;
+    --tc-earth: #a97855;
+    --tc-meadow: #a4bd8d;
+    --tc-water: #9fd0c8;
+
+    /* mosaico del hero */
+    --tc-hero-moss: #6f9a5a;
+    --tc-hero-sand: #e2d08a;
+    --tc-hero-earth: #b08a63;
+    --tc-hero-leaf: #8fb874;
+    --tc-hero-glow-lime: #c4ec5c;
+    --tc-hero-glow-moss: #7fa834;
+    --tc-hero-glow-sprout: #a6d24a;
+    --tc-hero-glow-deep: #587924;
+    --tc-neutral-white: #ffffff;
+    --tc-neutral-black: #000000;
+
+    /* texto y estados */
+    --tc-text-strong: #f2f0e9;
+    --tc-text: #c5ccc0;
+    --tc-text-muted: #a9b3a6;
+    --tc-soft: #9aa49b;
+    --tc-na: #a8946a; /* "No informado" */
+    --tc-error: #eb9a82;
+
+    /* etiquetas de origen */
+    --tc-ign-bg: #1d2a20;
+    --tc-ign-line: #586950;
+    --tc-user-bg: #2a2319;
+    --tc-user-fg: #e6d3b0;
+    --tc-user-line: #5a4732;
+    --tc-est-bg: #1a211c;
+    --tc-est-fg: #b6bdb2;
+    --tc-est-line: #3c453b;
+
+    /* avatar */
+    --tc-avatar-ink: #1d150c;
+    --tc-avatar-light: #f4f5ef;
+    --tc-avatar-border: #ffffff2e;
+    --tc-avatar-inset: #ffffff40;
+
+    /* navegación del dashboard */
+    --tc-nav-dashboard-bg: #050706f2;
+    --tc-nav-dashboard-border: #ffffff12;
+    --tc-nav-dashboard-highlight: #ffffff24;
+    --tc-nav-dashboard-shadow: #00000099;
+    --tc-nav-control-bg: #ffffff0d;
+    --tc-nav-control-border: #ffffff1f;
+    --tc-nav-control-text: #e6eadf;
+    --tc-sidebar-item-active-bg: #ffffff0a;
+    --tc-sidebar-item-hover-bg: #ffffff08;
+    --tc-sidebar-icon-border: #ffffff0f;
+    --tc-sidebar-icon-bg: #151b17;
+    --tc-sidebar-icon-hover-bg: #1d241f;
+    --tc-sidebar-icon-active-ring: #c8f06a1f;
+    --tc-sidebar-icon-active-glow: #c8f06a40;
+
+    /* skeletons */
+    --tc-sk-base: #1d2620;
+    --tc-sk-shine-sage: #a8ca801a;
+    --tc-sk-shine-white: #ffffff14;
+    --tc-sk-glass-top: #ffffff0f;
+    --tc-sk-glass-bottom: #ffffff04;
+    --tc-sk-glass-border: #ffffff17;
+    --tc-sk-glass-inset: #ffffff1a;
+    --tc-sk-dev-border: #ffffff24;
+    --tc-sk-dev-glow: #a8ca8026;
+    --tc-sk-dev-top: #131a15;
+    --tc-sk-dev-middle: #080b09;
+    --tc-sk-dev-bottom: #060807;
+    --tc-sk-dev-ring: #1d241f;
+    --tc-sk-dev-ring-line: #ffffff1c;
+    --tc-sk-dev-inset: #ffffff33;
+    --tc-sk-dev-shadow: #000000b3;
+    --tc-sk-map-center: #22302a;
+    --tc-sk-map-edge: #161d18;
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-night: var(--tc-night);
+    --color-canvas: var(--tc-base);
+    --color-app: var(--tc-app);
+    --color-surface: var(--tc-surface);
+    --color-surface-sunken: var(--tc-surface-sunken);
+    --color-pixel-base: var(--tc-pixel-base);
+    --color-raised: var(--tc-raised);
+    --color-auth-panel-top: var(--tc-auth-panel-top);
+    --color-auth-panel-bottom: var(--tc-auth-panel-bottom);
+    --color-line: var(--tc-line);
+    --color-line-strong: var(--tc-line-strong);
+    --color-paper: var(--tc-paper);
+
+    --color-lime: var(--tc-lime);
+    --color-lime-hover: var(--tc-lime-hover);
+    --color-sage: var(--tc-sage);
+    --color-sprout: var(--tc-sprout);
+    --color-sprout-hover: var(--tc-sprout-hover);
+    --color-grass: var(--tc-grass);
+    --color-forest: var(--tc-forest);
+    --color-deep: var(--tc-deep);
+    --color-ink: var(--tc-ink);
+
+    --color-straw: var(--tc-straw);
+    --color-gold: var(--tc-gold);
+    --color-clay: var(--tc-clay);
+    --color-earth: var(--tc-earth);
+    --color-meadow: var(--tc-meadow);
+    --color-water: var(--tc-water);
+    --color-hero-moss: var(--tc-hero-moss);
+    --color-hero-sand: var(--tc-hero-sand);
+    --color-hero-earth: var(--tc-hero-earth);
+    --color-hero-leaf: var(--tc-hero-leaf);
+    --color-hero-glow-lime: var(--tc-hero-glow-lime);
+    --color-hero-glow-moss: var(--tc-hero-glow-moss);
+    --color-hero-glow-sprout: var(--tc-hero-glow-sprout);
+    --color-hero-glow-deep: var(--tc-hero-glow-deep);
+    --color-neutral-white: var(--tc-neutral-white);
+    --color-neutral-black: var(--tc-neutral-black);
+
+    --color-text-strong: var(--tc-text-strong);
+    --color-text: var(--tc-text);
+    --color-text-muted: var(--tc-text-muted);
+    --color-soft: var(--tc-soft);
+    --color-na: var(--tc-na);
+    --color-error: var(--tc-error);
+
+    --color-ign-bg: var(--tc-ign-bg);
+    --color-ign-line: var(--tc-ign-line);
+    --color-user-bg: var(--tc-user-bg);
+    --color-user-fg: var(--tc-user-fg);
+    --color-user-line: var(--tc-user-line);
+    --color-est-bg: var(--tc-est-bg);
+    --color-est-fg: var(--tc-est-fg);
+    --color-est-line: var(--tc-est-line);
+    --color-sk-base: var(--tc-sk-base);
+
+    /* tipografía (next/font) */
+    --font-sans: var(--font-inter-tight);
+    --font-mono: var(--font-plex-mono);
+    --font-serif: var(--font-instrument-serif);
+
+    /* radios */
+    --radius-input: 12px; /* rounded-input */
+    --radius-card: 20px; /* rounded-card */
+    --radius-feature: 28px; /* rounded-feature */
+
+    /* sombras */
+    --shadow-card: 0 24px 60px #000000a6;
+    --shadow-lime: 0 0 0 1px #ffffff40, 0 10px 30px #c8f06a26;
+    --shadow-bezel:
+        0 0 0 6px #1d241f, 0 0 0 7px #ffffff24, 0 34px 80px #000000c7;
+    --shadow-focus: 0 0 0 3px #a8ca801a;
+    --shadow-auth-panel: inset 0 1px 0 #ffffff26, 0 40px 90px #000000cc;
+
+    /* animaciones */
+    --animate-tc-twinkle: tc-twinkle 4.5s ease-in-out infinite;
+    --animate-tc-drift: tc-drift 30s ease-in-out infinite alternate;
+    --animate-tc-breathe: tc-breathe 12s ease-in-out infinite alternate;
+    --animate-tc-breathe-slow: tc-breathe 16s ease-in-out infinite
+        alternate-reverse;
+    --animate-tc-pulse: tc-pulse 2.2s ease-out infinite;
+    --animate-toast-bar: toast-bar linear forwards;
+    --animate-card-layer-slow: card-layer-drift 14s ease-in-out infinite
+        alternate;
+    --animate-card-layer-middle: card-layer-drift 11s ease-in-out infinite
+        alternate-reverse;
+    --animate-card-layer-fast: card-layer-drift 9s ease-in-out infinite
+        alternate;
+    --animate-card-sweep: card-sweep 9s 1s ease-in-out infinite;
+    --animate-sk-shine: sk-shine 1.6s ease-in-out infinite;
+    --animate-sk-pulse: sk-pulse 2s ease-in-out infinite;
+
+    @keyframes tc-twinkle {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.25;
+        }
+    }
+    @keyframes tc-drift {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-40px);
+        }
+    }
+    @keyframes tc-breathe {
+        from {
+            transform: translateY(0);
+        }
+        to {
+            transform: translateY(10px);
+        }
+    }
+    @keyframes tc-pulse {
+        0% {
+            box-shadow: 0 0 0 0 #c8f06a80;
+        }
+        100% {
+            box-shadow: 0 0 0 10px #c8f06a00;
+        }
+    }
+    @keyframes toast-bar {
+        from {
+            transform: scaleX(1);
+        }
+        to {
+            transform: scaleX(0);
+        }
+    }
+    @keyframes card-layer-drift {
+        from {
+            transform: translateY(0px);
+        }
+        to {
+            transform: translateY(10px);
+        }
+    }
+    @keyframes card-sweep {
+        0% {
+            transform: translateX(-55%);
+        }
+        45%,
+        100% {
+            transform: translateX(55%);
+        }
+    }
+    @keyframes sk-shine {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(100%);
+        }
+    }
+    @keyframes sk-pulse {
+        0%,
+        100% {
+            opacity: 0.6;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+}
+
+/* Escala responsive canónica */
+@theme {
+    --breakpoint-mobile: 480px;
+    --breakpoint-tablet: 768px;
+    --breakpoint-nav: 900px;
+    --breakpoint-navigation: 900px;
+    --breakpoint-laptop: 1024px;
+    --breakpoint-desktop: 1280px;
+    --animate-glass-sweep: glass-sweep 7s 2s ease-in-out infinite;
+}
+
+@keyframes glass-sweep {
+    0% {
+        transform: translateX(-60%);
+    }
+
+    40%,
+    100% {
+        transform: translateX(60%);
+    }
+}
+
+@keyframes hero-background-drift {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    50% {
+        transform: translate(-40px, 30px) scale(1.08);
+    }
+    100% {
+        transform: translate(30px, -20px) scale(1.02);
+    }
+}
+
+@keyframes hero-tile-blink {
+    0%,
+    100% {
+        opacity: var(--tile-opacity);
+    }
+    50% {
+        opacity: calc(var(--tile-opacity) * 0.25);
+    }
+}
+
+@keyframes hero-map-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes hero-map-breathe {
+    0%,
+    100% {
+        opacity: 0.75;
+        transform: scale(0.94);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes hero-map-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes hero-map-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes hero-map-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes hero-map-pulse {
+    0% {
+        transform: scale(0.5);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(2.6);
+        opacity: 0;
+    }
+}
+
+@keyframes hero-map-flow {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
+html {
+    background: var(--background);
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter-tight), system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: #a8ca8044;
+}
+
+:focus-visible {
+    outline: 2px solid var(--tc-sage);
+    outline-offset: 2px;
+}

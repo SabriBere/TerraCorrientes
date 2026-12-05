@@ -1,0 +1,329 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMyLandStore } from "@/store/MyLandSlice";
+import { Close } from "@/styles/icons";
+import Button from "@/commons/buttons/Button";
+import { toast } from "@/commons/toast/Toast";
+import { createParcel, ParcelClientError } from "@/lib/parcels/client";
+import LocationStep from "@/commons/forms/CreateMyLands/LocationStep";
+import CharacteristicsStep from "@/commons/forms/CreateMyLands/CharacteristicsStep";
+import ReviewStep from "@/commons/forms/CreateMyLands/ReviewStep";
+import {
+    landFormDefaultValues,
+    type LandFormValues,
+} from "@/commons/forms/CreateMyLands/landForm";
+
+const steps = ["Ubicación", "Características", "Revisión"];
+
+const getCreateParcelErrorMessage = (error: unknown) => {
+    if (!(error instanceof ParcelClientError)) {
+        return "Ocurrió un error inesperado. Intentá nuevamente.";
+    }
+
+    if (error.message.includes("fuera del área de cobertura")) {
+        return "Las coordenadas están fuera del área de cobertura actual.";
+    }
+
+    if (error.message.length > 120) {
+        return "Revisá los datos ingresados e intentá nuevamente.";
+    }
+
+    return error.message;
+};
+
+const CreateMyLands = () => {
+    const [currentStep, setCurrentStep] = useState(0);
+    const [highestStepReached, setHighestStepReached] = useState(0);
+    const [showDiscardConfirmation, setShowDiscardConfirmation] =
+        useState(false);
+
+    const form = useForm<LandFormValues>({
+        defaultValues: landFormDefaultValues,
+        mode: "onTouched",
+        shouldUnregister: false,
+    });
+
+    const {
+        formState: { isDirty },
+        reset,
+        trigger,
+        handleSubmit,
+    } = form;
+
+    const queryClient = useQueryClient();
+    const isOpen = useMyLandStore((state) => state.isCreateMyLandModalOpen);
+    const closeModal = useMyLandStore((state) => state.closeCreateMyLandModal);
+
+    const createParcelMutation = useMutation({
+        mutationFn: createParcel,
+        onSuccess: (parcel) => {
+            void queryClient.invalidateQueries({ queryKey: ["parcels"] });
+            reset(landFormDefaultValues);
+            setCurrentStep(0);
+            setHighestStepReached(0);
+            closeModal();
+            toast.success({
+                title: "Terreno guardado",
+                message: `${parcel.name} se creó correctamente.`,
+            });
+        },
+        onError: (error) => {
+            toast.error({
+                title: "No pudimos guardar el terreno",
+                message: getCreateParcelErrorMessage(error),
+            });
+        },
+    });
+
+    const handleContinue = async () => {
+        if (currentStep === 0) {
+            const isLocationValid = await trigger(
+                [
+                    "landName",
+                    "department",
+                    "areaHectares",
+                    "latitude",
+                    "longitude",
+                ],
+                { shouldFocus: true }
+            );
+            if (!isLocationValid) return;
+        }
+
+        const nextStep = Math.min(currentStep + 1, steps.length - 1);
+        setCurrentStep(nextStep);
+        setHighestStepReached((step) => Math.max(step, nextStep));
+    };
+
+    const handleSave = handleSubmit((values) => {
+        createParcelMutation.mutate({
+            name: values.landName.trim(),
+            latitude: Number(values.latitude),
+            longitude: Number(values.longitude),
+            ...(values.areaHectares
+                ? { areaHectares: Number(values.areaHectares) }
+                : {}),
+        });
+    });
+
+    const handleRequestClose = useCallback(() => {
+        if (isDirty) {
+            setShowDiscardConfirmation(true);
+            return;
+        }
+
+        closeModal();
+    }, [closeModal, isDirty]);
+
+    const handleDiscard = () => {
+        setCurrentStep(0);
+        setHighestStepReached(0);
+        reset(landFormDefaultValues);
+        setShowDiscardConfirmation(false);
+        closeModal();
+    };
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+
+            if (showDiscardConfirmation) {
+                setShowDiscardConfirmation(false);
+                return;
+            }
+
+            handleRequestClose();
+        };
+
+        document.body.style.overflow = "hidden";
+        document.addEventListener("keydown", handleEscape);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, [handleRequestClose, isOpen, showDiscardConfirmation]);
+
+    if (!isOpen) return null;
+
+    return (
+        <FormProvider {...form}>
+            <div
+                className="fixed inset-0 z-[100] grid place-items-center bg-night/75 p-[20px] backdrop-blur-[8px]"
+                onMouseDown={(event) => {
+                    if (event.target === event.currentTarget)
+                        handleRequestClose();
+                }}
+            >
+                <section
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="create-land-title"
+                    className="flex max-h-[calc(100svh-40px)] w-full max-w-[1120px] flex-col overflow-hidden rounded-[28px] border border-line-strong bg-surface-sunken shadow-card"
+                >
+                    <header className="shrink-0 px-[clamp(24px,4vw,42px)] pt-[28px] pb-[24px]">
+                        <div className="flex items-center justify-between gap-[20px]">
+                            <h2
+                                id="create-land-title"
+                                className="font-mono text-[13px] font-medium tracking-[0.2em] text-sage uppercase"
+                            >
+                                Nuevo terreno
+                            </h2>
+
+                            <button
+                                type="button"
+                                aria-label="Cerrar modal"
+                                onClick={handleRequestClose}
+                                className="grid size-[48px] cursor-pointer place-items-center rounded-full border border-line-strong text-text-muted transition-colors hover:border-sage hover:text-text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+                            >
+                                <Close width={20} height={20} />
+                            </button>
+                        </div>
+
+                        <ol
+                            aria-label="Progreso del formulario"
+                            className="mt-[28px] grid grid-cols-3 gap-[14px]"
+                        >
+                            {steps.map((step, index) => {
+                                const isActive = index === currentStep;
+                                const isAvailable = index <= highestStepReached;
+
+                                return (
+                                    <li
+                                        key={step}
+                                        aria-current={
+                                            isActive ? "step" : undefined
+                                        }
+                                    >
+                                        <button
+                                            type="button"
+                                            disabled={!isAvailable}
+                                            onClick={() =>
+                                                setCurrentStep(index)
+                                            }
+                                            className="w-full cursor-pointer rounded-[4px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage disabled:cursor-not-allowed"
+                                            aria-label={`${step}${isActive ? ", paso actual" : ""}`}
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className={`block h-[4px] rounded-full transition-colors ${isActive ? "bg-lime" : isAvailable ? "bg-forest" : "bg-raised"}`}
+                                            />
+                                            <span
+                                                className={`mt-[12px] flex items-center gap-[10px] text-[15px] font-semibold transition-colors ${isActive ? "text-text-strong" : isAvailable ? "text-sage hover:text-text-strong" : "text-soft"}`}
+                                            >
+                                                <strong
+                                                    className={`font-mono ${isActive ? "text-lime" : isAvailable ? "text-sage" : "text-soft"}`}
+                                                >
+                                                    {String(index + 1).padStart(
+                                                        2,
+                                                        "0"
+                                                    )}
+                                                </strong>
+                                                {step}
+                                            </span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </header>
+
+                    <div className="min-h-0 flex-1 overflow-y-auto border-y border-line px-[clamp(24px,4vw,42px)] py-[28px] text-[14px] leading-[1.6] text-text-muted overscroll-contain">
+                        {currentStep === 0 && <LocationStep />}
+
+                        {currentStep === 1 && <CharacteristicsStep />}
+
+                        {currentStep === 2 && (
+                            <ReviewStep
+                                onEditLocation={() => setCurrentStep(0)}
+                                onEditCharacteristics={() => setCurrentStep(1)}
+                            />
+                        )}
+                    </div>
+
+                    {showDiscardConfirmation ? (
+                        <div
+                            role="alertdialog"
+                            aria-labelledby="discard-title"
+                            aria-describedby="discard-description"
+                            className="shrink-0 p-[clamp(16px,3vw,28px)]"
+                        >
+                            <div className="flex flex-col gap-[20px] rounded-[22px] border border-straw/50 bg-user-bg px-[clamp(20px,3vw,28px)] py-[20px] tablet:flex-row tablet:items-center tablet:justify-between">
+                                <p
+                                    id="discard-description"
+                                    className="text-[16px] text-user-fg"
+                                >
+                                    <span id="discard-title">
+                                        Tenés cambios sin guardar.
+                                    </span>{" "}
+                                    ¿Querés descartarlos?
+                                </p>
+
+                                <div className="flex flex-wrap gap-[12px] tablet:shrink-0">
+                                    <Button
+                                        variant="glass"
+                                        onClick={() =>
+                                            setShowDiscardConfirmation(false)
+                                        }
+                                    >
+                                        Seguir editando
+                                    </Button>
+                                    <Button
+                                        variant="warn"
+                                        onClick={handleDiscard}
+                                    >
+                                        Descartar
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <footer className="flex shrink-0 items-center justify-between gap-[12px] px-[clamp(16px,4vw,42px)] py-[22px] tablet:gap-[20px]">
+                            <Button
+                                variant="glass"
+                                onClick={() =>
+                                    currentStep > 0
+                                        ? setCurrentStep((step) => step - 1)
+                                        : handleRequestClose()
+                                }
+                                className="max-mobile:px-[18px] max-mobile:text-[14px]"
+                            >
+                                {currentStep > 0 ? "Volver" : "Cancelar"}
+                            </Button>
+
+                            <div className="ml-auto flex min-w-0 items-center gap-[20px]">
+                                <span className="hidden font-mono text-[13px] tracking-[0.1em] text-soft laptop:inline">
+                                    Paso {currentStep + 1} de {steps.length}
+                                </span>
+                                <Button
+                                    onClick={
+                                        currentStep === steps.length - 1
+                                            ? handleSave
+                                            : handleContinue
+                                    }
+                                    loading={createParcelMutation.isPending}
+                                    loadingLabel="Guardando..."
+                                    disabled={createParcelMutation.isPending}
+                                    className="max-mobile:px-[18px] max-mobile:text-[14px]"
+                                >
+                                    {currentStep === steps.length - 1
+                                        ? "Guardar terreno"
+                                        : currentStep === 1
+                                          ? "Continuar a revisión"
+                                          : "Continuar"}
+                                </Button>
+                            </div>
+                        </footer>
+                    )}
+                </section>
+            </div>
+        </FormProvider>
+    );
+};
+
+export default CreateMyLands;
