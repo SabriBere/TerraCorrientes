@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import {
     ACCESS_TOKEN_COOKIE_NAME,
@@ -28,6 +29,25 @@ export const setAuthCookies = (
         expires: new Date(auth.refreshTokenExpiration),
     });
     response.cookies.set(LEGACY_AUTH_COOKIE_NAME, "", {
+        ...cookieOptions,
+        expires: new Date(0),
+    });
+};
+
+export const setAuthCookiesFromServerAction = async (
+    auth: AuthApiResponse
+) => {
+    const cookieStore = await cookies();
+
+    cookieStore.set(ACCESS_TOKEN_COOKIE_NAME, auth.accessToken, {
+        ...cookieOptions,
+        expires: new Date(auth.accessTokenExpiration),
+    });
+    cookieStore.set(REFRESH_TOKEN_COOKIE_NAME, auth.refreshToken, {
+        ...cookieOptions,
+        expires: new Date(auth.refreshTokenExpiration),
+    });
+    cookieStore.set(LEGACY_AUTH_COOKIE_NAME, "", {
         ...cookieOptions,
         expires: new Date(0),
     });

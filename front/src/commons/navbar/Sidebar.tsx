@@ -7,6 +7,7 @@ import useSession from "@/hooks/useSession";
 import ButtonIcon from "@/commons/buttons/ButtonIcon";
 import SidebarNavButton from "@/commons/buttons/SidebarNavButton";
 import Breadcrums from "../breadcrumbs/Breadcrums";
+import packageJson from "../../../package.json";
 
 type IconProps = { width?: number; height?: number; color?: string };
 
@@ -144,7 +145,7 @@ const Sidebar = ({
                         </small>
                     </span>
                 </div>
-                <div className="mb-[40px] flex items-center justify-center pt-[20px] text-[14px] font-semibold">
+                <div className="mb-[18px] flex flex-col items-center gap-[12px] pt-[20px] text-[14px] font-semibold">
                     <button
                         type="button"
                         onClick={handleLogout}
@@ -152,6 +153,9 @@ const Sidebar = ({
                     >
                         <LogOut /> Cerrar sesión
                     </button>
+                    <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#f2f0e9]">
+                        v.{packageJson.version}
+                    </span>
                 </div>
             </div>
         </aside>

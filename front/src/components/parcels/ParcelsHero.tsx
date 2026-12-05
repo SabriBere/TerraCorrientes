@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "@/styles/icons";
 import { useMyLandStore } from "@/store/MyLandSlice";
@@ -18,28 +18,27 @@ const ParcelsHero = () => {
     );
     const [currentDate, setCurrentDate] = useState<Date | null>(null);
     const [search, setSearch] = useState(currentSearch);
+    const [, startSearchTransition] = useTransition();
 
     useEffect(() => setCurrentDate(new Date()), []);
     useEffect(() => setSearch(currentSearch), [currentSearch]);
 
-    useEffect(() => {
-        const timeout = window.setTimeout(() => {
-            const normalizedSearch = search.trim();
-            if (normalizedSearch === currentSearch) return;
+    const handleSearchChange = (value: string) => {
+        setSearch(value);
 
-            const params = new URLSearchParams(searchParams.toString());
-            if (normalizedSearch) params.set("search", normalizedSearch);
-            else params.delete("search");
-            params.delete("page");
+        const params = new URLSearchParams(searchParams.toString());
+        const normalizedSearch = value.trim();
+        if (normalizedSearch) params.set("search", normalizedSearch);
+        else params.delete("search");
+        params.delete("page");
 
-            const query = params.toString();
+        const query = params.toString();
+        startSearchTransition(() => {
             router.replace(query ? `${pathname}?${query}` : pathname, {
                 scroll: false,
             });
-        }, 400);
-
-        return () => window.clearTimeout(timeout);
-    }, [currentSearch, pathname, router, search, searchParams]);
+        });
+    };
 
     return (
         <>
@@ -62,7 +61,9 @@ const ParcelsHero = () => {
                         label=""
                         placeholder="Buscar por nombre"
                         value={search}
-                        onChange={(event) => setSearch(event.target.value)}
+                        onChange={(event) =>
+                            handleSearchChange(event.target.value)
+                        }
                         autoComplete="off"
                         containerClassName="max-w-none"
                     />
