@@ -58,8 +58,8 @@ const CreateMyLands = () => {
 
     const createParcelMutation = useMutation({
         mutationFn: createParcel,
-        onSuccess: (parcel) => {
-            void queryClient.invalidateQueries({ queryKey: ["parcels"] });
+        onSuccess: async (parcel) => {
+            await queryClient.invalidateQueries({ queryKey: ["parcels"] });
             reset(landFormDefaultValues);
             setCurrentStep(0);
             setHighestStepReached(0);
