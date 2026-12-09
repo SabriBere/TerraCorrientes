@@ -99,9 +99,7 @@ const Dropdowns = ({
                         .filter(Boolean)
                         .join(" ")}
                 >
-                    <option value="" disabled>
-                        {placeholder}
-                    </option>
+                    <option value="">{placeholder}</option>
                     {options.map((option) => (
                         <option key={option} value={option}>
                             {option}

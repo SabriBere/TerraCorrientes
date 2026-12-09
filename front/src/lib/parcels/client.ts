@@ -92,7 +92,7 @@ export const updateParcel = async (
     const response = await fetchWithSessionRecovery(
         `/api/parcels/${encodeURIComponent(id)}`,
         {
-            method: "PUT",
+            method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(input),
         }

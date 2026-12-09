@@ -29,6 +29,9 @@ type CreateMyLandsProps = {
 
 const steps = ["Ubicación", "Características", "Revisión"];
 
+const toFormString = (value?: string | number | null) =>
+    value !== null && value !== undefined ? String(value) : "";
+
 const mapParcelToFormValues = (parcel: ParcelDetail): LandFormValues => ({
     landName: parcel.name ?? "",
     department: parcel.department ?? "",
@@ -36,12 +39,10 @@ const mapParcelToFormValues = (parcel: ParcelDetail): LandFormValues => ({
     latitude: parcel.latitude !== undefined ? String(parcel.latitude) : "",
     longitude: parcel.longitude !== undefined ? String(parcel.longitude) : "",
     locationReference: parcel.nearbyReference ?? "",
-    currentUse: parcel.currentUse != null ? String(parcel.currentUse) : "",
-    analysisReason:
-        parcel.analysisReason != null ? String(parcel.analysisReason) : "",
-    accessType: parcel.accessType != null ? String(parcel.accessType) : "",
-    floodHistory:
-        parcel.floodHistory != null ? String(parcel.floodHistory) : "",
+    currentUse: toFormString(parcel.currentUse),
+    analysisReason: toFormString(parcel.analysisReason),
+    accessType: toFormString(parcel.accessType),
+    floodHistory: toFormString(parcel.floodHistory),
     waterSources: parcel.waterSources?.map(String) ?? [],
     infrastructure: parcel.existingInfrastructure?.map(String) ?? [],
     observations: parcel.notes ?? "",

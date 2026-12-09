@@ -117,7 +117,7 @@ export async function GET(
     return result.response;
 }
 
-export async function PUT(
+export async function PATCH(
     request: NextRequest,
     context: { params: Promise<{ id: string }> }
 ) {

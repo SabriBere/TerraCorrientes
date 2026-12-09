@@ -291,7 +291,7 @@ export const updateParcel = async (
     try {
         const url = new URL(`/api/Parcels/${encodeURIComponent(id)}`, API_URL);
         const response = await fetch(url, {
-            method: "PUT",
+            method: "PATCH",
             headers: {
                 Accept: "application/json",
                 Authorization: `Bearer ${accessToken}`,

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/commons/toast/Toast";
 import type { ParcelDetail } from "@/services/parcel.service";
 import CreateMyLands from "@/commons/forms/CreateMyLands/CreateMyLands";
 
@@ -49,13 +49,19 @@ export default function TerrainDetailActions({
                 const message =
                     data?.message ?? "No pudimos eliminar el terreno.";
                 setErrorMessage(message);
-                toast.error(message);
+                toast.error({
+                    title: "No pudimos eliminar el terreno",
+                    message,
+                });
                 setIsDeleting(false);
                 return;
             }
 
             await queryClient.invalidateQueries({ queryKey: ["parcels"] });
-            toast.success(`Terreno "${parcel.name}" eliminado.`);
+            toast.success({
+                title: "Terreno eliminado",
+                message: `Terreno "${parcel.name}" eliminado.`,
+            });
             setIsConfirmOpen(false);
             router.push("/parcels");
             router.refresh();
@@ -63,7 +69,10 @@ export default function TerrainDetailActions({
             const message =
                 "No pudimos conectarnos con el servidor. Intentá nuevamente.";
             setErrorMessage(message);
-            toast.error(message);
+            toast.error({
+                title: "No pudimos eliminar el terreno",
+                message,
+            });
             setIsDeleting(false);
         }
     };
