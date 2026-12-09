@@ -4,7 +4,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import ParcelCardsSkeleton from "@/commons/skeletons/ParcelCardsSkeleton";
 import { getParcelsByQuery } from "@/lib/parcels/client";
 import type { PagedParcels } from "@/services/parcel.service";
-import { CloudOff } from "@/styles/icons";
+import { CloudOff, MapFolded } from "@/styles/icons";
 import ParcelCard from "@/commons/cards/ParcelCard";
 import EmptyState from "@/commons/states/EmptyState";
 
@@ -16,10 +16,7 @@ type ParcelsListProps = {
 const ParcelsList = ({ initialPage, search }: ParcelsListProps) => {
     const loadMoreRef = useRef<HTMLDivElement>(null);
     const parcels = useInfiniteQuery({
-        queryKey: [
-            "parcels",
-            { search, pageSize: initialPage.pageSize },
-        ],
+        queryKey: ["parcels", { search, pageSize: initialPage.pageSize }],
         queryFn: ({ pageParam }) =>
             getParcelsByQuery({
                 page: pageParam,
@@ -32,9 +29,7 @@ const ParcelsList = ({ initialPage, search }: ParcelsListProps) => {
             pageParams: [initialPage.page],
         },
         getNextPageParam: (lastPage) =>
-            lastPage.page < lastPage.totalPages
-                ? lastPage.page + 1
-                : undefined,
+            lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
         retry: false,
     });
     const parcelItems = parcels.data.pages.flatMap((page) => page.items);
@@ -60,12 +55,70 @@ const ParcelsList = ({ initialPage, search }: ParcelsListProps) => {
 
         observer.observe(target);
         return () => observer.disconnect();
-    }, [
-        fetchNextPage,
-        hasNextPage,
-        isFetchingNextPage,
-        isFetchNextPageError,
-    ]);
+    }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
+
+    if (parcels.isFetching && !parcelItems.length) {
+        return (
+            <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
+                <ParcelCardsSkeleton />
+            </section>
+        );
+    }
+
+    if (parcels.isError) {
+        return (
+            <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
+                <EmptyState
+                    eyebrow="Error de carga"
+                    icon={
+                        <CloudOff
+                            width={40}
+                            height={40}
+                            color="var(--tc-gold)"
+                        />
+                    }
+                    title="No pudimos cargar tus terrenos"
+                    description="Revisá tu conexión e intentá nuevamente. Tus datos siguen guardados."
+                    tone="warm"
+                    actions={[
+                        {
+                            label: "Reintentar",
+                            onClick: () => void parcels.refetch(),
+                            variant: "outline",
+                        },
+                    ]}
+                />
+            </section>
+        );
+    }
+
+    if (!parcelItems.length) {
+        return (
+            <section className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]">
+                <EmptyState
+                    eyebrow="Mis terrenos"
+                    icon={
+                        <MapFolded
+                            width={40}
+                            height={40}
+                            color="var(--tc-gold)"
+                        />
+                    }
+                    title={
+                        search
+                            ? "No encontramos terrenos"
+                            : "Todavía no registraste terrenos"
+                    }
+                    description={
+                        search
+                            ? "Probá con otro nombre."
+                            : "Creá tu primer terreno para reunir sus datos y comenzar a evaluarlo."
+                    }
+                    tone="amber"
+                />
+            </section>
+        );
+    }
 
     return (
         <section
@@ -109,11 +162,7 @@ const ParcelsList = ({ initialPage, search }: ParcelsListProps) => {
                 </div>
             )}
 
-            <div
-                ref={loadMoreRef}
-                className="h-px w-full"
-                aria-hidden="true"
-            />
+            <div ref={loadMoreRef} className="h-px w-full" aria-hidden="true" />
         </section>
     );
 };

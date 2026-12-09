@@ -26,7 +26,7 @@ const Hero = () => {
                         className="!grid grid-cols-[34px_minmax(0,1fr)_34px] gap-2 max-mobile:px-4 max-mobile:text-base"
                         variant="primary"
                         size="lg"
-                        href="/register"
+                        href="#evaluar-mi-terreno"
                         icon={
                             <span
                                 className="inline-flex size-[34px] items-center justify-center rounded-[14px] bg-ink text-[28px] leading-none text-lime"
@@ -36,15 +36,15 @@ const Hero = () => {
                             </span>
                         }
                     >
-                        Explorar el mapa
+                        Evaluar mi terreno
                     </Button>
                     <Button
                         className="text-text-strong max-mobile:px-4 max-mobile:text-base"
                         variant="soft"
                         size="lg"
-                        href="/register"
+                        href="#como-funciona"
                     >
-                        Evaluar mi terreno
+                        Cómo funciona
                     </Button>
                 </div>
             </div>

@@ -15,44 +15,28 @@ type Step = {
 
 const steps: Step[] = [
     {
-        title: "Explorar",
-        description:
-            "Recorré las 200 áreas en el mapa, alterná capas de cobertura, agua y acceso, y abrí la ficha de cada una.",
-        status: "available",
-        note: "Sin cuenta",
-        href: "#explorar-mapa",
-        actionLabel: "Abrir →",
-    },
-    {
         title: "Aportar datos",
         description:
-            "Registrá tu terreno y sumá lo que sabés: uso actual, acceso, anegamientos, agua y mejoras.",
-        status: "prototype",
+            "Registrá tu terreno y sumá lo que sabés sobre su ubicación, uso actual, acceso, agua e inundaciones.",
+        status: "available",
         note: "Con cuenta",
         requiresAccount: true,
+        href: "/register",
+        actionLabel: "Empezar →",
     },
     {
         title: "Evaluar",
         description:
-            "Generá una evaluación preliminar: resumen, alertas y datos faltantes, con el origen de cada dato a la vista.",
-        status: "prototype",
+            "Obtené una evaluación preliminar con información del suelo, aptitudes estimadas y datos faltantes claramente identificados.",
+        status: "available",
         note: "Con cuenta",
         requiresAccount: true,
-    },
-    {
-        title: "Comparar y guardar",
-        description:
-            "Compará hasta tres áreas lado a lado y guardá comparaciones y evaluaciones en tu historial.",
-        status: "prototype",
-        note: "Con cuenta",
-        requiresAccount: true,
+        href: "/register",
+        actionLabel: "Evaluar →",
     },
 ];
 
 const HowItWorks = () => {
-    const gridColumns =
-        steps.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
-
     return (
         <section
             id="como-funciona"
@@ -66,14 +50,14 @@ const HowItWorks = () => {
                     <div className="flex max-w-[720px] flex-col gap-[16px]">
                         <Reveal variant="up">
                             <h2 className="text-[clamp(32px,3.8vw,56px)] leading-[1.05] font-semibold tracking-[-0.045em] text-[#f2f0e9]">
-                                Del mapa a tu análisis, en pocos pasos
+                                De tus datos a una evaluación preliminar
                             </h2>
                         </Reveal>
                         <Reveal variant="up" delay={120}>
                             <p className="max-w-[640px] text-[16px] leading-[1.65] text-[#a9b3a6] [text-wrap:pretty]">
-                                Los datos del territorio están dispersos. Acá
-                                los encontrás juntos, en una ficha por área, más
-                                lo que vos sabés de tu terreno.
+                                Registrá tu terreno, aportá la información que
+                                conocés y consultá un resultado orientativo con
+                                el origen de cada dato a la vista.
                             </p>
                         </Reveal>
                     </div>
@@ -84,17 +68,11 @@ const HowItWorks = () => {
                                 <span className="size-[8px] rounded-full bg-[#a8ca80]" />
                                 Disponible
                             </span>
-                            <span className="inline-flex items-center gap-[7px]">
-                                <span className="size-[8px] rounded-full border-[1.5px] border-dashed border-[#d5b76c]" />
-                                Prototipo
-                            </span>
                         </div>
                     </Reveal>
                 </div>
 
-                <ol
-                    className={`grid list-none grid-cols-1 gap-[28px] p-[8px] md:grid-cols-2 ${gridColumns}`}
-                >
+                <ol className="grid list-none grid-cols-1 gap-[28px] p-[8px] tablet:grid-cols-2">
                     {steps.map((step, index) => (
                         <li key={step.title} className="min-w-0">
                             <Reveal

@@ -396,4 +396,131 @@ public class ParcelServiceTests
         Assert.Equal(3, searchResult.TotalCount);
         Assert.DoesNotContain(searchResult.Items, parcel => parcel.Name == "Santa Lucía ajena");
     }
+
+    [Fact]
+    public async Task CA_1_AssessParcel_WithPoint_PersistsAndReturnsPreliminaryAssessment()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+        var parcel = new Parcel
+        {
+            UserId = "user-assess-point",
+            Name = "Lote para evaluar",
+            Latitude = -27.45,
+            Longitude = -58.65,
+            AreaHectares = 12,
+        };
+        context.Parcels.Add(parcel);
+        await context.SaveChangesAsync();
+
+        var result = await service.AssessParcelAsync(parcel.Id, parcel.UserId);
+
+        Assert.NotNull(result?.LatestAssessment);
+        Assert.Contains(
+            "preliminar",
+            result!.LatestAssessment!.Disclaimer,
+            StringComparison.OrdinalIgnoreCase
+        );
+        Assert.Single(context.ParcelAssessments.Where(item => item.ParcelId == parcel.Id));
+    }
+
+    [Fact]
+    public async Task CA_2_AssessParcel_WithBoundary_UsesPolygonGeometry()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+        var parcel = new Parcel
+        {
+            UserId = "user-assess-polygon",
+            Name = "Lote poligonal para evaluar",
+            Latitude = -27.45,
+            Longitude = -58.65,
+            AreaHectares = 1,
+            BoundaryGeoJson =
+                "{\"type\":\"Polygon\",\"coordinates\":[[[-58.65,-27.45],[-58.64,-27.45],[-58.64,-27.46],[-58.65,-27.46],[-58.65,-27.45]]]}",
+        };
+        context.Parcels.Add(parcel);
+        await context.SaveChangesAsync();
+
+        var result = await service.AssessParcelAsync(parcel.Id, parcel.UserId);
+
+        Assert.NotNull(result?.LatestAssessment);
+        Assert.True(result!.LatestAssessment!.AreaHectares > 100);
+        Assert.Equal(-27.455, result.LatestAssessment.Latitude, precision: 3);
+        Assert.Equal(-58.645, result.LatestAssessment.Longitude, precision: 3);
+    }
+
+    [Fact]
+    public async Task CA_3_AssessParcel_PreservesPreviousAssessments()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+        var created = await service.CreateParcelAsync(
+            "user-assess-history",
+            new CreateParcelDto
+            {
+                Name = "Lote con historial",
+                Latitude = -27.45,
+                Longitude = -58.65,
+                AreaHectares = 10,
+            }
+        );
+        var previousAssessmentId = await context.ParcelAssessments
+            .Where(item => item.ParcelId == created.Id)
+            .Select(item => item.Id)
+            .SingleAsync();
+
+        await service.AssessParcelAsync(created.Id, "user-assess-history");
+
+        var assessmentIds = await context.ParcelAssessments
+            .Where(item => item.ParcelId == created.Id)
+            .Select(item => item.Id)
+            .ToListAsync();
+        Assert.Equal(2, assessmentIds.Count);
+        Assert.Contains(previousAssessmentId, assessmentIds);
+    }
+
+    [Fact]
+    public async Task CA_4_AssessParcel_ForAnotherUser_ReturnsNullWithoutAnalysis()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+        var parcel = new Parcel
+        {
+            UserId = "user-owner-assess",
+            Name = "Lote ajeno fuera de cobertura",
+            Latitude = -29.14,
+            Longitude = -59.26,
+            AreaHectares = 20,
+        };
+        context.Parcels.Add(parcel);
+        await context.SaveChangesAsync();
+
+        var result = await service.AssessParcelAsync(parcel.Id, "user-intruder-assess");
+
+        Assert.Null(result);
+        Assert.Empty(context.ParcelAssessments.Where(item => item.ParcelId == parcel.Id));
+    }
+
+    [Fact]
+    public async Task CA_5_AssessParcel_OutsideCoverage_DoesNotPersistAssessment()
+    {
+        var (context, service) = await CreateServiceAsync();
+        await using var _ = context;
+        var parcel = new Parcel
+        {
+            UserId = "user-assess-outside",
+            Name = "Lote fuera de cobertura",
+            Latitude = -29.14,
+            Longitude = -59.26,
+            AreaHectares = 20,
+        };
+        context.Parcels.Add(parcel);
+        await context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            service.AssessParcelAsync(parcel.Id, parcel.UserId)
+        );
+        Assert.Empty(context.ParcelAssessments.Where(item => item.ParcelId == parcel.Id));
+    }
 }

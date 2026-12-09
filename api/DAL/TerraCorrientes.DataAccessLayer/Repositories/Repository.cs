@@ -142,4 +142,9 @@ public class ParcelRepository : Repository<Parcel>, IParcelRepository
             .Include(p => p.User)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
+
+    public async Task AddAssessmentAsync(ParcelAssessment assessment)
+    {
+        await _context.ParcelAssessments.AddAsync(assessment);
+    }
 }

@@ -3,6 +3,8 @@ import { clearAuthCookies, setAuthCookies } from "@/lib/auth/cookies";
 import { refreshSessionOnce } from "@/lib/auth/refresh-session";
 import {
     ACCESS_TOKEN_COOKIE_NAME,
+    AUTH_REFRESH_CONFLICT_HEADER,
+    AUTH_REFRESH_RETRY_AFTER_SECONDS,
     REFRESH_TOKEN_COOKIE_NAME,
 } from "@/lib/auth/constants";
 import {
@@ -33,6 +35,16 @@ const serviceResponse = <T>(result: AuthServiceResult<T>) =>
         ? errorResponse(result.error, result.status)
         : NextResponse.json(result.data, { status: result.status });
 
+const markRefreshConflict = (response: NextResponse, status: number) => {
+    if (status !== 409) return;
+
+    response.headers.set(AUTH_REFRESH_CONFLICT_HEADER, "true");
+    response.headers.set(
+        "Retry-After",
+        String(AUTH_REFRESH_RETRY_AFTER_SECONDS)
+    );
+};
+
 const sessionResponse = (result: Awaited<ReturnType<typeof login>>) => {
     if ("error" in result) return serviceResponse(result);
 
@@ -47,6 +59,7 @@ const refreshSession = async (refreshToken: string) => {
     if (!("error" in result)) return sessionResponse(result);
 
     const response = serviceResponse(result);
+    markRefreshConflict(response, result.status);
     if (result.status === 401) clearAuthCookies(response);
     return response;
 };

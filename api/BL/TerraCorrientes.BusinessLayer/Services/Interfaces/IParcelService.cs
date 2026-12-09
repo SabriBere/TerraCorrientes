@@ -11,6 +11,7 @@ namespace TerraCorrientes.BusinessLayer.Services.Interfaces
         );
         Task<ParcelDetailDto?> GetParcelByIdAsync(Guid id, string userId);
         Task<ParcelDetailDto?> PatchParcelAsync(Guid id, string userId, PatchParcelDto dto);
+        Task<ParcelDetailDto?> AssessParcelAsync(Guid id, string userId);
         Task<bool> DeleteParcelAsync(Guid id, string userId);
     }
 }

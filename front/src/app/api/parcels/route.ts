@@ -3,6 +3,8 @@ import { clearAuthCookies, setAuthCookies } from "@/lib/auth/cookies";
 import { refreshSessionOnce } from "@/lib/auth/refresh-session";
 import {
     ACCESS_TOKEN_COOKIE_NAME,
+    AUTH_REFRESH_CONFLICT_HEADER,
+    AUTH_REFRESH_RETRY_AFTER_SECONDS,
     REFRESH_TOKEN_COOKIE_NAME,
 } from "@/lib/auth/constants";
 import type { AuthApiResponse } from "@/services/auth.service";
@@ -14,6 +16,21 @@ import {
 
 const errorResponse = (message: string, status: number) =>
     NextResponse.json({ message }, { status });
+
+const refreshErrorResponse = (message: string, status: number) => {
+    const response = errorResponse(message, status);
+
+    if (status === 409) {
+        response.headers.set(AUTH_REFRESH_CONFLICT_HEADER, "true");
+        response.headers.set(
+            "Retry-After",
+            String(AUTH_REFRESH_RETRY_AFTER_SECONDS)
+        );
+    }
+
+    if (status === 401) clearAuthCookies(response);
+    return response;
+};
 
 const loadParcels = async (
     accessToken: string,
@@ -63,12 +80,10 @@ export async function GET(request: NextRequest) {
 
     const renewedSession = await refreshSessionOnce(refreshToken);
     if ("error" in renewedSession) {
-        const response = errorResponse(
+        return refreshErrorResponse(
             renewedSession.error,
             renewedSession.status
         );
-        if (renewedSession.status === 401) clearAuthCookies(response);
-        return response;
     }
 
     const result = await loadParcels(
@@ -103,12 +118,10 @@ export async function POST(request: NextRequest) {
 
     const renewedSession = await refreshSessionOnce(refreshToken);
     if ("error" in renewedSession) {
-        const response = errorResponse(
+        return refreshErrorResponse(
             renewedSession.error,
             renewedSession.status
         );
-        if (renewedSession.status === 401) clearAuthCookies(response);
-        return response;
     }
 
     const result = await saveParcel(

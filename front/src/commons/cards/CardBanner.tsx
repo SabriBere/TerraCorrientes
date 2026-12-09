@@ -10,9 +10,10 @@ const CardBanner = () => {
 
     return (
         <section
+            id="evaluar-mi-terreno"
             aria-labelledby="card-banner-title"
             className={[
-                "relative isolate flex w-full max-w-[1336px] items-center overflow-hidden",
+                "relative isolate flex w-full max-w-[1336px] scroll-mt-[100px] items-center overflow-hidden max-mobile:scroll-mt-[86px]",
                 "min-h-[clamp(320px,30vw,420px)] rounded-[30px] border border-line",
                 "bg-[radial-gradient(ellipse_45%_85%_at_0%_105%,color-mix(in_srgb,var(--tc-sage)_22%,transparent)_0%,transparent_70%),radial-gradient(ellipse_30%_60%_at_70%_0%,color-mix(in_srgb,var(--tc-straw)_8%,transparent)_0%,transparent_70%),linear-gradient(135deg,var(--tc-raised)_0%,var(--tc-base)_60%,var(--tc-night)_100%)]",
                 "shadow-[inset_0_1px_0_color-mix(in_srgb,var(--tc-text-strong)_15%,transparent),0_40px_90px_color-mix(in_srgb,var(--tc-night)_80%,transparent)]",
@@ -33,7 +34,8 @@ const CardBanner = () => {
                 </h2>
 
                 <p className="m-0 mb-[6px] text-[clamp(16px,1.3vw,19px)] text-text">
-                    Creá tu cuenta gratis y explorá 200 áreas.
+                    Creá tu cuenta, registrá tu terreno y obtené una evaluación
+                    preliminar.
                 </p>
 
                 <div className="flex flex-wrap gap-[12px] max-[480px]:flex-col">

@@ -1,15 +1,6 @@
 import Link from "next/link";
-import CardMini from "@/commons/cards/CardMini";
 
 type HeroMapProps = {
-    layer?: { label: string; progress: number };
-    area?: {
-        id: string;
-        department: string;
-        hectares: number;
-        water: number;
-        color: string;
-    };
     evaluateHref?: string;
     layersHref?: string;
 };
@@ -21,8 +12,6 @@ const wireLineClasses =
     "fill-none stroke-[#c8e69a] [stroke-width:1] [stroke-dasharray:4_6] [vector-effect:non-scaling-stroke] animate-[hero-map-flow_1.2s_linear_infinite] [transition:stroke_250ms,stroke-opacity_250ms,stroke-width_250ms] motion-reduce:animate-none";
 
 const wireStateClasses: Record<(typeof wires)[number]["id"], string> = {
-    layer: "[stroke-opacity:0.5] group-has-[.layer-card:hover]/stage:stroke-[#e9ffbf] group-has-[.layer-card:hover]/stage:[stroke-width:1.8] group-has-[.layer-card:hover]/stage:[stroke-opacity:1]",
-    area: "[stroke-opacity:0.5] group-has-[.area-card:hover]/stage:stroke-[#e9ffbf] group-has-[.area-card:hover]/stage:[stroke-width:1.8] group-has-[.area-card:hover]/stage:[stroke-opacity:1]",
     evaluate:
         "[stroke-opacity:0.5] group-has-[.node-evaluate:hover]/stage:stroke-[#e9ffbf] group-has-[.node-evaluate:hover]/stage:[stroke-width:1.8] group-has-[.node-evaluate:hover]/stage:[stroke-opacity:1] group-has-[.node-evaluate:focus-visible]/stage:stroke-[#e9ffbf] group-has-[.node-evaluate:focus-visible]/stage:[stroke-width:1.8] group-has-[.node-evaluate:focus-visible]/stage:[stroke-opacity:1]",
     layers: "[stroke-opacity:0.5] group-has-[.node-layers:hover]/stage:stroke-[#e9ffbf] group-has-[.node-layers:hover]/stage:[stroke-width:1.8] group-has-[.node-layers:hover]/stage:[stroke-opacity:1] group-has-[.node-layers:focus-visible]/stage:stroke-[#e9ffbf] group-has-[.node-layers:focus-visible]/stage:[stroke-width:1.8] group-has-[.node-layers:focus-visible]/stage:[stroke-opacity:1]",
@@ -33,20 +22,6 @@ const nodeClasses =
     "absolute z-[2] grid aspect-square w-[9%] place-items-center overflow-visible rounded-[18px] text-[#e6f5cf] no-underline animate-[hero-map-fade-in_800ms_1.2s_ease_both] [transition:border-color_200ms,box-shadow_250ms,transform_250ms] hover:-translate-y-[3px] hover:border-[#c8f06aaa] hover:text-text-strong hover:[box-shadow:0_0_0_4px_#c8f06a1a,0_24px_60px_#000000a6] focus-visible:-translate-y-[3px] focus-visible:border-[#c8f06aaa] focus-visible:text-text-strong focus-visible:outline-none focus-visible:[box-shadow:0_0_0_4px_#c8f06a1a,0_24px_60px_#000000a6] max-navigation:hidden [&_svg]:size-[26px] motion-reduce:animate-none";
 
 const wires = [
-    {
-        id: "layer",
-        path: "M700 92 H660 L610 170",
-        start: [700, 92],
-        end: [610, 170],
-        duration: "3.2s",
-    },
-    {
-        id: "area",
-        path: "M700 220 H660 L620 270",
-        start: [700, 220],
-        end: [620, 270],
-        duration: "2.8s",
-    },
     {
         id: "evaluate",
         path: "M110 332 H220 L365 360",
@@ -74,23 +49,7 @@ const featuredPath =
     "M354.6 282.6L355.7 284.8L352.2 290.6L353.1 292.8L353.6 289.1L356.4 289.7L362.8 280.9L357.9 283.3L354.2 282.0L352.9 278.4L362.6 276.2L366.4 283.0L367.0 278.7L372.5 274.5L373.1 278.7L368.6 282.2L374.9 285.4L374.5 288.9L370.2 292.9L371.0 296.3L373.6 298.1L382.6 297.5L379.7 292.4L381.1 287.4L388.6 291.8L385.6 296.0L393.5 293.6L396.0 297.8L396.8 307.7L403.5 308.7L403.8 311.3L399.0 315.6L397.3 323.9L392.7 326.9L390.3 324.2L390.7 309.2L384.7 309.2L382.6 300.6L379.9 305.8L375.8 302.8L374.1 304.2L374.0 310.5L370.7 307.1L368.8 297.6L364.2 303.1L361.9 297.6L356.9 301.8L366.0 310.4L362.0 315.3L342.5 298.3L349.3 306.9L361.4 315.7L354.1 320.6L360.8 323.9L358.3 331.3L353.7 334.5L352.2 324.6L352.4 326.8L349.3 327.8L346.0 325.9L341.3 329.7L337.6 328.6L336.3 326.0L339.9 323.6L340.1 321.4L337.2 324.7L334.5 325.0L334.6 322.8L339.9 314.3L337.2 315.7L331.9 326.6L327.2 329.7L323.4 321.8L323.7 307.4L330.6 302.7L329.3 299.0L331.4 295.4L348.5 286.5L349.3 287.7L346.0 290.4L347.8 292.1L354.6 282.6ZM337.7 319.8L339.8 317.9L337.6 318.2L337.7 319.8Z";
 const featuredCenter = { x: 360.3, y: 304.7 };
 
-const defaultArea = {
-    id: "IGN-COR-185",
-    department: "Mercedes",
-    hectares: 73445,
-    water: 0.2,
-    color: "var(--tc-forest)",
-};
-
-const formatNumber = (value: number, decimals = 0) =>
-    value.toLocaleString("es-AR", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-    });
-
 export default function HeroMap({
-    layer = { label: "Agua permanente", progress: 33 },
-    area = defaultArea,
     evaluateHref = "/register",
     layersHref = "#como-funciona",
 }: HeroMapProps) {
@@ -152,7 +111,7 @@ export default function HeroMap({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src="/hero/corrientes-map.svg"
-                        alt="Mapa de Corrientes con las 200 áreas de cobertura del suelo del IGN"
+                        alt="Ilustración territorial de la provincia de Corrientes"
                         width={680}
                         height={680}
                         className="absolute inset-0 block size-full"
@@ -220,25 +179,6 @@ export default function HeroMap({
                     {"// capas"}
                 </span>
             </Link>
-
-            <div className="absolute top-[6%] left-[70%] flex w-[28%] min-w-[200px] flex-col gap-3 max-laptop:right-0 max-laptop:left-auto max-laptop:w-[min(32%,260px)] max-tablet:hidden motion-reduce:animate-none">
-                <CardMini
-                    className="layer-card relative max-w-none animate-[hero-map-fade-in_800ms_1.6s_ease_both] motion-reduce:animate-none"
-                    variant="layer"
-                    label={layer.label}
-                    progress={layer.progress}
-                />
-
-                <CardMini
-                    className="area-card relative max-w-none animate-[hero-map-fade-in_800ms_1.9s_ease_both] motion-reduce:animate-none"
-                    variant="area"
-                    id={area.id}
-                    department={area.department}
-                    hectares={formatNumber(area.hectares)}
-                    water={formatNumber(area.water, 1)}
-                    color={area.color}
-                />
-            </div>
         </div>
     );
 }
