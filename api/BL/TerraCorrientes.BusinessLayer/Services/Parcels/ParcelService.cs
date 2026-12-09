@@ -279,6 +279,71 @@ public class ParcelService : IParcelService
         return MapToDetailDto(parcel, latestAssessmentDto);
     }
 
+    public async Task<ParcelDetailDto?> AssessParcelAsync(Guid id, string userId)
+    {
+        var parcel = await _parcelRepository.GetTrackedWithAssessmentAsync(id);
+
+        if (parcel == null || parcel.UserId != userId)
+        {
+            return null;
+        }
+
+        SoilAnalysisResultDto assessmentResult;
+        if (!string.IsNullOrWhiteSpace(parcel.BoundaryGeoJson))
+        {
+            var coordinates = SoilAnalysisService.ExtractCoordinatesFromGeoJsonPolygon(
+                parcel.BoundaryGeoJson
+            );
+            if (coordinates == null || coordinates.Count < 3)
+            {
+                throw new ArgumentException(
+                    "El formato de BoundaryGeoJson es inválido. Debe ser un objeto GeoJSON de tipo Polygon con al menos 3 vértices."
+                );
+            }
+
+            assessmentResult = await _soilAnalysisService.AnalyzePolygonAsync(
+                new AnalyzePolygonRequestDto
+                {
+                    Coordinates = coordinates,
+                    ParcelName = parcel.Name,
+                    CadastralId = parcel.CadastralId,
+                }
+            );
+        }
+        else
+        {
+            assessmentResult = await _soilAnalysisService.AnalyzePointAsync(
+                new AnalyzePointRequestDto
+                {
+                    Latitude = parcel.Latitude,
+                    Longitude = parcel.Longitude,
+                    ParcelName = parcel.Name,
+                    EstimatedAreaHectares = parcel.AreaHectares,
+                }
+            );
+        }
+
+        await _parcelRepository.AddAssessmentAsync(
+            new ParcelAssessment
+            {
+                ParcelId = parcel.Id,
+                Parcel = parcel,
+                DominantSoilUnitId = assessmentResult.DominantSoilUnit.Id,
+                AgriculturalScore = assessmentResult.AgriculturalScore,
+                LivestockScore = assessmentResult.LivestockScore,
+                ForestryScore = assessmentResult.ForestryScore,
+                CarryingCapacity = assessmentResult.CarryingCapacity,
+                ExecutiveSummary = assessmentResult.ExecutiveSummary,
+                LimitingFactors = assessmentResult.LimitingFactors,
+                RecommendedActions = assessmentResult.RecommendedActions,
+                EvaluatedAt = DateTime.UtcNow,
+            }
+        );
+
+        await _parcelRepository.SaveChangesAsync();
+        return MapToDetailDto(parcel, assessmentResult);
+    }
+
     private static ParcelDetailDto MapToDetailDto(
         Parcel parcel,
         SoilAnalysisResultDto? latestAssessment
