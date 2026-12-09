@@ -334,3 +334,51 @@ export const updateParcel = async (
         };
     }
 };
+
+export const getParcelReport = async (
+    accessToken: string,
+    id: string
+): Promise<AuthServiceResult<ArrayBuffer>> => {
+    try {
+        const url = new URL(
+            `/api/Parcels/${encodeURIComponent(id)}/report`,
+            API_URL
+        );
+        const response = await fetch(url, {
+            method: "GET",
+            headers: {
+                Accept: "application/pdf",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            cache: "no-store",
+        });
+
+        if (!response.ok) {
+            const data: unknown = await response.json().catch(() => null);
+            const problem = (data ?? {}) as {
+                message?: string;
+                detail?: string;
+                title?: string;
+            };
+
+            return {
+                error:
+                    problem.message ??
+                    problem.detail ??
+                    problem.title ??
+                    (response.status === 404
+                        ? "No encontramos ese terreno."
+                        : "No pudimos generar el reporte PDF."),
+                status: response.status,
+            };
+        }
+
+        const buffer = await response.arrayBuffer();
+        return { data: buffer, status: response.status };
+    } catch {
+        return {
+            error: "No pudimos conectarnos con el servidor. Intentá nuevamente.",
+            status: 502,
+        };
+    }
+};
