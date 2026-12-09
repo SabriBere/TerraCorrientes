@@ -229,3 +229,108 @@ export const getParcelById = async (
         };
     }
 };
+
+export const deleteParcel = async (
+    accessToken: string,
+    id: string
+): Promise<AuthServiceResult<null>> => {
+    try {
+        const url = new URL(`/api/Parcels/${encodeURIComponent(id)}`, API_URL);
+        const response = await fetch(url, {
+            method: "DELETE",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            cache: "no-store",
+        });
+
+        if (!response.ok) {
+            const data: unknown = await response.json().catch(() => null);
+            const problem = (data ?? {}) as {
+                message?: string;
+                detail?: string;
+                title?: string;
+            };
+
+            return {
+                error:
+                    problem.message ??
+                    problem.detail ??
+                    problem.title ??
+                    (response.status === 404
+                        ? "No encontramos ese terreno."
+                        : "No pudimos eliminar el terreno."),
+                status: response.status,
+            };
+        }
+
+        return { data: null, status: response.status };
+    } catch {
+        return {
+            error: "No pudimos conectarnos con el servidor. Intentá nuevamente.",
+            status: 502,
+        };
+    }
+};
+
+export type UpdateParcelInput = {
+    name: string;
+    cadastralId?: string;
+    latitude?: number;
+    longitude?: number;
+    areaHectares?: number;
+    boundaryGeoJson?: string;
+};
+
+export const updateParcel = async (
+    accessToken: string,
+    id: string,
+    input: UpdateParcelInput
+): Promise<AuthServiceResult<ParcelDetail>> => {
+    try {
+        const url = new URL(`/api/Parcels/${encodeURIComponent(id)}`, API_URL);
+        const response = await fetch(url, {
+            method: "PUT",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(input),
+            cache: "no-store",
+        });
+        const data: unknown = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            const problem = (data ?? {}) as {
+                message?: string;
+                detail?: string;
+                title?: string;
+                errors?: Record<string, string[]>;
+            };
+            const validationMessage = problem.errors
+                ? Object.values(problem.errors).flat()[0]
+                : undefined;
+
+            return {
+                error:
+                    validationMessage ??
+                    problem.message ??
+                    problem.detail ??
+                    problem.title ??
+                    (response.status === 404
+                        ? "No encontramos ese terreno."
+                        : "No pudimos actualizar el terreno."),
+                status: response.status,
+            };
+        }
+
+        return { data: data as ParcelDetail, status: response.status };
+    } catch {
+        return {
+            error: "No pudimos conectarnos con el servidor. Intentá nuevamente.",
+            status: 502,
+        };
+    }
+};
