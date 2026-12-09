@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { Download } from "@/styles/icons";
+import Button from "@/commons/buttons/Button";
 import { toast } from "@/commons/toast/Toast";
 import type { ParcelDetail } from "@/services/parcel.service";
 import CreateMyLands from "@/commons/forms/CreateMyLands/CreateMyLands";
@@ -19,7 +21,53 @@ export default function TerrainDetailActions({
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    const handleDownloadReport = async () => {
+        if (isDownloading) return;
+        setIsDownloading(true);
+
+        try {
+            const response = await fetch(
+                `/api/parcels/${encodeURIComponent(parcel.id)}/report`
+            );
+
+            if (!response.ok) {
+                const data = (await response.json().catch(() => null)) as {
+                    message?: string;
+                } | null;
+                toast.error({
+                    title: "No pudimos descargar el reporte",
+                    message:
+                        data?.message ??
+                        "Ocurrió un error al generar el PDF. Intentá nuevamente.",
+                });
+                return;
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `reporte-${parcel.name
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, "-")}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch {
+            toast.error({
+                title: "No pudimos descargar el reporte",
+                message:
+                    "No pudimos conectarnos con el servidor. Intentá nuevamente.",
+            });
+        } finally {
+            setIsDownloading(false);
+        }
+    };
 
     const handleOpenModal = () => {
         setErrorMessage(null);
@@ -80,6 +128,19 @@ export default function TerrainDetailActions({
     return (
         <>
             <div className="flex flex-wrap items-center gap-2">
+                <Button
+                    type="button"
+                    onClick={() => void handleDownloadReport()}
+                    disabled={isDownloading}
+                    icon={
+                        <span className="grid size-[22px] place-items-center rounded-[7px] bg-ink text-lime [&_svg]:size-[14px]">
+                            <Download strokeWidth={2.2} />
+                        </span>
+                    }
+                    className="px-4 py-2 text-sm"
+                >
+                    {isDownloading ? "Descargando..." : "Descargar PDF"}
+                </Button>
                 <button
                     type="button"
                     onClick={() => setIsEditOpen(true)}
