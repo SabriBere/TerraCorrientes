@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ACCESS_TOKEN_COOKIE_NAME } from "@/lib/auth/constants";
 import { getParcelById, type ParcelDetail } from "@/services/parcel.service";
 import TerrainDetailTabs from "@/components/parcels/TerrainDetailTabs";
+import TerrainDetailActions from "@/components/parcels/TerrainDetailActions";
 
 type TerrainDetailProps = {
     params: Promise<{ id: string }>;
@@ -61,18 +62,22 @@ export default async function TerrainDetailPage({
                 </Link>
             </div>
 
-            <header className="mb-8 flex flex-col gap-2">
-                <span className={eyebrowClass}>Detalle del terreno</span>
-                <h1 className="text-3xl font-bold tracking-tight text-text-strong">
-                    {parcel.name}
-                </h1>
-                <p className="text-sm text-text">
-                    {parcel.department ? `${parcel.department} · ` : ""}
-                    {parcel.areaHectares} ha · Registrado el {formattedDate}
-                    {parcel.cadastralId
-                        ? ` · Partida catastral: ${parcel.cadastralId}`
-                        : ""}
-                </p>
+            <header className="mb-8 flex flex-col gap-4 tablet:flex-row tablet:items-start tablet:justify-between">
+                <div className="flex flex-col gap-2">
+                    <span className={eyebrowClass}>Detalle del terreno</span>
+                    <h1 className="text-3xl font-bold tracking-tight text-text-strong">
+                        {parcel.name}
+                    </h1>
+                    <p className="text-sm text-text">
+                        {parcel.department ? `${parcel.department} · ` : ""}
+                        {parcel.areaHectares} ha · Registrado el {formattedDate}
+                        {parcel.cadastralId
+                            ? ` · Partida catastral: ${parcel.cadastralId}`
+                            : ""}
+                    </p>
+                </div>
+
+                <TerrainDetailActions parcel={parcel} />
             </header>
 
             <TerrainDetailTabs parcel={parcel} />
