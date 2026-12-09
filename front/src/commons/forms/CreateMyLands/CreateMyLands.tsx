@@ -1,12 +1,18 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMyLandStore } from "@/store/MyLandSlice";
 import { Close } from "@/styles/icons";
 import Button from "@/commons/buttons/Button";
 import { toast } from "@/commons/toast/Toast";
-import { createParcel, ParcelClientError } from "@/lib/parcels/client";
+import {
+    createParcel,
+    ParcelClientError,
+    updateParcel,
+} from "@/lib/parcels/client";
+import type { ParcelDetail } from "@/services/parcel.service";
 import LocationStep from "@/commons/forms/CreateMyLands/LocationStep";
 import CharacteristicsStep from "@/commons/forms/CreateMyLands/CharacteristicsStep";
 import ReviewStep from "@/commons/forms/CreateMyLands/ReviewStep";
@@ -15,9 +21,34 @@ import {
     type LandFormValues,
 } from "@/commons/forms/CreateMyLands/landForm";
 
+type CreateMyLandsProps = {
+    parcel?: ParcelDetail;
+    isOpen?: boolean;
+    onClose?: () => void;
+};
+
 const steps = ["Ubicación", "Características", "Revisión"];
 
-const getCreateParcelErrorMessage = (error: unknown) => {
+const toFormString = (value?: string | number | null) =>
+    value !== null && value !== undefined ? String(value) : "";
+
+const mapParcelToFormValues = (parcel: ParcelDetail): LandFormValues => ({
+    landName: parcel.name ?? "",
+    department: parcel.department ?? "",
+    areaHectares: parcel.areaHectares ? String(parcel.areaHectares) : "",
+    latitude: parcel.latitude !== undefined ? String(parcel.latitude) : "",
+    longitude: parcel.longitude !== undefined ? String(parcel.longitude) : "",
+    locationReference: parcel.nearbyReference ?? "",
+    currentUse: toFormString(parcel.currentUse),
+    analysisReason: toFormString(parcel.analysisReason),
+    accessType: toFormString(parcel.accessType),
+    floodHistory: toFormString(parcel.floodHistory),
+    waterSources: parcel.waterSources?.map(String) ?? [],
+    infrastructure: parcel.existingInfrastructure?.map(String) ?? [],
+    observations: parcel.notes ?? "",
+});
+
+const getParcelErrorMessage = (error: unknown) => {
     if (!(error instanceof ParcelClientError)) {
         return "Ocurrió un error inesperado. Intentá nuevamente.";
     }
@@ -33,14 +64,26 @@ const getCreateParcelErrorMessage = (error: unknown) => {
     return error.message;
 };
 
-const CreateMyLands = () => {
+const CreateMyLands = ({
+    parcel,
+    isOpen: isOpenProp,
+    onClose: onCloseProp,
+}: CreateMyLandsProps) => {
+    const isEditMode = Boolean(parcel);
+    const initialValues = useMemo(
+        () => (parcel ? mapParcelToFormValues(parcel) : landFormDefaultValues),
+        [parcel]
+    );
+
     const [currentStep, setCurrentStep] = useState(0);
-    const [highestStepReached, setHighestStepReached] = useState(0);
+    const [highestStepReached, setHighestStepReached] = useState(
+        isEditMode ? steps.length - 1 : 0
+    );
     const [showDiscardConfirmation, setShowDiscardConfirmation] =
         useState(false);
 
     const form = useForm<LandFormValues>({
-        defaultValues: landFormDefaultValues,
+        defaultValues: initialValues,
         mode: "onTouched",
         shouldUnregister: false,
     });
@@ -52,27 +95,69 @@ const CreateMyLands = () => {
         handleSubmit,
     } = form;
 
+    const router = useRouter();
     const queryClient = useQueryClient();
-    const isOpen = useMyLandStore((state) => state.isCreateMyLandModalOpen);
-    const closeModal = useMyLandStore((state) => state.closeCreateMyLandModal);
+    const storeIsOpen = useMyLandStore(
+        (state) => state.isCreateMyLandModalOpen
+    );
+    const storeCloseModal = useMyLandStore(
+        (state) => state.closeCreateMyLandModal
+    );
 
-    const createParcelMutation = useMutation({
-        mutationFn: createParcel,
-        onSuccess: async (parcel) => {
+    const isOpen = isOpenProp !== undefined ? isOpenProp : storeIsOpen;
+    const closeModal = useCallback(() => {
+        if (onCloseProp) {
+            onCloseProp();
+            return;
+        }
+        storeCloseModal();
+    }, [onCloseProp, storeCloseModal]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        reset(initialValues);
+        setCurrentStep(0);
+        setHighestStepReached(isEditMode ? steps.length - 1 : 0);
+        setShowDiscardConfirmation(false);
+    }, [initialValues, isEditMode, isOpen, reset]);
+
+    const saveParcelMutation = useMutation({
+        mutationFn: (values: LandFormValues) => {
+            const payload = {
+                name: values.landName.trim(),
+                latitude: Number(values.latitude),
+                longitude: Number(values.longitude),
+                ...(values.areaHectares
+                    ? { areaHectares: Number(values.areaHectares) }
+                    : {}),
+            };
+
+            if (isEditMode && parcel) {
+                return updateParcel(parcel.id, payload);
+            }
+
+            return createParcel(payload);
+        },
+        onSuccess: async (savedParcel) => {
             await queryClient.invalidateQueries({ queryKey: ["parcels"] });
-            reset(landFormDefaultValues);
+            reset(isEditMode ? mapParcelToFormValues(savedParcel) : landFormDefaultValues);
             setCurrentStep(0);
-            setHighestStepReached(0);
+            setHighestStepReached(isEditMode ? steps.length - 1 : 0);
             closeModal();
+            if (isEditMode) router.refresh();
             toast.success({
-                title: "Terreno guardado",
-                message: `${parcel.name} se creó correctamente.`,
+                title: isEditMode ? "Terreno actualizado" : "Terreno guardado",
+                message: isEditMode
+                    ? `${savedParcel.name} se actualizó correctamente.`
+                    : `${savedParcel.name} se creó correctamente.`,
             });
         },
         onError: (error) => {
             toast.error({
-                title: "No pudimos guardar el terreno",
-                message: getCreateParcelErrorMessage(error),
+                title: isEditMode
+                    ? "No pudimos actualizar el terreno"
+                    : "No pudimos guardar el terreno",
+                message: getParcelErrorMessage(error),
             });
         },
     });
@@ -98,14 +183,7 @@ const CreateMyLands = () => {
     };
 
     const handleSave = handleSubmit((values) => {
-        createParcelMutation.mutate({
-            name: values.landName.trim(),
-            latitude: Number(values.latitude),
-            longitude: Number(values.longitude),
-            ...(values.areaHectares
-                ? { areaHectares: Number(values.areaHectares) }
-                : {}),
-        });
+        saveParcelMutation.mutate(values);
     });
 
     const handleRequestClose = useCallback(() => {
@@ -119,8 +197,8 @@ const CreateMyLands = () => {
 
     const handleDiscard = () => {
         setCurrentStep(0);
-        setHighestStepReached(0);
-        reset(landFormDefaultValues);
+        setHighestStepReached(isEditMode ? steps.length - 1 : 0);
+        reset(initialValues);
         setShowDiscardConfirmation(false);
         closeModal();
     };
@@ -172,7 +250,9 @@ const CreateMyLands = () => {
                                 id="create-land-title"
                                 className="font-mono text-[13px] font-medium tracking-[0.2em] text-sage uppercase"
                             >
-                                Nuevo terreno
+                                {isEditMode
+                                    ? "Editar terreno"
+                                    : "Nuevo terreno"}
                             </h2>
 
                             <button
@@ -306,13 +386,15 @@ const CreateMyLands = () => {
                                             ? handleSave
                                             : handleContinue
                                     }
-                                    loading={createParcelMutation.isPending}
+                                    loading={saveParcelMutation.isPending}
                                     loadingLabel="Guardando..."
-                                    disabled={createParcelMutation.isPending}
+                                    disabled={saveParcelMutation.isPending}
                                     className="max-mobile:px-[18px] max-mobile:text-[14px]"
                                 >
                                     {currentStep === steps.length - 1
-                                        ? "Guardar terreno"
+                                        ? isEditMode
+                                            ? "Guardar cambios"
+                                            : "Guardar terreno"
                                         : currentStep === 1
                                           ? "Continuar a revisión"
                                           : "Continuar"}
