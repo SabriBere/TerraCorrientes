@@ -110,7 +110,7 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                     role="tab"
                     aria-selected={activeTab === "evaluacion"}
                     onClick={() => setActiveTab("evaluacion")}
-                    className={`border-b-2 pb-3 text-sm font-semibold transition-colors ${
+                    className={`cursor-pointer border-b-2 pb-3 text-sm font-semibold transition-colors ${
                         activeTab === "evaluacion"
                             ? "border-lime text-text-strong"
                             : "border-transparent text-text hover:text-text-strong"
@@ -129,7 +129,7 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                     role="tab"
                     aria-selected={activeTab === "resumen"}
                     onClick={() => setActiveTab("resumen")}
-                    className={`border-b-2 pb-3 text-sm font-semibold transition-colors ${
+                    className={`cursor-pointer border-b-2 pb-3 text-sm font-semibold transition-colors ${
                         activeTab === "resumen"
                             ? "border-lime text-text-strong"
                             : "border-transparent text-text hover:text-text-strong"
