@@ -43,7 +43,7 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
 
     const navLinks = [
         { name: "Cómo funciona", href: "#como-funciona" },
-        { name: "Explorar mapa", href: "#explorar-mapa" },
+        { name: "Evaluar mi terreno", href: "#evaluar-mi-terreno" },
         { name: "FAQ", href: "#faq" },
     ];
 

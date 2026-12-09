@@ -8,13 +8,13 @@ const Faq = () => {
     const faqs = [
         {
             id: 1,
-            q: "¿Los polígonos son campos en venta?",
-            a: "No. Son áreas de cobertura del suelo del IGN. No coinciden con parcelas catastrales ni representan propiedades disponibles.",
+            q: "¿Los polígonos de suelo son campos en venta?",
+            a: "No. Representan unidades geográficas de referencia provenientes de información oficial de suelos. No son parcelas catastrales, límites de propiedad ni campos ofrecidos en venta.",
         },
         {
             id: 2,
             q: "¿Puedo cargar los datos de mi propio terreno?",
-            a: "Sí, desde tu panel. Dibujás el contorno o elegís áreas del IGN, sumás datos como uso, acceso y anegamientos, y generás una evaluación preliminar.",
+            a: "Sí. Desde tu panel registrás su ubicación y superficie, sumás datos como uso, acceso, agua e inundaciones, y generás una evaluación preliminar.",
         },
         {
             id: 3,
@@ -24,7 +24,7 @@ const Faq = () => {
         {
             id: 4,
             q: "¿Necesito una cuenta para usarlo?",
-            a: "Para explorar el mapa y ver las fichas de área, no. Para registrar terrenos, guardar y generar evaluaciones, sí.",
+            a: "Sí. Necesitás una cuenta para registrar terrenos, aportar datos, guardar la información y generar evaluaciones preliminares.",
         },
         {
             id: 5,
