@@ -1,5 +1,3 @@
-"use server";
-
 import type { AuthServiceResult } from "@/services/auth.service";
 
 const API_URL = process.env.API_URL ?? "http://localhost:5088";
@@ -35,6 +33,48 @@ export type CreateParcelInput = {
     boundaryGeoJson?: string;
 };
 
+export type SoilUnit = {
+    id: string;
+    symbol: string;
+    name: string;
+    taxonomy: string;
+    usdaClass: string;
+    subclassLimitation: string;
+    agriculturalAptitude: string;
+    livestockAptitude: string;
+    forestryAptitude: string;
+    surfaceTexture: string;
+    drainageClass: string;
+    phRange: string;
+    organicMatter: string;
+    permeability: string;
+    floodRisk: string;
+    recommendedCrops: string;
+    recommendedPastures: string;
+    mainLimitations: string;
+    agronomicManagementTips: string;
+    colorHex: string;
+    areaTotalHectares: number;
+    boundaryCoordinatesGeoJson: string;
+};
+
+export type SoilAnalysisResult = {
+    latitude: number;
+    longitude: number;
+    areaHectares: number;
+    dominantSoilUnit: SoilUnit | null;
+    agriculturalScore: number;
+    livestockScore: number;
+    forestryScore: number;
+    carryingCapacity: string;
+    executiveSummary: string;
+    limitingFactors: string;
+    recommendedActions: string;
+    recommendedCropList: string[];
+    recommendedPastureList: string[];
+    evaluatedAt: string;
+};
+
 export type ParcelDetail = {
     id: string;
     name: string;
@@ -43,8 +83,18 @@ export type ParcelDetail = {
     longitude: number;
     areaHectares: number;
     boundaryGeoJson: string | null;
+    department?: string | null;
+    currentUse?: string | number | null;
+    notes?: string | null;
     createdAt: string;
-    latestAssessment?: unknown;
+    updatedAt?: string | null;
+    latestAssessment?: SoilAnalysisResult | null;
+    nearbyReference?: string | null;
+    analysisReason?: string | number | null;
+    accessType?: string | number | null;
+    floodHistory?: string | number | null;
+    waterSources?: (string | number)[];
+    existingInfrastructure?: (string | number)[];
 };
 
 export const createParcel = async (
@@ -129,6 +179,49 @@ export const getParcels = async (
         }
 
         return { data: data as PagedParcels, status: response.status };
+    } catch {
+        return {
+            error: "No pudimos conectarnos con el servidor. Intentá nuevamente.",
+            status: 502,
+        };
+    }
+};
+
+export const getParcelById = async (
+    accessToken: string,
+    id: string
+): Promise<AuthServiceResult<ParcelDetail>> => {
+    try {
+        const url = new URL(`/api/Parcels/${encodeURIComponent(id)}`, API_URL);
+        const response = await fetch(url, {
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            cache: "no-store",
+        });
+        const data: unknown = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            const problem = (data ?? {}) as {
+                message?: string;
+                detail?: string;
+                title?: string;
+            };
+
+            return {
+                error:
+                    problem.message ??
+                    problem.detail ??
+                    problem.title ??
+                    (response.status === 404
+                        ? "No encontramos ese terreno."
+                        : "No pudimos cargar el terreno."),
+                status: response.status,
+            };
+        }
+
+        return { data: data as ParcelDetail, status: response.status };
     } catch {
         return {
             error: "No pudimos conectarnos con el servidor. Intentá nuevamente.",
