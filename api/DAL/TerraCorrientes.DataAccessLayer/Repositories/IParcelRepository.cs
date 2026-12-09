@@ -12,5 +12,6 @@ namespace TerraCorrientes.DataAccessLayer.Repositories
         );
         Task<Parcel?> GetWithAssessmentAsync(Guid id);
         Task<Parcel?> GetTrackedWithAssessmentAsync(Guid id);
+        Task AddAssessmentAsync(ParcelAssessment assessment);
     }
 }

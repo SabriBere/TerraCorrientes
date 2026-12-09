@@ -67,6 +67,9 @@ public class SoilUnitDto
 
 public class SoilAnalysisResultDto
 {
+    public const string PreliminaryDisclaimer =
+        "Evaluación preliminar y orientativa. No reemplaza el análisis de un profesional.";
+
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public double AreaHectares { get; set; }
@@ -81,4 +84,5 @@ public class SoilAnalysisResultDto
     public List<string> RecommendedCropList { get; set; } = new();
     public List<string> RecommendedPastureList { get; set; } = new();
     public DateTime EvaluatedAt { get; set; }
+    public string Disclaimer { get; set; } = PreliminaryDisclaimer;
 }

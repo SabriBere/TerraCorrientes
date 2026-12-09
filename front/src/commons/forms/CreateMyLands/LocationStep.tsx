@@ -92,7 +92,7 @@ const LocationStep = () => {
                         },
                     })}
                     label="Latitud"
-                    placeholder="Ej.: -27.4692"
+                    placeholder="Ej.: -27.4698"
                     min={-90}
                     max={90}
                     step="any"
@@ -134,7 +134,8 @@ const LocationStep = () => {
                 <p>
                     La cobertura actual comprende la Ciudad de Corrientes y sus
                     alrededores: latitud entre -27.75 y -27.38, y longitud entre
-                    -58.90 y -58.55.
+                    -58.90 y -58.55. Ejemplo dentro de cobertura: latitud
+                    -27.4698 y longitud -58.8306.
                 </p>
             </div>
 

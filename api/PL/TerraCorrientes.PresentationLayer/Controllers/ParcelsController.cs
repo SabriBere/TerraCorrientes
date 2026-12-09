@@ -101,6 +101,26 @@ public class ParcelsController : ControllerBase
     }
 
     /// <summary>
+    /// Genera una nueva evaluación preliminar con la geometría actual de la parcela.
+    /// </summary>
+    [HttpPost("{id:guid}/assess")]
+    [ProducesResponseType(typeof(ParcelDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AssessParcel(Guid id)
+    {
+        var userId = GetUserId();
+        var parcel = await _parcelService.AssessParcelAsync(id, userId);
+
+        if (parcel == null)
+        {
+            return NotFound(new { message = "Parcela no encontrada o no pertenece al usuario." });
+        }
+
+        return Ok(parcel);
+    }
+
+    /// <summary>
     /// Genera y descarga el informe técnico oficial de la parcela en formato PDF.
     /// </summary>
     [HttpGet("{id:guid}/report")]

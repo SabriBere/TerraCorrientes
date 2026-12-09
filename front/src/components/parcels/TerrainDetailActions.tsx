@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download } from "@/styles/icons";
@@ -23,6 +23,13 @@ export default function TerrainDetailActions({
     const [isDeleting, setIsDeleting] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    useEffect(() => {
+        const openEditor = () => setIsEditOpen(true);
+        window.addEventListener("parcel:edit-location", openEditor);
+        return () =>
+            window.removeEventListener("parcel:edit-location", openEditor);
+    }, []);
 
     const handleDownloadReport = async () => {
         if (isDownloading) return;
