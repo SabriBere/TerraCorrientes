@@ -16,6 +16,8 @@ export const navSections: {
     label: string;
     href: string;
     icon: ComponentType<IconProps>;
+    disabled?: boolean;
+    badge?: string;
 }[] = [
     { key: "panel", label: "Panel", href: "/dashboard", icon: Home },
     { key: "terrenos", label: "Mis terrenos", href: "/parcels", icon: Terrain },
@@ -24,12 +26,16 @@ export const navSections: {
         label: "Explorador",
         href: "/dashboard/explorar",
         icon: MapFolded,
+        disabled: true,
+        badge: "Próximamente",
     },
     {
         key: "analisis",
         label: "Análisis e historial",
         href: "/dashboard/analisis",
         icon: Clock,
+        disabled: true,
+        badge: "Próximamente",
     },
 ];
 
@@ -123,7 +129,9 @@ const Sidebar = ({
                             href={section.href}
                             icon={section.icon}
                             label={section.label}
-                            active={isActive}
+                            active={!section.disabled && isActive}
+                            disabled={section.disabled}
+                            badge={section.badge}
                             onClick={onNavigate}
                         />
                     );
