@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Clock, Target } from "@/styles/icons";
+import { Target } from "@/styles/icons";
 import EmptyState from "@/commons/states/EmptyState";
 
 type DashboardOverviewProps = {
@@ -27,21 +27,6 @@ const DashboardOverview = ({ children }: DashboardOverviewProps) => {
                 title="Este terreno todavía no tiene evaluación"
                 description="Se genera con la ubicación y los datos que cargaste. Podés hacerla ahora y repetirla después."
                 className="laptop:col-start-2 laptop:row-start-1"
-            />
-
-            <EmptyState
-                eyebrow="Historial"
-                icon={
-                    <Clock
-                        color="var(--tc-sage)"
-                        width={40}
-                        height={40}
-                        strokeWidth={1.5}
-                    />
-                }
-                title="Sin actividad todavía"
-                description="Acá vas a ver los terrenos que registres y las evaluaciones que generes, ordenados por fecha."
-                className="laptop:col-start-2 laptop:row-start-2"
             />
         </section>
     );

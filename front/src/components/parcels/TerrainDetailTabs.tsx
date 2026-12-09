@@ -1,9 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import type { ParcelDetail } from "@/services/parcel.service";
 import DataCard from "@/components/parcels/DataCard";
+import {
+    accessTypeFromApi,
+    floodHistoryFromApi,
+    infrastructureFromApi,
+    landUseFromApi,
+    waterSourcesFromApi,
+} from "@/utils/landFormOptions";
 
 type TerrainDetailTabsProps = {
     parcel: ParcelDetail;
@@ -36,10 +42,6 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
     const [activeTab, setActiveTab] = useState<TabKey>("evaluacion");
     const assessment = parcel.latestAssessment;
     const soil = assessment?.dominantSoilUnit;
-
-    const explorerHref = `/dashboard/explorar?lat=${encodeURIComponent(
-        parcel.latitude
-    )}&lng=${encodeURIComponent(parcel.longitude)}`;
 
     const evaluatedDate = assessment?.evaluatedAt
         ? new Intl.DateTimeFormat("es-AR", {
@@ -156,7 +158,9 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
 
                         <section className="grid gap-4 tablet:grid-cols-2">
                             <article className={cardClass}>
-                                <p className={eyebrowClass}>Resumen ejecutivo</p>
+                                <p className={eyebrowClass}>
+                                    Resumen ejecutivo
+                                </p>
                                 <p className="mt-3 text-sm leading-relaxed text-text-strong">
                                     {assessment.executiveSummary ||
                                         "Sin resumen ejecutivo disponible."}
@@ -192,8 +196,8 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                                         Cultivos recomendados
                                     </p>
                                     <div className="mt-3 flex flex-wrap gap-2">
-                                        {assessment.recommendedCropList
-                                            .length > 0 ? (
+                                        {assessment.recommendedCropList.length >
+                                        0 ? (
                                             assessment.recommendedCropList.map(
                                                 (crop) => (
                                                     <span
@@ -249,16 +253,15 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                             Este terreno todavía no tiene una evaluación
                         </h2>
                         <p className="max-w-xl text-sm text-text">
-                            Podés explorar la zona en el mapa para consultar la
-                            aptitud agrícola, ganadera y las unidades de suelo
-                            del INTA.
+                            La consulta de aptitudes y unidades de suelo en el
+                            Explorador estará disponible próximamente.
                         </p>
-                        <Link
-                            href={explorerHref}
-                            className="mt-2 inline-flex items-center gap-2 rounded-full border border-lime/50 bg-lime/10 px-4 py-2 text-xs font-semibold text-lime transition-colors hover:bg-lime/20"
+                        <span
+                            aria-disabled="true"
+                            className="mt-2 inline-flex items-center rounded-full border border-earth/50 bg-earth/20 px-4 py-2 text-xs font-semibold text-straw"
                         >
-                            Ver ubicación en el Explorador →
-                        </Link>
+                            Próximamente
+                        </span>
                     </article>
                 )
             ) : (
@@ -300,28 +303,38 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                             />
                             <DataCard
                                 label="Uso actual"
-                                value={formatOptionalField(parcel.currentUse)}
+                                value={formatOptionalField(
+                                    landUseFromApi(parcel.currentUse)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Acceso"
-                                value={formatOptionalField(parcel.accessType)}
+                                value={formatOptionalField(
+                                    accessTypeFromApi(parcel.accessType)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Historial de anegamiento"
-                                value={formatOptionalField(parcel.floodHistory)}
+                                value={formatOptionalField(
+                                    floodHistoryFromApi(parcel.floodHistory)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Fuentes de agua"
-                                value={formatOptionalList(parcel.waterSources)}
+                                value={formatOptionalList(
+                                    waterSourcesFromApi(parcel.waterSources)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Infraestructura"
                                 value={formatOptionalList(
-                                    parcel.existingInfrastructure
+                                    infrastructureFromApi(
+                                        parcel.existingInfrastructure
+                                    )
                                 )}
                                 source="Aportado"
                             />
@@ -366,17 +379,16 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                             </div>
 
                             <p className="text-xs leading-relaxed text-text">
-                                Abrí el Explorador centrado en este punto para
-                                visualizar las capas de suelo INTA y áreas IGN
-                                de la zona.
+                                La visualización de capas de suelo en el
+                                Explorador estará disponible próximamente.
                             </p>
 
-                            <Link
-                                href={explorerHref}
-                                className="inline-flex items-center justify-center gap-2 rounded-full border border-lime/50 bg-lime/10 px-4 py-2.5 text-xs font-semibold text-lime transition-colors hover:bg-lime/20"
+                            <span
+                                aria-disabled="true"
+                                className="inline-flex items-center justify-center rounded-full border border-earth/50 bg-earth/20 px-4 py-2.5 text-xs font-semibold text-straw"
                             >
-                                Abrir en el Explorador →
-                            </Link>
+                                Próximamente
+                            </span>
                         </div>
                     </aside>
                 </div>

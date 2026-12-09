@@ -141,20 +141,24 @@ export default function TerrainDetailActions({
                 >
                     {isDownloading ? "Descargando..." : "Descargar PDF"}
                 </Button>
-                <button
-                    type="button"
-                    onClick={() => setIsEditOpen(true)}
-                    className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-text-strong transition-colors hover:border-lime/50 hover:bg-lime/10 hover:text-lime"
-                >
-                    Editar
-                </button>
-                <button
-                    type="button"
-                    onClick={handleOpenModal}
-                    className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-text-strong transition-colors hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300"
-                >
-                    Eliminar
-                </button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => setIsEditOpen(true)}
+                        className="px-4 text-sm hover:border-lime/50 hover:bg-lime/10 hover:text-lime"
+                    >
+                        Editar
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={handleOpenModal}
+                        className="px-4 text-sm hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300"
+                    >
+                        Eliminar
+                    </Button>
+                </div>
             </div>
 
             <CreateMyLands
@@ -232,20 +236,16 @@ export default function TerrainDetailActions({
                             >
                                 Cancelar
                             </button>
-                            <button
+                            <Button
                                 type="button"
+                                variant="danger"
+                                size="sm"
                                 onClick={() => void handleConfirmDelete()}
-                                disabled={isDeleting}
-                                className="rounded-full px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                                style={{
-                                    backgroundColor: "#dc2626",
-                                    color: "#ffffff",
-                                }}
+                                loading={isDeleting}
+                                loadingLabel="Eliminando..."
                             >
-                                {isDeleting
-                                    ? "Eliminando..."
-                                    : "Eliminar terreno"}
-                            </button>
+                                Eliminar terreno
+                            </Button>
                         </div>
                     </div>
                 </div>

@@ -14,14 +14,15 @@ const LoginPage = () => {
                             Qué bueno verte de nuevo
                         </h1>
                         <p className="mt-[10px] max-w-[480px] text-[14px] leading-[1.5] text-text-muted min-[1100px]:mt-[16px] min-[1100px]:text-[16px] min-[1100px]:leading-[1.6]">
-                           Tus territorios, comparaciones y evaluacionese esperan donde los dejastes
+                            Tus territorios y evaluaciones te esperan donde los
+                            dejaste
                         </p>
                     </div>
                 </section>
                 <SingIn />
             </div>
         </main>
-    )
+    );
 };
 
 export default LoginPage;

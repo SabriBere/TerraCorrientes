@@ -24,6 +24,38 @@ export type PagedParcels = {
     totalPages: number;
 };
 
+export type LandUseType =
+    | "Unknown"
+    | "None"
+    | "Livestock"
+    | "Agriculture"
+    | "Forestry"
+    | "Mixed"
+    | "Conservation";
+export type AnalysisReasonType =
+    | "Unknown"
+    | "KnowLandCharacteristics"
+    | "EvaluatePurchase"
+    | "EvaluateProductiveUse"
+    | "OrganizeClientInformation"
+    | "Other";
+export type ParcelAccessType =
+    | "Unknown"
+    | "PavedRoad"
+    | "GravelRoad"
+    | "DirtRoad"
+    | "NoKnownVehicleAccess";
+export type FloodHistoryType = "Unknown" | "Observed" | "NotObserved";
+export type WaterSourceType =
+    "RiverOrStream" | "LagoonOrWetland" | "WellOrBorehole" | "Reservoir";
+export type InfrastructureType =
+    | "Fencing"
+    | "Electricity"
+    | "Shed"
+    | "Housing"
+    | "Corrals"
+    | "InternalRoads";
+
 export type CreateParcelInput = {
     name: string;
     cadastralId?: string;
@@ -31,6 +63,15 @@ export type CreateParcelInput = {
     longitude?: number;
     areaHectares?: number;
     boundaryGeoJson?: string;
+    department?: string;
+    currentUse?: LandUseType;
+    notes?: string;
+    nearbyReference?: string;
+    analysisReason?: AnalysisReasonType;
+    accessType?: ParcelAccessType;
+    floodHistory?: FloodHistoryType;
+    waterSources?: WaterSourceType[];
+    existingInfrastructure?: InfrastructureType[];
 };
 
 export type SoilUnit = {
@@ -84,17 +125,17 @@ export type ParcelDetail = {
     areaHectares: number;
     boundaryGeoJson: string | null;
     department?: string | null;
-    currentUse?: string | number | null;
+    currentUse?: LandUseType | null;
     notes?: string | null;
     createdAt: string;
     updatedAt?: string | null;
     latestAssessment?: SoilAnalysisResult | null;
     nearbyReference?: string | null;
-    analysisReason?: string | number | null;
-    accessType?: string | number | null;
-    floodHistory?: string | number | null;
-    waterSources?: (string | number)[];
-    existingInfrastructure?: (string | number)[];
+    analysisReason?: AnalysisReasonType | null;
+    accessType?: ParcelAccessType | null;
+    floodHistory?: FloodHistoryType | null;
+    waterSources?: WaterSourceType[];
+    existingInfrastructure?: InfrastructureType[];
 };
 
 export const createParcel = async (
@@ -274,14 +315,7 @@ export const deleteParcel = async (
     }
 };
 
-export type UpdateParcelInput = {
-    name: string;
-    cadastralId?: string;
-    latitude?: number;
-    longitude?: number;
-    areaHectares?: number;
-    boundaryGeoJson?: string;
-};
+export type UpdateParcelInput = CreateParcelInput;
 
 export const updateParcel = async (
     accessToken: string,
@@ -334,7 +368,6 @@ export const updateParcel = async (
         };
     }
 };
-
 export const getParcelReport = async (
     accessToken: string,
     id: string
