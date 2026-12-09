@@ -100,6 +100,7 @@ export type SoilUnit = {
 };
 
 export type SoilAnalysisResult = {
+    disclaimer: string;
     latitude: number;
     longitude: number;
     areaHectares: number;
@@ -114,6 +115,47 @@ export type SoilAnalysisResult = {
     recommendedCropList: string[];
     recommendedPastureList: string[];
     evaluatedAt: string;
+};
+
+export const assessParcel = async (
+    accessToken: string,
+    id: string
+): Promise<AuthServiceResult<ParcelDetail>> => {
+    try {
+        const response = await fetch(
+            new URL(`/api/Parcels/${encodeURIComponent(id)}/assess`, API_URL),
+            {
+                method: "POST",
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                },
+                cache: "no-store",
+            }
+        );
+        const data: unknown = await response.json().catch(() => null);
+        if (!response.ok) {
+            const problem = (data ?? {}) as {
+                message?: string;
+                detail?: string;
+                title?: string;
+            };
+            return {
+                error:
+                    problem.message ??
+                    problem.detail ??
+                    problem.title ??
+                    "No pudimos evaluar el terreno.",
+                status: response.status,
+            };
+        }
+        return { data: data as ParcelDetail, status: response.status };
+    } catch {
+        return {
+            error: "No pudimos conectarnos con el servidor. Intentá nuevamente.",
+            status: 502,
+        };
+    }
 };
 
 export type ParcelDetail = {

@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Button from "@/commons/buttons/Button";
+import { toast } from "@/commons/toast/Toast";
+import { assessParcel, ParcelClientError } from "@/lib/parcels/client";
 import type { ParcelDetail } from "@/services/parcel.service";
 import DataCard from "@/components/parcels/DataCard";
 import {
@@ -39,9 +43,52 @@ const formatOptionalList = (items?: (string | number)[]): string | null => {
 };
 
 export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
+    const router = useRouter();
     const [activeTab, setActiveTab] = useState<TabKey>("evaluacion");
+    const [isAssessing, setIsAssessing] = useState(false);
+    const [assessmentError, setAssessmentError] = useState<{
+        kind: "coverage" | "generic";
+        message: string;
+    } | null>(null);
     const assessment = parcel.latestAssessment;
     const soil = assessment?.dominantSoilUnit;
+
+    const handleAssess = async () => {
+        if (isAssessing) return;
+        setIsAssessing(true);
+        setAssessmentError(null);
+        try {
+            await assessParcel(parcel.id);
+            toast.success({
+                title: assessment
+                    ? "Evaluación actualizada"
+                    : "Terreno evaluado",
+                message: "El informe preliminar ya está disponible.",
+            });
+            router.refresh();
+        } catch (error) {
+            const isCoverageError =
+                error instanceof ParcelClientError && error.status === 422;
+            setAssessmentError({
+                kind: isCoverageError ? "coverage" : "generic",
+                message:
+                    error instanceof ParcelClientError
+                        ? error.message
+                        : "Ocurrió un problema inesperado. Podés volver a intentarlo.",
+            });
+            if (!isCoverageError) {
+                toast.error({
+                    title: "No pudimos evaluar el terreno",
+                    message: "Intentá nuevamente en unos instantes.",
+                });
+            }
+        } finally {
+            setIsAssessing(false);
+        }
+    };
+
+    const openLocationEditor = () =>
+        window.dispatchEvent(new Event("parcel:edit-location"));
 
     const evaluatedDate = assessment?.evaluatedAt
         ? new Intl.DateTimeFormat("es-AR", {
@@ -90,6 +137,43 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                 >
                     Resumen
                 </button>
+            </div>
+
+            <div aria-live="polite">
+                {assessmentError ? (
+                    <div
+                        role="alert"
+                        className="mb-6 rounded-[20px] border border-error/40 bg-error/10 p-5"
+                    >
+                        <h2 className="font-bold text-text-strong">
+                            {assessmentError.kind === "coverage"
+                                ? "No pudimos evaluar esta ubicación"
+                                : "No pudimos completar la evaluación"}
+                        </h2>
+                        <p className="mt-2 max-w-2xl text-sm text-text">
+                            {assessmentError.message}
+                        </p>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            {assessmentError.kind === "coverage" ? (
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={openLocationEditor}
+                                >
+                                    Editar coordenadas
+                                </Button>
+                            ) : null}
+                            <Button
+                                size="sm"
+                                loading={isAssessing}
+                                loadingLabel="Evaluando…"
+                                onClick={() => void handleAssess()}
+                            >
+                                Volver a intentar
+                            </Button>
+                        </div>
+                    </div>
+                ) : null}
             </div>
 
             {activeTab === "evaluacion" ? (
@@ -243,7 +327,7 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                             </section>
                         )}
                     </div>
-                ) : (
+                ) : assessmentError ? null : (
                     <article
                         role="tabpanel"
                         className={`${cardClass} flex flex-col items-start gap-3`}
@@ -253,15 +337,17 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                             Este terreno todavía no tiene una evaluación
                         </h2>
                         <p className="max-w-xl text-sm text-text">
-                            La consulta de aptitudes y unidades de suelo en el
-                            Explorador estará disponible próximamente.
+                            Generá un informe preliminar con las coordenadas o
+                            el perímetro actualmente guardados.
                         </p>
-                        <span
-                            aria-disabled="true"
-                            className="mt-2 inline-flex items-center rounded-full border border-earth/50 bg-earth/20 px-4 py-2 text-xs font-semibold text-straw"
+                        <Button
+                            size="sm"
+                            loading={isAssessing}
+                            loadingLabel="Evaluando…"
+                            onClick={() => void handleAssess()}
                         >
-                            Próximamente
-                        </span>
+                            Evaluar terreno
+                        </Button>
                     </article>
                 )
             ) : (

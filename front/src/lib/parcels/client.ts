@@ -40,9 +40,7 @@ export const getParcelsByQuery = async (
         { cache: "no-store" }
     );
     const data = (await response.json().catch(() => null)) as
-        | PagedParcels
-        | { message?: string }
-        | null;
+        PagedParcels | { message?: string } | null;
 
     if (!response.ok) {
         redirectToLoginIfUnauthorized(response);
@@ -68,9 +66,7 @@ export const createParcel = async (
         body: JSON.stringify(input),
     });
     const data = (await response.json().catch(() => null)) as
-        | ParcelDetail
-        | { message?: string }
-        | null;
+        ParcelDetail | { message?: string } | null;
 
     if (!response.ok) {
         redirectToLoginIfUnauthorized(response);
@@ -98,9 +94,7 @@ export const updateParcel = async (
         }
     );
     const data = (await response.json().catch(() => null)) as
-        | ParcelDetail
-        | { message?: string }
-        | null;
+        ParcelDetail | { message?: string } | null;
 
     if (!response.ok) {
         redirectToLoginIfUnauthorized(response);
@@ -112,5 +106,23 @@ export const updateParcel = async (
         throw new ParcelClientError(message, response.status);
     }
 
+    return data as ParcelDetail;
+};
+
+export const assessParcel = async (id: string): Promise<ParcelDetail> => {
+    const response = await fetchWithSessionRecovery(
+        `/api/parcels/${encodeURIComponent(id)}/assess`,
+        { method: "POST" }
+    );
+    const data = (await response.json().catch(() => null)) as
+        ParcelDetail | { message?: string } | null;
+    if (!response.ok) {
+        redirectToLoginIfUnauthorized(response);
+        const message =
+            data && "message" in data && data.message
+                ? data.message
+                : "No pudimos evaluar el terreno.";
+        throw new ParcelClientError(message, response.status);
+    }
     return data as ParcelDetail;
 };
