@@ -3,6 +3,13 @@
 import { useState } from "react";
 import type { ParcelDetail } from "@/services/parcel.service";
 import DataCard from "@/components/parcels/DataCard";
+import {
+    accessTypeFromApi,
+    floodHistoryFromApi,
+    infrastructureFromApi,
+    landUseFromApi,
+    waterSourcesFromApi,
+} from "@/utils/landFormOptions";
 
 type TerrainDetailTabsProps = {
     parcel: ParcelDetail;
@@ -296,28 +303,38 @@ export default function TerrainDetailTabs({ parcel }: TerrainDetailTabsProps) {
                             />
                             <DataCard
                                 label="Uso actual"
-                                value={formatOptionalField(parcel.currentUse)}
+                                value={formatOptionalField(
+                                    landUseFromApi(parcel.currentUse)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Acceso"
-                                value={formatOptionalField(parcel.accessType)}
+                                value={formatOptionalField(
+                                    accessTypeFromApi(parcel.accessType)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Historial de anegamiento"
-                                value={formatOptionalField(parcel.floodHistory)}
+                                value={formatOptionalField(
+                                    floodHistoryFromApi(parcel.floodHistory)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Fuentes de agua"
-                                value={formatOptionalList(parcel.waterSources)}
+                                value={formatOptionalList(
+                                    waterSourcesFromApi(parcel.waterSources)
+                                )}
                                 source="Aportado"
                             />
                             <DataCard
                                 label="Infraestructura"
                                 value={formatOptionalList(
-                                    parcel.existingInfrastructure
+                                    infrastructureFromApi(
+                                        parcel.existingInfrastructure
+                                    )
                                 )}
                                 source="Aportado"
                             />

@@ -20,6 +20,20 @@ import {
     landFormDefaultValues,
     type LandFormValues,
 } from "@/commons/forms/CreateMyLands/landForm";
+import {
+    accessTypeFromApi,
+    accessTypeToApi,
+    analysisReasonFromApi,
+    analysisReasonToApi,
+    floodHistoryFromApi,
+    floodHistoryToApi,
+    infrastructureFromApi,
+    infrastructureToApi,
+    landUseFromApi,
+    landUseToApi,
+    waterSourcesFromApi,
+    waterSourcesToApi,
+} from "@/utils/landFormOptions";
 
 type CreateMyLandsProps = {
     parcel?: ParcelDetail;
@@ -29,9 +43,6 @@ type CreateMyLandsProps = {
 
 const steps = ["Ubicación", "Características", "Revisión"];
 
-const toFormString = (value?: string | number | null) =>
-    value !== null && value !== undefined ? String(value) : "";
-
 const mapParcelToFormValues = (parcel: ParcelDetail): LandFormValues => ({
     landName: parcel.name ?? "",
     department: parcel.department ?? "",
@@ -39,12 +50,12 @@ const mapParcelToFormValues = (parcel: ParcelDetail): LandFormValues => ({
     latitude: parcel.latitude !== undefined ? String(parcel.latitude) : "",
     longitude: parcel.longitude !== undefined ? String(parcel.longitude) : "",
     locationReference: parcel.nearbyReference ?? "",
-    currentUse: toFormString(parcel.currentUse),
-    analysisReason: toFormString(parcel.analysisReason),
-    accessType: toFormString(parcel.accessType),
-    floodHistory: toFormString(parcel.floodHistory),
-    waterSources: parcel.waterSources?.map(String) ?? [],
-    infrastructure: parcel.existingInfrastructure?.map(String) ?? [],
+    currentUse: landUseFromApi(parcel.currentUse),
+    analysisReason: analysisReasonFromApi(parcel.analysisReason),
+    accessType: accessTypeFromApi(parcel.accessType),
+    floodHistory: floodHistoryFromApi(parcel.floodHistory),
+    waterSources: waterSourcesFromApi(parcel.waterSources),
+    infrastructure: infrastructureFromApi(parcel.existingInfrastructure),
     observations: parcel.notes ?? "",
 });
 
@@ -127,6 +138,17 @@ const CreateMyLands = ({
                 name: values.landName.trim(),
                 latitude: Number(values.latitude),
                 longitude: Number(values.longitude),
+                department: values.department,
+                nearbyReference: values.locationReference,
+                currentUse: landUseToApi(values.currentUse),
+                analysisReason: analysisReasonToApi(values.analysisReason),
+                accessType: accessTypeToApi(values.accessType),
+                floodHistory: floodHistoryToApi(values.floodHistory),
+                waterSources: waterSourcesToApi(values.waterSources),
+                existingInfrastructure: infrastructureToApi(
+                    values.infrastructure
+                ),
+                notes: values.observations,
                 ...(values.areaHectares
                     ? { areaHectares: Number(values.areaHectares) }
                     : {}),
@@ -140,7 +162,11 @@ const CreateMyLands = ({
         },
         onSuccess: async (savedParcel) => {
             await queryClient.invalidateQueries({ queryKey: ["parcels"] });
-            reset(isEditMode ? mapParcelToFormValues(savedParcel) : landFormDefaultValues);
+            reset(
+                isEditMode
+                    ? mapParcelToFormValues(savedParcel)
+                    : landFormDefaultValues
+            );
             setCurrentStep(0);
             setHighestStepReached(isEditMode ? steps.length - 1 : 0);
             closeModal();
