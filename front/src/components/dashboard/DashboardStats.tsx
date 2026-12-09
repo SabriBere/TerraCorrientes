@@ -62,8 +62,6 @@ const DashboardStats = () => {
     const stats = [
         { label: "Terrenos", value: terrainCount },
         { label: "Evaluaciones", value: evaluationCount },
-        { label: "Comparaciones", value: 0 },
-        { label: "Áreas guardadas", value: 0 },
     ];
 
     return (
@@ -71,7 +69,7 @@ const DashboardStats = () => {
             aria-label="Resumen del panel"
             className="px-[clamp(20px,4vw,52px)] pb-[clamp(32px,5vw,54px)]"
         >
-            <dl className="grid grid-cols-1 gap-[14px] mobile:grid-cols-2 laptop:grid-cols-4">
+            <dl className="grid grid-cols-1 gap-[14px] mobile:grid-cols-2">
                 {stats?.map((stat) => (
                     <div
                         key={stat.label}

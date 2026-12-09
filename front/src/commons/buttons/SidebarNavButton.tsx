@@ -8,7 +8,7 @@ type IconProps = {
 };
 
 type SidebarNavButtonProps = {
-    href: string;
+    href?: string;
     icon: ComponentType<IconProps>;
     label: string;
     active?: boolean;
@@ -73,7 +73,7 @@ const SidebarNavButton = ({
         </>
     );
 
-    if (disabled) {
+    if (disabled || !href) {
         return (
             <span role="link" aria-disabled="true" className={className}>
                 {content}

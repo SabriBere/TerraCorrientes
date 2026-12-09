@@ -18,8 +18,8 @@ const Faq = () => {
         },
         {
             id: 3,
-            q: "¿Dónde se guardan mis análisis?",
-            a: "En tu cuenta. Podés volver a verlos desde cualquier dispositivo.",
+            q: "¿Dónde se guardan mis evaluaciones?",
+            a: "En tu cuenta, asociadas a cada terreno. Podés volver a consultarlas desde cualquier dispositivo.",
         },
         {
             id: 4,

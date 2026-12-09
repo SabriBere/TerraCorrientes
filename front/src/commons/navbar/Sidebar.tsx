@@ -14,7 +14,7 @@ type IconProps = { width?: number; height?: number; color?: string };
 export const navSections: {
     key: string;
     label: string;
-    href: string;
+    href?: string;
     icon: ComponentType<IconProps>;
     disabled?: boolean;
     badge?: string;
@@ -24,7 +24,6 @@ export const navSections: {
     {
         key: "explorar",
         label: "Explorador",
-        href: "/dashboard/explorar",
         icon: MapFolded,
         disabled: true,
         badge: "Próximamente",
@@ -32,7 +31,6 @@ export const navSections: {
     {
         key: "analisis",
         label: "Análisis e historial",
-        href: "/dashboard/analisis",
         icon: Clock,
         disabled: true,
         badge: "Próximamente",
@@ -41,11 +39,12 @@ export const navSections: {
 
 export const getSectionLabel = (pathname: string) => {
     const match = [...navSections]
-        .sort((a, b) => b.href.length - a.href.length)
+        .sort((a, b) => (b.href?.length ?? 0) - (a.href?.length ?? 0))
         .find(
             (section) =>
-                pathname === section.href ||
-                pathname.startsWith(`${section.href}/`)
+                section.href &&
+                (pathname === section.href ||
+                    pathname.startsWith(`${section.href}/`))
         );
 
     return match?.label ?? "Panel";
@@ -118,11 +117,12 @@ const Sidebar = ({
                 className="flex flex-col gap-[20px]"
             >
                 {navSections.map((section) => {
-                    const isActive =
-                        section.key === "panel"
+                    const isActive = section.href
+                        ? section.key === "panel"
                             ? pathname === section.href
                             : pathname === section.href ||
-                              pathname.startsWith(`${section.href}/`);
+                              pathname.startsWith(`${section.href}/`)
+                        : false;
                     return (
                         <SidebarNavButton
                             key={section.key}
