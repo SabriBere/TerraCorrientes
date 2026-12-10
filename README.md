@@ -1,7 +1,25 @@
 # TerraCorrientes
 
+Plataforma de inteligencia territorial para registrar parcelas y obtener
+evaluaciones preliminares a partir de información geográfica de Corrientes.
+
+## Aplicación desplegada
+
+- **Frontend en producción:** [https://terracorrientes.dev.ar](https://terracorrientes.dev.ar)
+- **Repositorio:** [https://github.com/SabriBere/TerraCorrientes](https://github.com/SabriBere/TerraCorrientes)
+
+> Las evaluaciones de TerraCorrientes son preliminares y no reemplazan un
+> diagnóstico profesional.
+
 ## Índice
 
+- [Aplicación desplegada](#aplicación-desplegada)
+- [Inicio rápido para el jurado](#inicio-rápido-para-el-jurado)
+  - [Requisitos](#requisitos)
+  - [1. Clonar el repositorio](#1-clonar-el-repositorio)
+  - [2. Levantar la API y Swagger](#2-levantar-la-api-y-swagger)
+  - [3. Levantar el frontend](#3-levantar-el-frontend)
+  - [URLs locales](#urls-locales)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [API](#api)
   - [Ejecutar la API](#ejecutar-la-api)
@@ -16,6 +34,76 @@
   - [Design tokens](#design-tokens)
   - [Componentes reutilizables](#componentes-reutilizables)
   - [Validar y compilar](#validar-y-compilar)
+
+## Inicio rápido para el jurado
+
+### Requisitos
+
+- Git.
+- [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+- [Node.js 20.9 o superior](https://nodejs.org/) y npm.
+
+Para evaluar el proyecto localmente no es necesario instalar PostgreSQL ni
+configurar credenciales: si la API se ejecuta en `Development` sin una cadena de
+conexión, utiliza una base de datos en memoria y carga automáticamente los datos
+territoriales iniciales. Los datos creados durante la prueba se eliminan al
+detener la API.
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/SabriBere/TerraCorrientes.git
+cd TerraCorrientes
+```
+
+### 2. Levantar la API y Swagger
+
+En una primera terminal, desde la raíz del repositorio:
+
+```bash
+dotnet restore api/TerraCorrientes.slnx
+dotnet run --project api/PL/TerraCorrientes.PresentationLayer/TerraCorrientes.PresentationLayer.csproj --launch-profile http
+```
+
+Cuando la consola indique que la API está escuchando en el puerto `5088`, abrir:
+
+- Swagger UI: [http://localhost:5088/swagger](http://localhost:5088/swagger)
+- Estado de la API: [http://localhost:5088/api/health](http://localhost:5088/api/health)
+
+Swagger se habilita en el entorno local de desarrollo e incluye el esquema
+Bearer para probar endpoints protegidos.
+
+### 3. Levantar el frontend
+
+En una segunda terminal, desde la raíz del repositorio:
+
+```bash
+cp front/.env.example front/.env
+cd front
+npm ci
+npm run dev
+```
+
+Abrir [http://localhost:3000](http://localhost:3000). El archivo de ejemplo ya
+apunta a la API local:
+
+```env
+API_URL=http://localhost:5088
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+`API_URL` se utiliza únicamente en el servidor de Next.js. No se deben agregar
+credenciales, JWT ni cadenas de conexión al archivo versionado
+`front/.env.example`.
+
+### URLs locales
+
+| Servicio | URL |
+| --- | --- |
+| Frontend | [http://localhost:3000](http://localhost:3000) |
+| API | [http://localhost:5088](http://localhost:5088) |
+| Swagger UI | [http://localhost:5088/swagger](http://localhost:5088/swagger) |
+| Health check | [http://localhost:5088/api/health](http://localhost:5088/api/health) |
 
 ## Estructura del proyecto
 
