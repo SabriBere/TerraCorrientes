@@ -7,6 +7,7 @@ import ButtonIcon from "@/commons/buttons/ButtonIcon";
 import Button from "@/commons/buttons/Button";
 import Link from "next/link";
 import Avatar from "@/commons/avatar/Avatar";
+import Skeleton from "@/commons/skeletons/Skeleton";
 import useSession from "@/hooks/useSession";
 
 type NavbarProps = {
@@ -18,7 +19,7 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const userMenuRef = useRef<HTMLDivElement>(null);
-    const { user, logout } = useSession();
+    const { user, logout, isLoading } = useSession();
 
     useEffect(() => {
         if (!isUserMenuOpen) return;
@@ -109,7 +110,15 @@ export default function Navbar({ showLandingLinks = false }: NavbarProps) {
                         ariaLabel="Seleccionar idioma"
                     /> */}
 
-                    {user ? (
+                    {isLoading ? (
+                        <div
+                            className="flex items-center gap-[12px]"
+                            aria-hidden="true"
+                        >
+                            <Skeleton width={133} height={48} radius="999px" />
+                            <Skeleton width={44} height={44} radius="999px" />
+                        </div>
+                    ) : user ? (
                         <div
                             ref={userMenuRef}
                             className="relative flex items-center gap-[12px]"
