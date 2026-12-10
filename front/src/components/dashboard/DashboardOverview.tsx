@@ -15,7 +15,7 @@ const DashboardOverview = ({ children }: DashboardOverviewProps) => {
             {children}
 
             <EmptyState
-                eyebrow="Evaluación de un terreno"
+                eyebrow="Evaluaciones pendientes"
                 icon={
                     <Target
                         color="var(--tc-sage)"
@@ -24,8 +24,8 @@ const DashboardOverview = ({ children }: DashboardOverviewProps) => {
                         strokeWidth={1.5}
                     />
                 }
-                title="Este terreno todavía no tiene evaluación"
-                description="Se genera con la ubicación y los datos que cargaste. Podés hacerla ahora y repetirla después."
+                title="Hay terrenos sin evaluación"
+                description="Podés evaluarlos con la ubicación y los datos que cargaste, para repetir la evaluación cuando lo necesites."
                 className="laptop:col-start-2 laptop:row-start-1"
             />
         </section>
