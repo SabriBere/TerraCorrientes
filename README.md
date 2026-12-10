@@ -14,11 +14,16 @@ evaluaciones preliminares a partir de información geográfica de Corrientes.
 ## Índice
 
 - [Aplicación desplegada](#aplicación-desplegada)
-- [Inicio rápido para el jurado](#inicio-rápido-para-el-jurado)
+- [Tecnologías principales](#tecnologías-principales)
+- [Arquitectura](#arquitectura)
+  - [API](#arquitectura-de-la-api)
+  - [Frontend](#arquitectura-del-frontend)
+- [Funcionalidades del MVP](#funcionalidades-del-mvp)
+- [Inicio rápido](#inicio-rápido)
   - [Requisitos](#requisitos)
   - [1. Clonar el repositorio](#1-clonar-el-repositorio)
-  - [2. Levantar la API y Swagger](#2-levantar-la-api-y-swagger)
-  - [3. Levantar el frontend](#3-levantar-el-frontend)
+  - [2. Ejecutar la API y Swagger](#2-ejecutar-la-api-y-swagger)
+  - [3. Ejecutar el frontend](#3-ejecutar-el-frontend)
   - [URLs locales](#urls-locales)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [API](#api)
@@ -28,14 +33,109 @@ evaluaciones preliminares a partir de información geográfica de Corrientes.
   - [Formatear la API](#formatear-la-api)
   - [Despliegue en contenedor (Vercel / Docker)](#despliegue-en-contenedor-vercel--docker)
 - [Frontend](#frontend)
-  - [Arquitectura BFF](#arquitectura-bff)
-  - [Instalar dependencias](#instalar-dependencias)
-  - [Ejecutar en desarrollo](#ejecutar-en-desarrollo)
   - [Design tokens](#design-tokens)
   - [Componentes reutilizables](#componentes-reutilizables)
+  - [Instalar dependencias](#instalar-dependencias)
+  - [Ejecutar en desarrollo](#ejecutar-en-desarrollo)
   - [Validar y compilar](#validar-y-compilar)
 
-## Inicio rápido para el jurado
+## Tecnologías principales
+
+| Segmento                            | Tecnologías relacionadas                                                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Frontend                            | Next.js 16 con App Router, React 19, TypeScript y Tailwind CSS 4                                                          |
+| Estado y formularios                | TanStack Query, Zustand y React Hook Form                                                                                 |
+| Backend y autenticación             | .NET 10, ASP.NET Core Web API, Entity Framework Core, ASP.NET Core Identity, JWT y refresh tokens                         |
+| Persistencia y análisis geoespacial | Supabase como PostgreSQL administrado, Npgsql, migraciones Code First, base en memoria para desarrollo y NetTopologySuite |
+| Documentación y calidad             | OpenAPI, Swagger UI, QuestPDF, xUnit y CSharpier                                                                          |
+| Infraestructura y despliegue        | Vercel y Docker                                                                                                           |
+
+## Arquitectura
+
+### Arquitectura de la API
+
+La API utiliza una arquitectura **N-Tier**, dividida en proyectos con
+responsabilidades independientes:
+
+```text
+Presentation Layer (PL)
+  Controllers, autenticación, middleware, OpenAPI y configuración HTTP
+        ↓
+Business Layer (BL)
+  Casos de uso, reglas de negocio, DTOs, evaluación territorial y reportes
+        ↓
+Data Access Layer (DAL)
+  DbContext, entidades, repositorios, migraciones y acceso a PostgreSQL
+```
+
+Los controllers dependen de interfaces de servicios y no acceden directamente
+al `DbContext`. Los servicios coordinan las reglas de negocio y utilizan
+repositorios inyectados por constructor. Entity Framework Core gestiona la
+persistencia y las migraciones; un middleware global transforma las excepciones
+en respuestas `ProblemDetails` sin exponer detalles internos.
+
+La autenticación se implementa con ASP.NET Core Identity, access tokens JWT y
+rotación de refresh tokens. Los endpoints de terrenos están protegidos y la API
+valida que cada recurso pertenezca a la persona autenticada.
+
+### Arquitectura del frontend
+
+El frontend utiliza **Next.js App Router** y el patrón **Backend for Frontend
+(BFF)**:
+
+```text
+Navegador
+  Componentes cliente → Route Handlers de Next.js → servicios server-only
+                                                   ↓
+Server Components → servicios server-only ─────→ API ASP.NET Core
+```
+
+- Los Server Components cargan los datos iniciales de listados y detalles.
+- Los Route Handlers son la entrada del navegador para consultas y mutaciones.
+- Las Server Actions procesan el registro y el inicio de sesión.
+- Las cookies `HttpOnly` mantienen los tokens fuera del JavaScript del navegador.
+- TanStack Query administra el estado remoto y sus estados de carga y error.
+- Zustand conserva únicamente estado compartido de interfaz, como la apertura
+  del formulario de terrenos.
+- Los componentes reutilizables, estados, skeletons y tokens visuales viven en
+  `front/src/commons` y `front/src/app/globals.css`.
+
+El navegador consume los endpoints de Next.js y no accede directamente a la API
+.NET. `API_URL` se utiliza exclusivamente del lado del servidor; los tokens no
+se almacenan en `localStorage`, `sessionStorage` ni en el estado de TanStack
+Query. Las cookies usan `SameSite`, `Secure` en producción y validación de origen
+en las operaciones que modifican la sesión.
+
+La API conserva la lógica de negocio, autorización y propiedad de los recursos;
+valida credenciales, permisos, expiración, rotación y revocación de sesiones.
+Next.js actúa como capa de presentación y BFF.
+
+## Funcionalidades del MVP
+
+- Landing pública responsive con explicación del producto, preguntas frecuentes
+  y accesos a registro e inicio de sesión.
+- Registro, inicio y cierre de sesión con validación, cookies `HttpOnly`, rutas
+  protegidas y renovación automática mediante refresh tokens rotativos.
+- Panel personal con saludo, resumen de terrenos y evaluaciones, estados de
+  carga, vacío y error, y acceso rápido a las acciones principales.
+- Alta de terrenos mediante un formulario multipaso con ubicación, superficie,
+  datos catastrales y características aportadas por la persona usuaria.
+- CRUD completo de terrenos: listado, búsqueda, paginación, detalle, edición y
+  eliminación, siempre limitado a los recursos de la cuenta autenticada.
+- Evaluación territorial preliminar con unidad de suelo dominante, aptitud
+  agrícola, ganadera y forestal, capacidad de carga, drenaje, limitantes y
+  recomendaciones de manejo.
+- Repetición de la evaluación de un terreno cuando se actualiza su información.
+- Generación y descarga de un informe PDF de la evaluación.
+- Interfaz responsive con navegación adaptada a escritorio y móvil, skeletons,
+  mensajes accesibles y páginas propias de carga, error y recurso no encontrado.
+- Health check y versiones SemVer visibles para comprobar qué versión del
+  frontend y de la API se está ejecutando.
+
+Las evaluaciones son orientativas y preliminares: no sustituyen el relevamiento
+en campo ni el diagnóstico de un profesional.
+
+## Inicio rápido
 
 ### Requisitos
 
@@ -56,7 +156,7 @@ git clone https://github.com/SabriBere/TerraCorrientes.git
 cd TerraCorrientes
 ```
 
-### 2. Levantar la API y Swagger
+### 2. Ejecutar la API y Swagger
 
 En una primera terminal, desde la raíz del repositorio:
 
@@ -73,7 +173,7 @@ Cuando la consola indique que la API está escuchando en el puerto `5088`, abrir
 Swagger se habilita en el entorno local de desarrollo e incluye el esquema
 Bearer para probar endpoints protegidos.
 
-### 3. Levantar el frontend
+### 3. Ejecutar el frontend
 
 En una segunda terminal, desde la raíz del repositorio:
 
@@ -98,11 +198,11 @@ credenciales, JWT ni cadenas de conexión al archivo versionado
 
 ### URLs locales
 
-| Servicio | URL |
-| --- | --- |
-| Frontend | [http://localhost:3000](http://localhost:3000) |
-| API | [http://localhost:5088](http://localhost:5088) |
-| Swagger UI | [http://localhost:5088/swagger](http://localhost:5088/swagger) |
+| Servicio     | URL                                                                  |
+| ------------ | -------------------------------------------------------------------- |
+| Frontend     | [http://localhost:3000](http://localhost:3000)                       |
+| API          | [http://localhost:5088](http://localhost:5088)                       |
+| Swagger UI   | [http://localhost:5088/swagger](http://localhost:5088/swagger)       |
 | Health check | [http://localhost:5088/api/health](http://localhost:5088/api/health) |
 
 ## Estructura del proyecto
@@ -271,34 +371,6 @@ La API incluye un `Dockerfile` multi-stage y un `.dockerignore` en `api/` basado
 - **Verificación:** `GET /api/health` debe responder `200 OK` con `{ status, version }`.
 
 ## Frontend
-
-El frontend utiliza Next.js, React, TypeScript y Tailwind CSS.
-
-### Arquitectura BFF
-
-Next.js funciona como Backend for Frontend (BFF) entre el navegador y la API
-ASP.NET Core:
-
-```text
-Componente → Hook → Route Handler de Next.js → Service → API .NET
-```
-
-El navegador consume los endpoints de Next.js, por ejemplo `/api/auth`, y no
-accede directamente a la API .NET. El BFF mantiene el access token y el refresh
-token en cookies `HttpOnly`, renueva la sesión cuando corresponde y devuelve al
-cliente únicamente datos seguros del usuario. Los tokens no se almacenan en
-`localStorage`, `sessionStorage` ni en el estado de TanStack Query.
-
-La variable `API_URL` se utiliza exclusivamente del lado del servidor para
-configurar la dirección de la API .NET.
-
-Este enfoque reduce la superficie de ataque porque JavaScript del navegador no
-puede leer los tokens guardados en cookies `HttpOnly`; además, las cookies usan
-`SameSite`, `Secure` en producción y las operaciones que modifican la sesión
-validan el origen de la solicitud para mitigar CSRF. Next.js no reemplaza la
-seguridad del backend: ASP.NET Core continúa siendo la fuente de verdad que
-valida credenciales, tokens, permisos, expiración, rotación y revocación de cada
-sesión.
 
 ### Design tokens
 
